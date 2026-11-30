@@ -292,7 +292,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
         steps,
         requirements,
         documents,
-        rawInstructions: formData.rawInstructions.trim() || formData.stepsText.trim(),
+        rawInstructions: formatStepsToText(steps) || formData.rawInstructions.trim() || formData.stepsText.trim(),
         officialUrl: formData.officialUrl.trim(),
         estimatedDays: (formData.estimatedDays !== null && formData.estimatedDays !== '' && Number(formData.estimatedDays) >= 0) ? Number(formData.estimatedDays) : null,
         isPaedisPriority: formData.isPaedisPriority,

@@ -3,12 +3,15 @@
  * Gestiona reserva de cubículos de estudio, salas multimedia y visores VR.
  */
 
-function stripTrailingSlashes(url = '') {
-  let clean = String(url || '').trim();
-  while (clean.endsWith('/')) {
-    clean = clean.slice(0, -1);
-  }
-  return clean;
+const { fetchWithRetry, stripTrailingSlashes } = require('./adapterUtils');
+
+function getAllowedLibCalHostnames(baseUrl) {
+  const allowed = ['duoc.libcal.com', 'libcal.com', 'springshare.com'];
+  try {
+    const host = new URL(baseUrl).hostname.toLowerCase();
+    if (host && !allowed.includes(host)) allowed.push(host);
+  } catch {}
+  return allowed;
 }
 
 class LibCalAdapter {
@@ -56,22 +59,27 @@ class LibCalAdapter {
       return this._tokenCache.accessToken;
     }
 
-    const fetchFn = this.fetchImpl || fetch;
+    const allowed = getAllowedLibCalHostnames(this.baseUrl);
     const body = new URLSearchParams({
       grant_type: 'client_credentials',
       client_id: this.clientId,
       client_secret: this.clientSecret,
     }).toString();
 
-    const response = await fetchFn(`${this.baseUrl}/oauth/token`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        Accept: 'application/json',
+    const response = await fetchWithRetry(
+      this.fetchImpl,
+      `${this.baseUrl}/oauth/token`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Accept: 'application/json',
+        },
+        body,
       },
-      body,
-      signal: AbortSignal.timeout(this.timeoutMs),
-    });
+      this.timeoutMs,
+      allowed
+    );
 
     if (!response.ok) {
       throw new Error(`LibCal OAuth HTTP ${response.status}`);
@@ -116,17 +124,19 @@ class LibCalAdapter {
       };
     }
 
-    const fetchFn = this.fetchImpl || fetch;
     const token = await this.getOAuthToken();
-    const response = await fetchFn(
+    const allowed = getAllowedLibCalHostnames(this.baseUrl);
+    const response = await fetchWithRetry(
+      this.fetchImpl,
       `${this.baseUrl}/space/availability/${encodeURIComponent(locationId)}?date=${encodeURIComponent(queryDate)}&category=${encodeURIComponent(categoryId)}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
         },
-        signal: AbortSignal.timeout(this.timeoutMs),
-      }
+      },
+      this.timeoutMs,
+      allowed
     );
 
     if (!response.ok) {
@@ -160,17 +170,22 @@ class LibCalAdapter {
       };
     }
 
-    const fetchFn = this.fetchImpl || fetch;
     const token = await this.getOAuthToken();
-    const response = await fetchFn(`${this.baseUrl}/space/reserve`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
+    const allowed = getAllowedLibCalHostnames(this.baseUrl);
+    const response = await fetchWithRetry(
+      this.fetchImpl,
+      `${this.baseUrl}/space/reserve`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ spaceId, email: studentEmail, start: startTime, end: endTime }),
       },
-      body: JSON.stringify({ spaceId, email: studentEmail, start: startTime, end: endTime }),
-      signal: AbortSignal.timeout(this.timeoutMs),
-    });
+      this.timeoutMs,
+      allowed
+    );
 
     if (!response.ok) {
       throw new Error(`Error reservando espacio en LibCal: HTTP ${response.status}`);

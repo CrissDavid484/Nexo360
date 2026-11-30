@@ -234,7 +234,15 @@ function buildMimeMessage({ from, to, subject, text, html }) {
 }
 
 async function negotiateStartTls(socket, config, nextReply, ehloRaw) {
-  if (config.secure || !ehloRaw.toUpperCase().includes('STARTTLS')) {
+  const isProd = process.env.NODE_ENV === 'production';
+  const requireTls = isProd || config.requireTls;
+  if (config.secure) {
+    return { activeSocket: socket, activeNextReply: nextReply };
+  }
+  if (!ehloRaw.toUpperCase().includes('STARTTLS')) {
+    if (requireTls) {
+      throw new Error('El servidor SMTP no soporta STARTTLS, pero el cifrado TLS es obligatorio en producción.');
+    }
     return { activeSocket: socket, activeNextReply: nextReply };
   }
   await writeSmtpCommand(socket, 'STARTTLS', nextReply, [220]);
@@ -261,6 +269,10 @@ async function sendViaSmtp(config, mail) {
     socket = activeSocket;
 
     if (config.user && config.pass) {
+      const isEncrypted = Boolean(config.secure || (socket instanceof tls.TLSSocket && socket.encrypted));
+      if (!isEncrypted && (process.env.NODE_ENV === 'production' || config.requireTls)) {
+        throw new Error('La autenticación SMTP requiere obligatoriamente una conexión cifrada (TLS o STARTTLS).');
+      }
       const token = Buffer.from(`\0${config.user}\0${config.pass}`, 'utf8').toString('base64');
       await writeSmtpCommand(socket, `AUTH PLAIN ${token}`, activeNextReply, [235]);
     }

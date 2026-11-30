@@ -83,32 +83,55 @@ function validateSafeHttpUrl(urlString, allowedHostnames = []) {
  */
 async function fetchWithRetry(fetchFn, url, options = {}, timeoutMs = 8000, allowedHostnames = []) {
   let validatedUrl = validateSafeHttpUrl(typeof url === 'string' ? url : url.href, allowedHostnames);
+  const initialOrigin = validatedUrl.origin;
   let targetHref = validatedUrl.href;
   const fn = fetchFn || fetch;
   let lastResponse = null;
+  const MAX_REDIRECTS = 5;
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    // Deshabilitar redirección ciega para validar el encabezado Location y prevenir bypass SSRF
-    const fetchOptions = {
+    let currentHref = targetHref;
+    let redirectCount = 0;
+    let currentOptions = {
       ...options,
+      headers: { ...(options.headers || {}) },
       redirect: 'manual',
       signal: AbortSignal.timeout(timeoutMs),
     };
 
-    let response = await fn(targetHref, fetchOptions);
+    let response = await fn(currentHref, currentOptions);
     lastResponse = response;
 
-    // Si la respuesta es una redirección HTTP (301, 302, 303, 307, 308), validar el destino antes de seguir
-    if ([301, 302, 303, 307, 308].includes(response.status)) {
+    // Seguir redirecciones HTTP respetando límite de saltos y seguridad de cabeceras
+    while ([301, 302, 303, 307, 308].includes(response.status) && redirectCount < MAX_REDIRECTS) {
+      redirectCount++;
       const location = response.headers?.get?.('location') || response.headers?.location;
       if (!location) {
         throw new Error('[AdapterUtils] Redirección sin encabezado Location.');
       }
-      const nextUrl = new URL(location, targetHref);
-      validatedUrl = validateSafeHttpUrl(nextUrl.href, allowedHostnames);
-      targetHref = validatedUrl.href;
-      response = await fn(targetHref, fetchOptions);
+      const nextUrl = new URL(location, currentHref);
+      const validatedNext = validateSafeHttpUrl(nextUrl.href, allowedHostnames);
+
+      // Si el destino es un origen distinto, nunca reenviar Authorization ni Cookies
+      if (validatedNext.origin !== initialOrigin) {
+        const strippedHeaders = { ...(currentOptions.headers || {}) };
+        delete strippedHeaders.authorization;
+        delete strippedHeaders.Authorization;
+        delete strippedHeaders.cookie;
+        delete strippedHeaders.Cookie;
+        currentOptions = {
+          ...currentOptions,
+          headers: strippedHeaders,
+        };
+      }
+
+      currentHref = validatedNext.href;
+      response = await fn(currentHref, currentOptions);
       lastResponse = response;
+    }
+
+    if (redirectCount >= MAX_REDIRECTS && [301, 302, 303, 307, 308].includes(response.status)) {
+      throw new Error(`[AdapterUtils] Límite máximo de redirecciones (${MAX_REDIRECTS}) excedido.`);
     }
 
     if (response.ok || !RETRYABLE_HTTP_STATUSES.has(response.status) || attempt === 1) {

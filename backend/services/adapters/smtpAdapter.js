@@ -119,6 +119,18 @@ class SmtpAdapter {
       };
     }
 
+    if (process.env.NODE_ENV === 'production' && !this.secure && (this.port === 25 || this.port === 80) && this.user) {
+      return {
+        success: false,
+        configured: true,
+        deliveryState: SMTP_DELIVERY_STATES.FALLIDO,
+        status: SMTP_DELIVERY_STATES.FALLIDO,
+        deliveredToRelay: false,
+        dsnVerified: false,
+        error: 'La autenticación SMTP sobre conexiones no cifradas está prohibida en producción (se requiere TLS/STARTTLS).',
+      };
+    }
+
     try {
       if (this._sendSmtpFn) {
         await this._sendSmtpFn({

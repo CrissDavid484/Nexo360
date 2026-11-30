@@ -944,6 +944,50 @@ describe('Bloque 1 — Hardening de Seguridad y Autenticación P0 (Nexo360)', ()
       'mongodb://localhost:27017/nexo360'
     );
     assert.ok(!maskMongoUri('mongodb+srv://usuario:clave@host/db').includes('clave'));
+    assert.equal(
+      maskMongoUri('Error connecting to mongodb://admin:secretPass@10.0.0.1:27017/prod'),
+      'Error connecting to mongodb://***:***@10.0.0.1:27017/prod'
+    );
+
+    // Verificación real de arranque fallido y fail-fast en producción ante MongoDB inaccesible
+    const connectDB = require('../config/db');
+    const server = require('../server');
+    const origEnv = process.env.NODE_ENV;
+    const origUri = process.env.MONGODB_URI;
+    const origJwt = process.env.JWT_SECRET;
+    const origFrontend = process.env.FRONTEND_URL;
+
+    try {
+      process.env.NODE_ENV = 'production';
+      process.env.MONGODB_URI = 'mongodb://127.0.0.1:1/nexo360_test_unreachable?serverSelectionTimeoutMS=150';
+      process.env.JWT_SECRET = 'a'.repeat(32);
+      process.env.FRONTEND_URL = 'https://nexo360.duoc.cl';
+
+      await assert.rejects(
+        async () => {
+          await connectDB();
+        },
+        (err) => {
+          assert.ok(err, 'connectDB() debe propagar error');
+          return true;
+        }
+      );
+
+      await assert.rejects(
+        async () => {
+          await server.startServer();
+        },
+        (err) => {
+          assert.ok(err, 'server.startServer() debe abortar el arranque de Express');
+          return true;
+        }
+      );
+    } finally {
+      process.env.NODE_ENV = origEnv;
+      process.env.MONGODB_URI = origUri;
+      process.env.JWT_SECRET = origJwt;
+      process.env.FRONTEND_URL = origFrontend;
+    }
   });
 
   test('14. [PAEDIS Atomic Compensation] Compensación explícita revierte PaedisRecord si falla sincronización en UserProfile', async () => {
@@ -968,13 +1012,13 @@ describe('Bloque 1 — Hardening de Seguridad y Autenticación P0 (Nexo360)', ()
     let responseStatus = null;
     let responseBody = null;
     const req = {
-      params: { email: testStudentEmail },
+      params: { id: testStudentEmail },
       body: {
-        diagnosticoDeclarado: 'TEA',
+        estadoCaso: 'APROBADO',
+        barreraPaedis: 'Visual / Sensorial',
         isPaedisPriority: true,
-        tipoDiscapacidad: 'auditiva',
       },
-      user: { id: 'admin1', email: 'admin@duocuc.cl', role: 'admin' },
+      user: { id: 'coord1', email: 'coord.paedis@duoc.cl', role: 'coordinador_paedis', fullName: 'Coordinador PAEDIS' },
     };
     const res = {
       status(s) {
@@ -987,13 +1031,19 @@ describe('Bloque 1 — Hardening de Seguridad y Autenticación P0 (Nexo360)', ()
       },
     };
 
+    let errorThrown = null;
     try {
-      await adminController.updateStudentPaedis(req, res);
-    } catch {
-      // Controlador o compensación pueden lanzar error o retornar status de error
+      await adminController.updatePaedisCase(req, res);
+    } catch (err) {
+      errorThrown = err;
     } finally {
       authService.updateProfileFields = originalUpdateProfileFields;
     }
+
+    assert.ok(
+      errorThrown !== null || (responseStatus !== null && responseStatus >= 400),
+      'La operación debía fallar debido al fallo de sincronización simulado'
+    );
 
     // Verificar que ante el fallo de la segunda escritura, no queda huérfano un registro corrupto
     let existing = null;
@@ -1066,6 +1116,37 @@ describe('Bloque 1 — Hardening de Seguridad y Autenticación P0 (Nexo360)', ()
     } finally {
       process.env.NODE_ENV = originalNodeEnv;
     }
+
+    // Prueba de no reenvío de Authorization / Cookies hacia origen distinto
+    let secondRequestHeaders = null;
+    const redirectFetch = async (target, opts) => {
+      if (target.includes('source.duoc.cl')) {
+        return {
+          status: 302,
+          headers: new Map([['location', 'https://dest.duoc.cl/recurso']]),
+        };
+      }
+      secondRequestHeaders = opts.headers;
+      return { ok: true, status: 200, json: async () => ({}) };
+    };
+
+    await fetchWithRetry(
+      redirectFetch,
+      'https://source.duoc.cl/start',
+      {
+        headers: {
+          Authorization: 'Bearer secret_token_123',
+          Cookie: 'session=secret_cookie_456',
+          'X-Custom': 'safe_header',
+        },
+      },
+      1000,
+      ['source.duoc.cl', 'dest.duoc.cl']
+    );
+
+    assert.equal(secondRequestHeaders.Authorization, undefined, 'No debe reenviar Authorization a otro origen');
+    assert.equal(secondRequestHeaders.Cookie, undefined, 'No debe reenviar Cookies a otro origen');
+    assert.equal(secondRequestHeaders['X-Custom'], 'safe_header', 'Cabeceras seguras se preservan');
   });
 
   test('17. [CORS Strict Origins P1] CORS en producción rechaza subdominios no autorizados y comodines abiertos', async () => {

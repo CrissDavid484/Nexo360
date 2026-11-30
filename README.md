@@ -2,7 +2,7 @@
 
 Plataforma One-Stop-Shop institucional para **Duoc UC - Sede Alameda**, diseñada para estudiantes del **Programa de Acompañamiento a Estudiantes con Discapacidad (PAEDIS)**, coordinación de inclusión y gestión académica. Implementa accesibilidad universal bajo el estándar **WCAG 2.2 AA / AAA**, protección de datos personales conforme a la **Ley N° 21.719** y una arquitectura desacoplada basada en la pila MERN.
 
-**Veredicto Técnico Global:** **`PILOT_READY`** (Piloto técnicamente validado con datos institucionales, sujeto a autorizaciones y entrega de credenciales corporativas por parte de TI Duoc UC).
+**Veredicto Técnico Global:** **`DEMO_READY`** (Plataforma técnicamente validada en entorno de demostración/pruebas con datos institucionales reales de la sede Alameda, pendiente de entrega de credenciales y autorizaciones corporativas de TI Duoc UC para despliegue en producción).
 
 ---
 

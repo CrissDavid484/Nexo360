@@ -272,7 +272,8 @@ async function startServer() {
     await helpContentService.ensureSeedProcedures();
     simulatorSnapshotService.startSnapshotScheduler();
   } catch (err) {
-    console.error('[MongoDB Error] Fallo al conectar en inicio:', err.message);
+    const { maskMongoUri } = require('./config/db');
+    console.error('[MongoDB Error] Fallo al conectar en inicio:', maskMongoUri(err.message));
     if (process.env.NODE_ENV === 'production') {
       throw err;
     }
@@ -294,5 +295,6 @@ if (require.main === module) {
 }
 
 app.validateProductionConfig = validateProductionConfig;
+app.startServer = startServer;
 
 module.exports = app;

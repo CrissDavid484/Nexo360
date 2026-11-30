@@ -54,6 +54,7 @@ services:
       - "JWT_SECRET=${JWT_SECRET:?Error: JWT_SECRET es obligatorio en producción}"
       - "FRONTEND_URL=${FRONTEND_URL:?Error: FRONTEND_URL es obligatorio en producción}"
       - "APP_PUBLIC_URL=${APP_PUBLIC_URL:-${FRONTEND_URL}}"
+      - CORS_ORIGINS=${CORS_ORIGINS:-}
       - ENABLE_DEMO_ACCOUNTS=false
       - ALLOW_IN_MEMORY_FALLBACK=false
       - AZURE_ENTRA_TENANT_ID=${AZURE_ENTRA_TENANT_ID:-}

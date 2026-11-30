@@ -55,8 +55,9 @@ const connectDB = async () => {
       console.warn(`[MongoDB] No se pudo migrar catálogo Duoc UC automáticamente: ${catErr.message}`);
     }
   } catch (error) {
+    const safeErrorMsg = maskMongoUri(error.message);
     console.warn(
-      `[MongoDB Advertencia] No se pudo conectar a MongoDB en (${maskedUri}): ${error.message}`
+      `[MongoDB Advertencia] No se pudo conectar a MongoDB en (${maskedUri}): ${safeErrorMsg}`
     );
     if (process.env.NODE_ENV === 'production') {
       throw error;

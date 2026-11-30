@@ -550,7 +550,7 @@ if (isDirectRun) {
     console.log(`✓ Enriquecimiento en MongoDB completado:`, results);
     await mongoose.disconnect();
   } catch (err) {
-    console.error(`Error en MongoDB:`, err.message);
+    console.error(`Error en MongoDB:`, maskMongoUri(err.message));
     process.exit(1);
   }
 }

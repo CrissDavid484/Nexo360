@@ -614,6 +614,29 @@ describe('SAT, PAEDIS, Riesgo Predictivo, Snapshots y Adaptadores — Suite Inte
     });
     assert.equal(failRes.success, false);
     assert.equal(failRes.deliveryState, SMTP_DELIVERY_STATES.FALLIDO);
+
+    // Bloqueo explícito de autenticación SMTP sobre conexión no cifrada en producción
+    const origNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      const insecureSmtp = new SmtpAdapter({
+        host: 'smtp.plain.edu',
+        port: 25,
+        secure: false,
+        user: 'user@duoc.cl',
+        pass: 'plain_password',
+      });
+      const blockedRes = await insecureSmtp.sendEmail({
+        to: 'estudiante@duocuc.cl',
+        subject: 'Prueba cifrado',
+        text: 'Cuerpo',
+      });
+      assert.equal(blockedRes.success, false);
+      assert.equal(blockedRes.deliveryState, SMTP_DELIVERY_STATES.FALLIDO);
+      assert.match(blockedRes.error, /conexiones no cifradas|cifrado TLS/i);
+    } finally {
+      process.env.NODE_ENV = origNodeEnv;
+    }
   });
 
   test('Adaptadores stripTrailingSlashes, normalizeSimulationAction edge cases y createStudent segregado', async () => {

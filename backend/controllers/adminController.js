@@ -2464,7 +2464,10 @@ exports.updatePaedisCase = async (req, res) => {
 
             if (Object.keys(userSafeUpdates).length > 0) {
               const syncResult = await authService.updateProfileFields(cleanEmail, userSafeUpdates, null, { session });
-              updatedUser = syncResult.user || { ...user, ...userSafeUpdates };
+              if (!syncResult.user || syncResult.success === false) {
+                throw new Error(`Usuario no encontrado en base de datos para sincronizar perfil (${cleanEmail})`);
+              }
+              updatedUser = syncResult.user;
             }
           });
           usedTransaction = true;
@@ -2497,7 +2500,10 @@ exports.updatePaedisCase = async (req, res) => {
         if (Object.keys(userSafeUpdates).length > 0) {
           try {
             const syncResult = await authService.updateProfileFields(cleanEmail, userSafeUpdates);
-            updatedUser = syncResult.user || { ...user, ...userSafeUpdates };
+            if (!syncResult.user || syncResult.success === false) {
+              throw new Error(`Usuario no encontrado en base de datos para sincronizar perfil (${cleanEmail})`);
+            }
+            updatedUser = syncResult.user;
           } catch (syncErr) {
             console.error('[PAEDIS Error] Falló sincronización en UserProfile, ejecutando compensación explícita:', syncErr.message);
             try {
@@ -2528,7 +2534,10 @@ exports.updatePaedisCase = async (req, res) => {
       if (Object.keys(userSafeUpdates).length > 0) {
         try {
           const syncResult = await authService.updateProfileFields(cleanEmail, userSafeUpdates);
-          updatedUser = syncResult.user || { ...user, ...userSafeUpdates };
+          if (!syncResult.user || syncResult.success === false) {
+            throw new Error(`Usuario no encontrado para sincronizar perfil (${cleanEmail})`);
+          }
+          updatedUser = syncResult.user;
         } catch (syncErr) {
           console.error('[PAEDIS InMemory Error] Falló sincronización, compensando:', syncErr.message);
           if (existingRecord) {
@@ -3118,3 +3127,4 @@ exports.exportActivityLogs = async (req, res) => {
 };
 
 exports.inMemoryPaedisRecords = inMemoryPaedisRecords;
+exports.updateStudentPaedis = exports.updatePaedisCase;

@@ -370,13 +370,6 @@ class AuthService {
    */
   async updateProfileFields(email, updateFields, incFields = null, options = {}) {
     const cleanEmail = (email || '').trim().toLowerCase();
-    const mem = inMemoryUsers.get(cleanEmail);
-    if (mem) {
-      Object.assign(mem, updateFields);
-      if (incFields && typeof incFields.simulatorUsageCount === 'number') {
-        mem.simulatorUsageCount = (mem.simulatorUsageCount || 0) + incFields.simulatorUsageCount;
-      }
-    }
 
     if (mongoose.connection.readyState === 1) {
       const updateOp = incFields ? { $set: updateFields, $inc: incFields } : { $set: updateFields };
@@ -385,10 +378,30 @@ class AuthService {
         updateOp,
         { returnDocument: 'after', runValidators: true, ...options }
       );
-      return { persistedInDb: true, user: updatedUser };
+      if (!updatedUser) {
+        return { success: false, persistedInDb: true, user: null, error: 'USER_NOT_FOUND' };
+      }
+      // Actualizar la caché de usuarios únicamente tras confirmar persistencia exitosa en MongoDB
+      const mem = inMemoryUsers.get(cleanEmail);
+      if (mem) {
+        Object.assign(mem, updateFields);
+        if (incFields && typeof incFields.simulatorUsageCount === 'number') {
+          mem.simulatorUsageCount = (mem.simulatorUsageCount || 0) + incFields.simulatorUsageCount;
+        }
+      }
+      return { success: true, persistedInDb: true, user: updatedUser };
     }
 
-    return { persistedInDb: false, user: mem || null };
+    const mem = inMemoryUsers.get(cleanEmail);
+    if (!mem) {
+      return { success: false, persistedInDb: false, user: null, error: 'USER_NOT_FOUND' };
+    }
+    Object.assign(mem, updateFields);
+    if (incFields && typeof incFields.simulatorUsageCount === 'number') {
+      mem.simulatorUsageCount = (mem.simulatorUsageCount || 0) + incFields.simulatorUsageCount;
+    }
+
+    return { success: true, persistedInDb: false, user: mem };
   }
 
   /**

@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const HelpProcedure = require('../models/HelpProcedure');
 const INSTITUTIONAL_MODULES_SEED = require('../data/institutionalModules.json');
 const { escapeRegex, sanitizeString } = require('../utils/validationUtils');
-const { sanitizeArticles, sanitizeBackendHtml } = require('../utils/htmlSanitizer');
+const { sanitizeArticles, sanitizeBackendHtml, isSafeEditorialUrl } = require('../utils/htmlSanitizer');
 
 let MASTER_SEED_DATA = null;
 try {
@@ -224,6 +224,7 @@ class HelpContentService {
           }))
         );
 
+    const failedProcedures = [];
     for (const doc of seedSource) {
       const procedureId = doc.procedureId;
       if (isDbReady) {
@@ -232,19 +233,38 @@ class HelpContentService {
           if (!existing) {
             await HelpProcedure.create(doc);
           }
-        } catch {
-          // Continuar con los demás si hay error aislado
+        } catch (err) {
+          failedProcedures.push({ procedureId, error: err.message });
+          console.error(`[HelpContentService] Error inicializando procedimiento ${procedureId}:`, err.message);
         }
       } else if (this._isIsolatedMemoryMode) {
-        if (!this._inMemoryProcedures.has(procedureId)) {
-          this._inMemoryProcedures.set(procedureId, { ...doc });
+        try {
+          if (!this._inMemoryProcedures.has(procedureId)) {
+            this._inMemoryProcedures.set(procedureId, { ...doc });
+          }
+        } catch (memErr) {
+          failedProcedures.push({ procedureId, error: memErr.message });
         }
       }
     }
 
     this.invalidateCache();
     this._isInitialized = true;
-    return { count: isDbReady ? await HelpProcedure.countDocuments() : this._inMemoryProcedures.size };
+    const finalCount = isDbReady ? await HelpProcedure.countDocuments() : this._inMemoryProcedures.size;
+
+    if (failedProcedures.length > 0) {
+      console.warn(`[HelpContentService] Inicialización parcial: ${failedProcedures.length} fallos en semillas.`);
+      return {
+        success: false,
+        count: finalCount,
+        failedProcedures,
+      };
+    }
+
+    return {
+      success: true,
+      count: finalCount,
+    };
   }
 
   /**
@@ -598,7 +618,7 @@ class HelpContentService {
       steps: normalizeSteps(payload.steps),
       rawInstructions: typeof payload.rawInstructions === 'string' ? payload.rawInstructions.trim() : formatStepsToText(payload.steps),
       aliases: Array.isArray(payload.aliases) ? payload.aliases : [],
-      officialUrl: payload.officialUrl || '',
+      officialUrl: (payload.officialUrl && isSafeEditorialUrl(payload.officialUrl)) ? String(payload.officialUrl).trim() : '',
       destinationPortal: payload.destinationPortal || 'Portal Institucional Duoc UC',
       paedisTip: payload.paedisTip || '',
       isInstitutionalService: Boolean(payload.isInstitutionalService),
@@ -752,11 +772,15 @@ class HelpContentService {
       }
     }
 
+    if (normalizedPayload.officialUrl !== undefined) {
+      normalizedPayload.officialUrl = isSafeEditorialUrl(normalizedPayload.officialUrl)
+        ? String(normalizedPayload.officialUrl).trim()
+        : '';
+    }
+
     if (normalizedPayload.steps !== undefined) {
       normalizedPayload.steps = normalizeSteps(normalizedPayload.steps);
-      if (normalizedPayload.steps.length > 0 && (!updatePayload.rawInstructions || updatePayload.rawInstructions === current.rawInstructions)) {
-        normalizedPayload.rawInstructions = formatStepsToText(normalizedPayload.steps);
-      }
+      normalizedPayload.rawInstructions = formatStepsToText(normalizedPayload.steps);
     }
     if (normalizedPayload.articles !== undefined) {
       normalizedPayload.articles = sanitizeArticles(normalizedPayload.articles);
