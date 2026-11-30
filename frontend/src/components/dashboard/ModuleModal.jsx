@@ -375,6 +375,19 @@ export const ModuleModal = ({
           </button>
 
           <article className="space-y-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                {activeTramite.estimatedDays !== undefined && activeTramite.estimatedDays !== null
+                  ? (activeTramite.estimatedDays > 0 ? `Plazo: ${activeTramite.estimatedDays} días hábiles` : 'Plazo: Inmediato')
+                  : 'Plazo por confirmar'}
+              </span>
+              {activeTramite.destinationPortal && (
+                <span className="text-xs font-medium px-3 py-1 rounded-full bg-blue-50 text-[#002B49]">
+                  {activeTramite.destinationPortal}
+                </span>
+              )}
+            </div>
+
             {/* Simulador de Toma de Ramos & Acceso Oficial al Portal Real */}
             {activeTramite.id === 'inscripcion-asignaturas' && (
               <div className="p-5 bg-slate-50/80 border border-slate-200 rounded-2xl flex flex-col gap-4 shadow-xs">
@@ -636,11 +649,18 @@ export const ModuleModal = ({
                     {subDescription}
                   </p>
 
-                  {sub.articles && sub.articles.length > 0 && (
-                    <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full inline-block mb-2">
-                      {sub.articles.length} {sub.articles.length === 1 ? 'guía oficial' : 'guías oficiales'}
+                  <div className="flex flex-wrap items-center gap-1.5 mb-2">
+                    {sub.articles && sub.articles.length > 0 && (
+                      <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full inline-block">
+                        {sub.articles.length} {sub.articles.length === 1 ? 'guía oficial' : 'guías oficiales'}
+                      </span>
+                    )}
+                    <span className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full inline-block">
+                      {sub.estimatedDays !== undefined && sub.estimatedDays !== null
+                        ? (sub.estimatedDays > 0 ? `${sub.estimatedDays} días hábiles` : 'Inmediato')
+                        : 'Plazo por confirmar'}
                     </span>
-                  )}
+                  </div>
                 </div>
 
                 <div className="pt-3 border-t border-slate-200/60 mt-2 flex items-center justify-between gap-2">

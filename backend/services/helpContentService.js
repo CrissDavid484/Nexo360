@@ -333,7 +333,7 @@ class HelpContentService {
       paedisTip: proc.paedisTip || '',
       requirements: Array.isArray(proc.requirements) ? proc.requirements : [],
       documents: Array.isArray(proc.documents) ? proc.documents : [],
-      estimatedDays: typeof proc.estimatedDays === 'number' ? proc.estimatedDays : 3,
+      estimatedDays: typeof proc.estimatedDays === 'number' ? proc.estimatedDays : null,
       articlesCount: articles.length,
       articles,
       faqs: Array.isArray(proc.faqs) ? proc.faqs : [],
@@ -634,7 +634,9 @@ class HelpContentService {
       destinationPortal: payload.destinationPortal || 'Portal Institucional Duoc UC',
       paedisTip: payload.paedisTip || '',
       isInstitutionalService: Boolean(payload.isInstitutionalService),
-      estimatedDays: Number(payload.estimatedDays) >= 0 ? Number(payload.estimatedDays) : 3,
+      estimatedDays: (payload.estimatedDays !== undefined && payload.estimatedDays !== null && payload.estimatedDays !== '' && Number(payload.estimatedDays) >= 0)
+        ? Number(payload.estimatedDays)
+        : null,
       intentGoal: payload.intentGoal || '',
       intentTags: Array.isArray(payload.intentTags) ? payload.intentTags : [],
       actionLabel: payload.actionLabel || '',
@@ -701,6 +703,7 @@ class HelpContentService {
           `Conflicto de concurrencia: el trámite '${cleanId}' fue modificado por otro editor (versión actual: v${actual}, esperada: v${expected}). Por favor refresca antes de guardar.`
         );
         err.status = 409;
+        err.statusCode = 409;
         err.code = 'VERSION_CONFLICT';
         throw err;
       }
@@ -788,7 +791,10 @@ class HelpContentService {
       normalizedPayload.articles = sanitizeArticles(normalizedPayload.articles);
     }
     if (normalizedPayload.estimatedDays !== undefined) {
-      normalizedPayload.estimatedDays = Number(normalizedPayload.estimatedDays) >= 0 ? Number(normalizedPayload.estimatedDays) : 3;
+      normalizedPayload.estimatedDays =
+        (normalizedPayload.estimatedDays !== null && normalizedPayload.estimatedDays !== '' && Number(normalizedPayload.estimatedDays) >= 0)
+          ? Number(normalizedPayload.estimatedDays)
+          : null;
     }
     if (normalizedPayload.requirements !== undefined && !Array.isArray(normalizedPayload.requirements)) {
       normalizedPayload.requirements = [];
@@ -841,20 +847,45 @@ class HelpContentService {
       updatedFields.archivedAt = new Date();
     }
 
+    const filter = { procedureId: { $eq: cleanId } };
+    if (updatePayload.expectedVersion !== undefined && updatePayload.expectedVersion !== null) {
+      filter.version = Number(updatePayload.expectedVersion);
+    }
+
     if (this.isDatabaseConnected()) {
       const updated = await HelpProcedure.findOneAndUpdate(
-        { procedureId: { $eq: cleanId } },
+        filter,
         {
           $set: updatedFields,
           $push: { versionHistory: snapshot },
         },
         { returnDocument: 'after', runValidators: true }
       );
+      if (!updated && updatePayload.expectedVersion !== undefined && updatePayload.expectedVersion !== null) {
+        const err = new Error(
+          `Conflicto de concurrencia: el trámite '${cleanId}' fue modificado concurrentemente (versión esperada: v${updatePayload.expectedVersion}). Por favor refresca antes de guardar.`
+        );
+        err.status = 409;
+        err.statusCode = 409;
+        err.code = 'VERSION_CONFLICT';
+        throw err;
+      }
       this.invalidateCache();
       return updated ? (updated.toObject ? updated.toObject() : updated) : null;
     }
 
     if (this._isIsolatedMemoryMode) {
+      if (updatePayload.expectedVersion !== undefined && updatePayload.expectedVersion !== null) {
+        if (Number(current.version || 1) !== Number(updatePayload.expectedVersion)) {
+          const err = new Error(
+            `Conflicto de concurrencia: el trámite '${cleanId}' fue modificado concurrentemente (versión esperada: v${updatePayload.expectedVersion}). Por favor refresca antes de guardar.`
+          );
+          err.status = 409;
+          err.statusCode = 409;
+          err.code = 'VERSION_CONFLICT';
+          throw err;
+        }
+      }
       const merged = {
         ...current,
         ...updatedFields,

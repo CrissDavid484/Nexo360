@@ -1,22 +1,38 @@
 /**
  * Utilidades de Sanitización HTML seguras para el backend de Nexo360 (Node.js).
- * Enfoque fail-closed, sin dependencias externas, previniendo XSS, inyecciones de script,
- * manejadores de eventos (onerror, onclick, etc.), URLs javascript:/data: y asegurando
- * rel="noopener noreferrer" en hipervínculos externos.
+ * Implementado con sanitize-html con lista blanca estricta, bloqueando scripts,
+ * eventos on*, URIs javascript:/vbscript:/data:, estilos peligrosos e iframes,
+ * asegurando rel="noopener noreferrer" y target="_blank" en hipervínculos.
  */
 
-const DANGEROUS_TAGS_REGEX = /<\s*\/?\s*(script|style|iframe|object|embed|applet|base|link|meta|form|input|button|textarea|select|option)\b[\s\S]*?>/gi;
-const SCRIPT_BLOCKS_REGEX = /<\s*script\b[\s\S]*?<\s*\/\s*script\s*>/gi;
-const STYLE_BLOCKS_REGEX = /<\s*style\b[\s\S]*?<\s*\/\s*style\s*>/gi;
-const EVENT_HANDLER_REGEX = /\s+on[a-z0-9_-]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi;
-const JAVASCRIPT_URL_REGEX = /\b(href|src)\s*=\s*("[^"]*javascript:[^"]*"|'[^']*javascript:[^']*'|[^\s>]*javascript:[^\s>]*)/gi;
-const VBSCRIPT_URL_REGEX = /\b(href|src)\s*=\s*("[^"]*vbscript:[^"]*"|'[^']*vbscript:[^']*'|[^\s>]*vbscript:[^\s>]*)/gi;
-const DATA_URL_REGEX = /\b(href)\s*=\s*("[^"]*data:[^"]*"|'[^']*data:[^']*'|[^\s>]*data:[^\s>]*)/gi;
+const sanitizeHtml = require('sanitize-html');
+
+const SANITIZE_OPTIONS = {
+  allowedTags: [
+    'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+    'blockquote', 'p', 'a', 'ul', 'ol', 'nl', 'li',
+    'b', 'i', 'strong', 'em', 'strike', 'code', 'hr', 'br', 'div',
+    'table', 'thead', 'caption', 'tbody', 'tr', 'th', 'td', 'pre', 'span', 'img',
+  ],
+  allowedAttributes: {
+    a: ['href', 'name', 'target', 'rel'],
+    img: ['src', 'alt', 'title', 'width', 'height'],
+    '*': ['class', 'id'],
+  },
+  allowedSchemes: ['http', 'https', 'mailto'],
+  allowProtocolRelative: false,
+  transformTags: {
+    a: sanitizeHtml.simpleTransform('a', {
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }),
+  },
+};
 
 /**
  * Sanitiza un fragmento HTML editorial en backend.
  * Conserva etiquetas legítimas (p, br, strong, em, h1-h6, ul, ol, li, a, img, table, etc.)
- * y neutraliza cualquier vector de ejecución.
+ * y neutraliza cualquier vector de ejecución XSS o inyección de código.
  *
  * @param {string} html - Código HTML a sanitizar
  * @returns {string} HTML sanitizado y seguro
@@ -25,40 +41,7 @@ function sanitizeBackendHtml(html) {
   if (typeof html !== 'string') return '';
   if (!html.trim()) return '';
 
-  let sanitized = html;
-
-  // 1. Eliminar bloques script y style completos
-  sanitized = sanitized.replace(SCRIPT_BLOCKS_REGEX, '');
-  sanitized = sanitized.replace(STYLE_BLOCKS_REGEX, '');
-
-  // 2. Eliminar etiquetas no permitidas
-  sanitized = sanitized.replace(DANGEROUS_TAGS_REGEX, '');
-
-  // 3. Eliminar manejadores de eventos (onclick, onerror, onload, etc.)
-  sanitized = sanitized.replace(EVENT_HANDLER_REGEX, '');
-
-  // 4. Neutralizar URLs ejecutables en href o src
-  sanitized = sanitized.replace(JAVASCRIPT_URL_REGEX, '');
-  sanitized = sanitized.replace(VBSCRIPT_URL_REGEX, '');
-  sanitized = sanitized.replace(DATA_URL_REGEX, '');
-
-  // 5. Asegurar rel="noopener noreferrer" y target="_blank" en enlaces externos
-  sanitized = sanitized.replace(/<a\b([^>]*?)>/gi, (match, attrs) => {
-    let cleanAttrs = attrs;
-    // Si ya tiene rel, asegurar noopener noreferrer
-    if (/rel\s*=\s*["'][^"']*["']/i.test(cleanAttrs)) {
-      cleanAttrs = cleanAttrs.replace(/rel\s*=\s*["'][^"']*["']/i, 'rel="noopener noreferrer"');
-    } else {
-      cleanAttrs += ' rel="noopener noreferrer"';
-    }
-    // Si ya tiene target, asegurar _blank
-    if (!/target\s*=\s*["'][^"']*["']/i.test(cleanAttrs)) {
-      cleanAttrs += ' target="_blank"';
-    }
-    return `<a${cleanAttrs}>`;
-  });
-
-  return sanitized.trim();
+  return sanitizeHtml(html, SANITIZE_OPTIONS).trim();
 }
 
 /**

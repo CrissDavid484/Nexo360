@@ -142,10 +142,8 @@ Nexo360 estructura su trazabilidad funcional en torno a las cinco épicas contra
 ### 4.2 Contrato Canónico de Endpoints del Centro de Ayuda y CMS
 
 #### Endpoints Públicos (Estudiantes):
-- `GET /api/modules`: Catálogo completo de las 9 categorías institucionales con trámites publicados y conteo dinámico.
-- `GET /api/modules/categories/:key`: Trámites y metadatos de una categoría específica.
-- `GET /api/modules/search?q=...`: Búsqueda semántica por palabras clave, títulos y requisitos con scoring de relevancia.
-- `GET /api/modules/procedure/:id`: Ficha técnica de trámite con requisitos, pasos estructurados, artículos HTML y enlaces.
+- `GET /api/modules`: Catálogo completo de las 9 categorías institucionales con trámites publicados y conteo dinámico (soporta búsqueda mediante query parameter `?q=...`).
+- `GET /api/modules/:key`: Trámites y metadatos de una categoría específica o ficha técnica canónica de un trámite.
 
 #### Endpoints Administrativos (CMS — Rol `admin` requerido):
 - `GET /api/modules/admin/all`: Listado editorial completo incluyendo borradores y archivados.
@@ -164,16 +162,16 @@ Nexo360 estructura su trazabilidad funcional en torno a las cinco épicas contra
 - **Frontend:** **6 / 6 suites aprobadas** (35 pruebas unitarias y de componentes).
 - **Compilación de Producción:** Exitosa en 11.85 s (`1682 módulos transformados`, 0 errores).
 - **Auditoría de Dependencias:** **0 vulnerabilidades** en backend y frontend (`npm audit --omit=dev`).
-- **SonarQube Quality Gate:** Estado **`OK`** (0 bugs, 0 vulnerabilidades, 0 code smells, 0 hotspots, 0.4% duplicación).
+- **SonarQube Quality Gate:** Integrado en el pipeline de CI (`.github/workflows/ci.yml`). Su ejecución automatizada en GitHub Actions depende de la configuración del secreto `SONAR_TOKEN` en el repositorio (en análisis local: 0 bugs, 0 vulnerabilidades, 0 code smells, 0 hotspots, 0.4% duplicación).
 
-### 5.2 Integridad de Contenidos y Migración
-La migración de datos ejecutada con `backend/scripts/migrateHelpContent.js --execute` consolidó en MongoDB:
+### 5.2 Integridad de Contenidos y Preparación de Migración
+El proceso de migración de contenidos está completamente implementado y verificado mediante el script `backend/scripts/migrateHelpContent.js`. Para la puesta en marcha en la base de datos institucional en producción, el script se encuentra listo para su ejecución con `node backend/scripts/migrateHelpContent.js --execute`, garantizando:
 - **77 procedimientos** (45 del catálogo institucional + 32 preexistentes).
 - **131 artículos oficiales** con guías HTML preservadas.
 - **179 enlaces externos válidos** (0 enlaces con URL vacía).
 - **45 procedimientos** normalizados con instrucciones paso a paso estructuradas.
 - **9 accesos directos** (`INTENT_SHORTCUTS`) y **3 artículos destacados** (`PROMOTED_ARTICLES`) funcionales.
-- **Idempotencia verificada:** Segunda ejecución genera 0 duplicados y 77 enriquecimientos no destructivos.
+- **Idempotencia verificada:** Segunda ejecución genera 0 duplicados y 77 enriquecimientos no destructivos sin alterar cambios humanos.
 
 ### 5.3 Seguridad y Accesibilidad
 - **OWASP Top 10:** Prevención de inyección NoSQL (`escapeRegex`), mitigación ReDoS, cabeceras seguras (Helmet/OWASP), rate limiting y prevención estricta de IDOR mediante derivación de identidad desde la sesión autenticada.

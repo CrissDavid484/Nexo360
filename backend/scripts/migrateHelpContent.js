@@ -394,6 +394,11 @@ bData.forEach((cat) => {
   });
 });
 
+export function maskMongoUri(uri) {
+  if (!uri || typeof uri !== 'string') return '';
+  return uri.replace(/\/\/[^:]+:[^@]+@/, '//***:***@');
+}
+
 if (isDirectRun) {
   console.log(`✓ Submódulos procesados desde Fuente A: 45`);
   console.log(`✓ Artículos oficiales preservados desde Fuente A: ${countArticlesA}`);
@@ -402,10 +407,12 @@ if (isDirectRun) {
   console.log(`✓ Total de trámites consolidados en semilla: ${unifiedProcedures.length}`);
   console.log(`✓ Conflictos de enlaces registrados: ${linkConflictLog.length}`);
 
-  // Guardar semilla maestra JSON
-  const masterSeedPath = path.join(__dirname, '../data/helpCenterMasterSeed.json');
-  fs.writeFileSync(masterSeedPath, JSON.stringify(unifiedProcedures, null, 2), 'utf8');
-  console.log(`✓ Semilla maestra guardada en: ${masterSeedPath}`);
+  // Guardar semilla maestra JSON únicamente cuando no es dry-run
+  if (!isDryRun) {
+    const masterSeedPath = path.join(__dirname, '../data/helpCenterMasterSeed.json');
+    fs.writeFileSync(masterSeedPath, JSON.stringify(unifiedProcedures, null, 2), 'utf8');
+    console.log(`✓ Semilla maestra guardada en: ${masterSeedPath}`);
+  }
 }
 
 // 8. Operación de Enriquecimiento No Destructiva para MongoDB (Defecto 5 y Sección C)
@@ -512,19 +519,20 @@ if (isDirectRun) {
 
   // Ejecución sobre MongoDB si se especificó --execute
   const mongoUri = process.env.MONGODB_URI;
-  if (mongoUri) {
-    console.log(`Conectando a MongoDB en ${mongoUri}...`);
-    try {
-      await mongoose.connect(mongoUri);
-      const HelpProcedure = (await import('../models/HelpProcedure.js')).default;
-      const results = await enrichExistingHelpProcedures({ HelpProcedure }, unifiedProcedures);
-      console.log(`✓ Enriquecimiento en MongoDB completado:`, results);
-      await mongoose.disconnect();
-    } catch (err) {
-      console.error(`Error en MongoDB:`, err.message);
-      process.exit(1);
-    }
-  } else {
-    console.log(`Nota: MONGODB_URI no definida. Semilla consolidada generada en helpCenterMasterSeed.json.`);
+  if (!mongoUri || !mongoUri.trim()) {
+    console.error('❌ Error: MONGODB_URI no está definida. La ejecución (--execute) requiere una URI de base de datos válida.');
+    process.exit(1);
+  }
+
+  console.log(`Conectando a MongoDB en ${maskMongoUri(mongoUri)}...`);
+  try {
+    await mongoose.connect(mongoUri);
+    const HelpProcedure = (await import('../models/HelpProcedure.js')).default;
+    const results = await enrichExistingHelpProcedures({ HelpProcedure }, unifiedProcedures);
+    console.log(`✓ Enriquecimiento en MongoDB completado:`, results);
+    await mongoose.disconnect();
+  } catch (err) {
+    console.error(`Error en MongoDB:`, err.message);
+    process.exit(1);
   }
 }

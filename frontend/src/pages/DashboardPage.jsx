@@ -1,10 +1,9 @@
-import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { useLocation, useNavigate, useParams, Navigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useAccessibility } from '../context/AccessibilityContext';
 import {
-  DUOC_CATEGORIES,
   INTENT_SHORTCUTS,
   PROMOTED_ARTICLES,
   DUOC_ONLINE_HELP_CENTER,
@@ -216,32 +215,36 @@ export const DashboardPage = () => {
   const [vivoViewMode, setVivoViewMode] = useState('academic');
   const [satSimulatorTarget, setSatSimulatorTarget] = useState(null);
 
-  // Estado dinámico de categorías y sincronización con API pública de Centro de Ayuda
-  const [categories, setCategories] = useState(DUOC_CATEGORIES);
-  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+  // Estado dinámico de categorías y sincronización con API pública de Centro de Ayuda (sin fallback silencioso)
+  const [categories, setCategories] = useState([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
+  const [categoriesError, setCategoriesError] = useState(null);
 
-  useEffect(() => {
-    let isMounted = true;
+  const loadCategories = useCallback(() => {
     setIsLoadingCategories(true);
+    setCategoriesError(null);
     api.getModules()
       .then((res) => {
-        if (!isMounted) return;
         const remoteCategories = res?.data || res?.categories;
-        if (Array.isArray(remoteCategories) && remoteCategories.length > 0) {
+        if (Array.isArray(remoteCategories)) {
           setCategories(remoteCategories);
+        } else {
+          setCategories([]);
         }
       })
       .catch((err) => {
-        console.warn('[DashboardPage] No se pudo cargar categorías desde API, usando fallback:', err);
+        console.error('[DashboardPage] Error al obtener trámites desde API pública:', err);
+        setCategoriesError('No se pudo conectar con el servidor de contenidos. Por favor reintenta la conexión.');
+        setCategories([]);
       })
       .finally(() => {
-        if (isMounted) setIsLoadingCategories(false);
+        setIsLoadingCategories(false);
       });
+  }, []);
 
-    return () => {
-      isMounted = false;
-    };
-  }, [location.pathname]);
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories, location.pathname]);
 
   // Registrar uso del simulador para las métricas del panel de administración y restablecer scroll
   useEffect(() => {
@@ -838,7 +841,38 @@ export const DashboardPage = () => {
                 </div>
               </div>
 
-              {searchAnalysis.categories.length === 0 ? (
+              {isLoadingCategories ? (
+                <div
+                  className="text-center py-12 bg-white rounded-2xl border border-neutral-200 p-8 shadow-xs"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div className="w-8 h-8 border-4 border-brand-navy border-t-transparent rounded-full animate-spin mx-auto mb-3" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-neutral-700">Cargando trámites y procedimientos disponibles...</p>
+                </div>
+              ) : categoriesError ? (
+                <div
+                  className="text-center py-12 bg-white rounded-2xl border border-red-200 p-8 shadow-xs"
+                  role="alert"
+                >
+                  <ShieldAlert className="w-10 h-10 text-red-500 mx-auto mb-2.5" aria-hidden="true" />
+                  <h3 className="text-base font-bold text-neutral-900 mb-1">Error al cargar procedimientos</h3>
+                  <p className="text-xs text-neutral-600 mb-4">{categoriesError}</p>
+                  <button
+                    type="button"
+                    onClick={loadCategories}
+                    className="min-h-[40px] px-5 py-2 bg-brand-navy hover:bg-brand-navyDark text-white text-xs font-semibold rounded-xl transition-all"
+                  >
+                    Reintentar conexión
+                  </button>
+                </div>
+              ) : categories.length === 0 ? (
+                <div className="text-center py-12 bg-white rounded-2xl border border-neutral-200 p-8 shadow-xs">
+                  <HelpCircle className="w-10 h-10 text-neutral-400 mx-auto mb-2.5" aria-hidden="true" />
+                  <h3 className="text-base font-bold text-neutral-900">No hay trámites publicados disponibles</h3>
+                  <p className="text-xs text-neutral-500 mt-1">El Centro de Ayuda no registra procedimientos vigentes en este momento.</p>
+                </div>
+              ) : searchAnalysis.categories.length === 0 ? (
                 <div className="text-center py-12 bg-white rounded-2xl border border-neutral-200 p-8 shadow-xs">
                   <HelpCircle
                     className="w-10 h-10 text-neutral-400 mx-auto mb-2.5"

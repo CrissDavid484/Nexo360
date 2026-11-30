@@ -123,7 +123,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
     documentsText: '',
     rawInstructions: '',
     officialUrl: '',
-    estimatedDays: 3,
+    estimatedDays: '',
     isPaedisPriority: false,
     paedisTip: '',
     articles: [],
@@ -196,7 +196,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
       documentsText: '',
       rawInstructions: '',
       officialUrl: '',
-      estimatedDays: 3,
+      estimatedDays: '',
       isPaedisPriority: false,
       paedisTip: '',
       articles: [],
@@ -233,7 +233,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
       documentsText: Array.isArray(proc.documents) ? proc.documents.join('\n') : '',
       rawInstructions: proc.rawInstructions || '',
       officialUrl: proc.officialUrl || '',
-      estimatedDays: proc.estimatedDays !== undefined && proc.estimatedDays !== null ? proc.estimatedDays : 3,
+      estimatedDays: proc.estimatedDays !== undefined && proc.estimatedDays !== null ? proc.estimatedDays : '',
       isPaedisPriority: Boolean(proc.isPaedisPriority),
       paedisTip: proc.paedisTip || '',
       articles: Array.isArray(proc.articles) ? JSON.parse(JSON.stringify(proc.articles)) : [],
@@ -294,7 +294,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
         documents,
         rawInstructions: formData.rawInstructions.trim() || formData.stepsText.trim(),
         officialUrl: formData.officialUrl.trim(),
-        estimatedDays: Number(formData.estimatedDays) >= 0 ? Number(formData.estimatedDays) : 3,
+        estimatedDays: (formData.estimatedDays !== null && formData.estimatedDays !== '' && Number(formData.estimatedDays) >= 0) ? Number(formData.estimatedDays) : null,
         isPaedisPriority: formData.isPaedisPriority,
         paedisTip: formData.paedisTip.trim(),
         articles: formData.articles,
@@ -697,7 +697,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
                         v{proc.version || 1}
                       </td>
                       <td className="px-4 py-3.5 text-xs text-neutral-600 font-medium">
-                        {proc.estimatedDays ? `${proc.estimatedDays} días hábiles` : 'Inmediato'}
+                        {proc.estimatedDays !== undefined && proc.estimatedDays !== null ? (proc.estimatedDays > 0 ? `${proc.estimatedDays} días hábiles` : 'Inmediato') : 'Plazo por confirmar'}
                       </td>
                       <td className="px-4 py-3.5 text-right space-x-1 whitespace-nowrap">
                         {/* Editar */}
@@ -972,7 +972,8 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
                         type="number"
                         min="0"
                         max="60"
-                        value={formData.estimatedDays}
+                        value={formData.estimatedDays ?? ''}
+                        placeholder="Ej. 3 (dejar en blanco para 'Plazo por confirmar')"
                         onChange={(e) => setFormData({ ...formData, estimatedDays: e.target.value })}
                         className="w-full px-3 py-2 text-xs rounded-xl border border-neutral-300 font-normal focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
                       />
