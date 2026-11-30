@@ -6,7 +6,7 @@ const jwt = require('jsonwebtoken');
 
 const app = require('../server');
 const authService = require('../services/authService');
-const { request, setBaseUrl } = require('./testHelper');
+const { request, setBaseUrl, getTestAuthHeaders } = require('./testHelper');
 const academicCalendarService = require('../services/academicCalendarService');
 const simulatorSnapshotService = require('../services/simulatorSnapshotService');
 
@@ -56,31 +56,7 @@ describe('CALENDARIO ACADÉMICO DUOC UC (2026-2027) Y SNAPSHOTS SIMULADOR (03:00
     simulatorSnapshotService.resetInMemorySnapshots();
   });
 
-  const adminToken = authService.generateJwt({
-    id: 'seed_admin_c_guzman',
-    email: 'c.guzman@duocuc.cl',
-    role: 'admin',
-    fullName: 'Cristian Guzmán',
-    tokenVersion: 0,
-  });
-  const coordinatorToken = authService.generateJwt({
-    id: 'seed_coord_paedis',
-    email: 'coord.paedis@duoc.cl',
-    role: 'coordinador_paedis',
-    fullName: 'Coordinador PAEDIS',
-    tokenVersion: 0,
-  });
-  const studentToken = authService.generateJwt({
-    id: 'seed_est_m_contreras',
-    email: 'm.contreras@duocuc.cl',
-    role: 'estudiante',
-    fullName: 'Matías Contreras',
-    tokenVersion: 0,
-  });
-
-  const adminHeaders = { Authorization: `Bearer ${adminToken}` };
-  const coordinatorHeaders = { Authorization: `Bearer ${coordinatorToken}` };
-  const studentHeaders = { Authorization: `Bearer ${studentToken}` };
+  const { adminHeaders, coordinatorHeaders, studentHeaders } = getTestAuthHeaders(authService);
 
   test('1. Regla oficial Duoc UC 2026-2027: Semana 0 exclusiva 1° año, Semana 1..N y reinicio en Semestre 2', () => {
     // TAV Enero 2026

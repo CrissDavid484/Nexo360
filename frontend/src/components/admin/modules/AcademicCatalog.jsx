@@ -27,21 +27,25 @@ const INITIAL_SEDES_CATALOG = SEDES_DUOC_ITEMS.map((s, idx) => ({
   city: s.city,
 }));
 
+const makeEntityMessages = (entity, gender = 'la') => ({
+  deleteLabelPrefix: `Eliminar ${entity.toLowerCase()}`,
+  editLabelPrefix: `Editar ${entity.toLowerCase()}`,
+  confirmDelete: (item) => `¿Eliminar ${gender} ${entity.toLowerCase()} "${item.name}"?`,
+  addFeedback: (name) => `${entity} "${name}" agregada y guardada en la base de datos.`,
+  addAnnounce: (name) => `${entity} ${name} agregada.`,
+  editFeedback: (name) => `${entity} "${name}" actualizada correctamente.`,
+  editAnnounce: (name) => `${entity} ${name} actualizada.`,
+  deleteFeedback: (name) => `${entity} "${name}" eliminada de la base de datos.`,
+  deleteAnnounce: (name) => `${entity} ${name} eliminada.`,
+});
+
 const CATALOG_CONFIG = {
   careers: {
     title: 'Carreras Duoc UC',
     addPlaceholder: 'Nombre de la nueva carrera...',
     searchPlaceholder: 'Filtrar carreras...',
     emptyText: 'No se encontraron carreras.',
-    deleteLabelPrefix: 'Eliminar carrera',
-    editLabelPrefix: 'Editar carrera',
-    confirmDelete: (item) => `¿Eliminar la carrera "${item.name}"?`,
-    addFeedback: (name) => `Carrera "${name}" agregada y guardada en la base de datos.`,
-    addAnnounce: (name) => `Carrera ${name} agregada.`,
-    editFeedback: (name) => `Carrera "${name}" actualizada correctamente.`,
-    editAnnounce: (name) => `Carrera ${name} actualizada.`,
-    deleteFeedback: (name) => `Carrera "${name}" eliminada de la base de datos.`,
-    deleteAnnounce: (name) => `Carrera ${name} eliminada.`,
+    ...makeEntityMessages('Carrera', 'la'),
     createApi: (name, extra = {}) =>
       api.createAdminCareer({
         name,
@@ -55,15 +59,7 @@ const CATALOG_CONFIG = {
     addPlaceholder: 'Nombre de sede institucional (ej. Campus Villarrica)...',
     searchPlaceholder: 'Filtrar sedes...',
     emptyText: 'No se encontraron sedes.',
-    deleteLabelPrefix: 'Eliminar sede',
-    editLabelPrefix: 'Editar sede',
-    confirmDelete: (item) => `¿Eliminar la sede "${item.name}"?`,
-    addFeedback: (name) => `Sede "${name}" agregada y guardada en la base de datos.`,
-    addAnnounce: (name) => `Sede ${name} agregada.`,
-    editFeedback: (name) => `Sede "${name}" actualizada correctamente.`,
-    editAnnounce: (name) => `Sede ${name} actualizada.`,
-    deleteFeedback: (name) => `Sede "${name}" eliminada de la base de datos.`,
-    deleteAnnounce: (name) => `Sede ${name} eliminada.`,
+    ...makeEntityMessages('Sede', 'la'),
     createApi: (name, extra = {}) =>
       api.createAdminSede({
         name,

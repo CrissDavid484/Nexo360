@@ -39,25 +39,24 @@ const CHILE_REGIONS = [
 /**
  * Mapeo declarativo de palabras clave por escuela institucional
  */
-const CAREER_SCHOOL_PATTERNS = [
-  [['turística', 'turismo', 'ecoturismo', 'hotelería'], 'Escuela de Turismo y Hotelería'],
-  [['administración', 'auditoría', 'comercio exterior', 'control de gestión', 'gestión de personas', 'gestión logística', 'operaciones logísticas', 'marketing'], 'Escuela de Administración y Negocios'],
-  [['programador', 'software', 'ciberseguridad', 'ciencia de datos', 'informática', 'biomédica', 'web', 'conectividad', 'redes', 'telecomunicaciones', 'infraestructura tecnológica'], 'Escuela de Informática y Telecomunicaciones'],
-  [['diseño', 'ilustración', 'ambientes', 'vestuario', 'restauración'], 'Escuela de Diseño'],
-  [['actuación', 'animación digital', 'audiovisual', 'periodismo', 'publicidad', 'relaciones públicas', 'sonido', 'iluminación'], 'Escuela de Comunicación'],
-  [['construcción', 'arquitectónico', 'estructural', 'topografía', 'modelador proyectista'], 'Escuela de Construcción'],
-  [['culinarias', 'gastronomía'], 'Escuela de Gastronomía'],
-  [['enfermería', 'fisioterapia', 'kinesiología', 'odontología', 'farmacia', 'laboratorio clínico', 'radiodiagnóstico', 'físico', 'calidad de alimentos'], 'Escuela de Salud'],
-  [['agrícola', 'automatización', 'electricidad', 'mantenimiento', 'maquinaria', 'mecánica', 'medio ambiente', 'minas', 'mineros', 'prevención de riesgos', 'recursos naturales', 'geología', 'industrial', 'electromecánico', 'desabolladura', 'veterinario', 'energías renovables'], 'Escuela de Ingeniería y Recursos Naturales'],
-];
+const SCHOOL_KEYWORDS_DICTIONARY = {
+  'Escuela de Turismo y Hotelería': ['turística', 'turismo', 'ecoturismo', 'hotelería'],
+  'Escuela de Administración y Negocios': ['administración', 'auditoría', 'comercio exterior', 'control de gestión', 'gestión de personas', 'gestión logística', 'operaciones logísticas', 'marketing'],
+  'Escuela de Informática y Telecomunicaciones': ['programador', 'software', 'ciberseguridad', 'ciencia de datos', 'informática', 'biomédica', 'web', 'conectividad', 'redes', 'telecomunicaciones', 'infraestructura tecnológica'],
+  'Escuela de Diseño': ['diseño', 'ilustración', 'ambientes', 'vestuario', 'restauración'],
+  'Escuela de Comunicación': ['actuación', 'animación digital', 'audiovisual', 'periodismo', 'publicidad', 'relaciones públicas', 'sonido', 'iluminación'],
+  'Escuela de Construcción': ['construcción', 'arquitectónico', 'estructural', 'topografía', 'modelador proyectista'],
+  'Escuela de Gastronomía': ['culinarias', 'gastronomía'],
+  'Escuela de Salud': ['enfermería', 'fisioterapia', 'kinesiología', 'odontología', 'farmacia', 'laboratorio clínico', 'radiodiagnóstico', 'físico', 'calidad de alimentos'],
+  'Escuela de Ingeniería y Recursos Naturales': ['agrícola', 'automatización', 'electricidad', 'mantenimiento', 'maquinaria', 'mecánica', 'medio ambiente', 'minas', 'mineros', 'prevención de riesgos', 'recursos naturales', 'geología', 'industrial', 'electromecánico', 'desabolladura', 'veterinario', 'energías renovables'],
+};
 
 /**
  * Mapea deterministamente una carrera a su Escuela Oficial Duoc UC
  */
 function getSchoolForCareer(careerName = '') {
   const c = String(careerName || '').toLowerCase();
-  for (let i = 0; i < CAREER_SCHOOL_PATTERNS.length; i++) {
-    const [terms, school] = CAREER_SCHOOL_PATTERNS[i];
+  for (const [school, terms] of Object.entries(SCHOOL_KEYWORDS_DICTIONARY)) {
     if (terms.some((term) => c.includes(term))) {
       return school;
     }

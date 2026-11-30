@@ -61,62 +61,76 @@ function formatStepsToText(steps) {
     .join('\n');
 }
 
-const OFFICIAL_CATEGORY_METADATA = {
-  'admision-matricula': {
-    title: 'Admisión y Matrícula',
-    description: 'Descubre toda la información sobre las diversas opciones de admisión en Duoc UC, incluyendo el proceso de admisión para nuevos estudiantes, el ingreso para quienes provienen de otras instituciones, los cambios de carrera para estudiantes actuales o los procesos de reintegros y reincorporaciones a Duoc UC.',
-    iconName: 'GraduationCap',
-    officialCategoryUrl: 'https://centroayuda.duoc.cl/hc/es-419/categories/30141678666125-Admisi%C3%B3n-y-Matr%C3%ADcula',
-  },
-  'orientacion-nuevos': {
-    title: 'Orientación Estudiantes Nuevos',
-    description: 'Guía práctica para nuevos estudiantes: conoce cómo acceder a la plataforma, organizar tus horarios y entender los procesos fundamentales de inicio en el instituto, incluyendo opciones de retiro temprano.',
-    iconName: 'Compass',
-    officialCategoryUrl: 'https://centroayuda.duoc.cl/hc/es-419/categories/30141678666125-Admisi%C3%B3n-y-Matr%C3%ADcula',
-  },
-  'vida-academica': {
-    title: 'Vida Académica',
-    description: 'Recursos y orientación para cada paso de tu vida académica: una guía para organizar tus cursos, mantenerte al tanto de tus evaluaciones, y gestionar tu experiencia estudiantil de manera integral.',
-    iconName: 'BookOpen',
-    officialCategoryUrl: 'https://centroayuda.duoc.cl/hc/es-419/categories/30141707252237-Estudiantes',
-  },
-  'beneficios-estudiantiles': {
-    title: 'Beneficios Estudiantiles',
-    description: 'Conoce los beneficios que tienes a tu alcance como estudiante: opciones de financiamiento, becas, créditos, y programas de apoyo diseñados para acompañarte en tu camino académico.',
-    iconName: 'HeartHandshake',
-    officialCategoryUrl: 'https://centroayuda.duoc.cl/hc/es-419/categories/30141707252237-Estudiantes',
-  },
-  'pagos-deudas': {
-    title: 'Pagos y Deudas',
-    description: 'Toda la información sobre tus pagos académicos: conoce los plazos, métodos y opciones disponibles para matrícula, aranceles, y el manejo de deudas, incluyendo alternativas de repactación y beneficios aplicables.',
-    iconName: 'CreditCard',
-    officialCategoryUrl: 'https://centroayuda.duoc.cl/hc/es-419/categories/30141707252237-Estudiantes',
-  },
-  'servicios-digitales': {
-    title: 'Servicios Digitales',
-    description: 'Aquí encontrarás ayuda e información de tus accesos, plataformas, cuentas, software, recursos de ciberseguridad, y todas las herramientas digitales que usas a diario.',
-    iconName: 'Laptop',
-    officialCategoryUrl: 'https://centroayuda.duoc.cl/hc/es-419/categories/30141738725133-Servicios-Digitales',
-  },
-  'titulados': {
-    title: 'Titulados',
-    description: 'Accede a todo lo necesario para tu post-graduación: desde la obtención de tu diploma y certificado, hasta la participación en ceremonias y la gestión de tu cuenta de titulados para seguir conectado con Duoc UC.',
-    iconName: 'Award',
-    officialCategoryUrl: 'https://centroayuda.duoc.cl/hc/es-419/categories/30141764645389-Titulados',
-  },
-  'convivencia-inclusion': {
-    title: 'Convivencia, Inclusión y Equidad de Género',
-    description: 'Guía de apoyo en situaciones de violencia y discriminación: descubre los pasos para realizar una denuncia por acoso o violencia, entiende las causales de denuncia que respaldan tu caso, y conoce los recursos y medios de apoyo disponibles para quienes enfrentan situaciones de vulnerabilidad o discriminación.',
-    iconName: 'ShieldAlert',
-    officialCategoryUrl: 'https://centroayuda.duoc.cl/hc/es-419/categories/30141764645389-Titulados',
-  },
-  'sostenedor': {
-    title: 'Sostenedor',
-    description: 'Aquí encontrarás toda la información que necesitas sobre las solicitudes o certificados que un sostenedor puede solicitar. Te explicamos de manera clara qué opciones están disponibles y cómo puedes gestionarlas fácilmente.',
-    iconName: 'Users',
-    officialCategoryUrl: 'https://centroayuda.duoc.cl/hc/es-419/categories/30141764645389-Titulados',
-  },
-};
+const OFFICIAL_CATEGORY_METADATA = Object.fromEntries(
+  [
+    [
+      'admision-matricula',
+      'Admisión y Matrícula',
+      'Descubre toda la información sobre las diversas opciones de admisión en Duoc UC, incluyendo el proceso de admisión para nuevos estudiantes, el ingreso para quienes provienen de otras instituciones, los cambios de carrera para estudiantes actuales o los procesos de reintegros y reincorporaciones a Duoc UC.',
+      'GraduationCap',
+      'https://centroayuda.duoc.cl/hc/es-419/categories/30141678666125-Admisi%C3%B3n-y-Matr%C3%ADcula',
+    ],
+    [
+      'orientacion-nuevos',
+      'Orientación Estudiantes Nuevos',
+      'Guía práctica para nuevos estudiantes: conoce cómo acceder a la plataforma, organizar tus horarios y entender los procesos fundamentales de inicio en el instituto, incluyendo opciones de retiro temprano.',
+      'Compass',
+      'https://centroayuda.duoc.cl/hc/es-419/categories/30141678666125-Admisi%C3%B3n-y-Matr%C3%ADcula',
+    ],
+    [
+      'vida-academica',
+      'Vida Académica',
+      'Recursos y orientación para cada paso de tu vida académica: una guía para organizar tus cursos, mantenerte al tanto de tus evaluaciones, y gestionar tu experiencia estudiantil de manera integral.',
+      'BookOpen',
+      'https://centroayuda.duoc.cl/hc/es-419/categories/30141707252237-Estudiantes',
+    ],
+    [
+      'beneficios-estudiantiles',
+      'Beneficios Estudiantiles',
+      'Conoce los beneficios que tienes a tu alcance como estudiante: opciones de financiamiento, becas, créditos, y programas de apoyo diseñados para acompañarte en tu camino académico.',
+      'HeartHandshake',
+      'https://centroayuda.duoc.cl/hc/es-419/categories/30141707252237-Estudiantes',
+    ],
+    [
+      'pagos-deudas',
+      'Pagos y Deudas',
+      'Toda la información sobre tus pagos académicos: conoce los plazos, métodos y opciones disponibles para matrícula, aranceles, y el manejo de deudas, incluyendo alternativas de repactación y beneficios aplicables.',
+      'CreditCard',
+      'https://centroayuda.duoc.cl/hc/es-419/categories/30141707252237-Estudiantes',
+    ],
+    [
+      'servicios-digitales',
+      'Servicios Digitales',
+      'Aquí encontrarás ayuda e información de tus accesos, plataformas, cuentas, software, recursos de ciberseguridad, y todas las herramientas digitales que usas a diario.',
+      'Laptop',
+      'https://centroayuda.duoc.cl/hc/es-419/categories/30141738725133-Servicios-Digitales',
+    ],
+    [
+      'titulados',
+      'Titulados',
+      'Accede a todo lo necesario para tu post-graduación: desde la obtención de tu diploma y certificado, hasta la participación en ceremonias y la gestión de tu cuenta de titulados para seguir conectado con Duoc UC.',
+      'Award',
+      'https://centroayuda.duoc.cl/hc/es-419/categories/30141764645389-Titulados',
+    ],
+    [
+      'convivencia-inclusion',
+      'Convivencia, Inclusión y Equidad de Género',
+      'Guía de apoyo en situaciones de violencia y discriminación: descubre los pasos para realizar una denuncia por acoso o violencia, entiende las causales de denuncia que respaldan tu caso, y conoce los recursos y medios de apoyo disponibles para quienes enfrentan situaciones de vulnerabilidad o discriminación.',
+      'ShieldAlert',
+      'https://centroayuda.duoc.cl/hc/es-419/categories/30141764645389-Titulados',
+    ],
+    [
+      'sostenedor',
+      'Sostenedor',
+      'Aquí encontrarás toda la información que necesitas sobre las solicitudes o certificados que un sostenedor puede solicitar. Te explicamos de manera clara qué opciones están disponibles y cómo puedes gestionarlas fácilmente.',
+      'Users',
+      'https://centroayuda.duoc.cl/hc/es-419/categories/30141764645389-Titulados',
+    ],
+  ].map(([key, title, description, iconName, officialCategoryUrl]) => [
+    key,
+    { title, description, iconName, officialCategoryUrl },
+  ])
+);
 
 const CANONICAL_CATEGORY_ORDER = [
   'admision-matricula',

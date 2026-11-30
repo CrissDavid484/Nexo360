@@ -19,6 +19,7 @@ const jwt = require('jsonwebtoken');
 const app = require('../server');
 const helpContentService = require('../services/helpContentService');
 const authService = require('../services/authService');
+const { createHttpCallMock } = require('./testHelper');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'nexo360_duoc_paedis_secret_key_wcag_2026';
 
@@ -303,51 +304,3 @@ describe('Épica E-005: Sistema de Gestión Editorial de Contenidos (HelpContent
     assert.equal(resNoAuth.statusCode, 401);
   });
 });
-
-function createHttpCallMock(expressApp) {
-  return {
-    async getResponse(method, path, { headers = {}, body = null } = {}) {
-      return new Promise((resolve) => {
-        const normalizedHeaders = {};
-        for (const [k, v] of Object.entries(headers)) {
-          normalizedHeaders[k.toLowerCase()] = v;
-        }
-        const req = {
-          method,
-          url: path,
-          headers: {
-            host: 'localhost:5000',
-            'content-type': 'application/json',
-            ...normalizedHeaders,
-          },
-          body: body || {},
-        };
-
-        const res = {
-          statusCode: 200,
-          payload: null,
-          status(code) {
-            this.statusCode = code;
-            return this;
-          },
-          json(data) {
-            this.payload = data;
-            resolve({ statusCode: this.statusCode, payload: this.payload });
-            return this;
-          },
-          send(data) {
-            this.payload = data;
-            resolve({ statusCode: this.statusCode, payload: this.payload });
-            return this;
-          },
-          setHeader() {},
-          getHeader() {},
-        };
-
-        expressApp.handle(req, res, () => {
-          resolve({ statusCode: 404, payload: null });
-        });
-      });
-    },
-  };
-}

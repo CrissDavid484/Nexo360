@@ -56,26 +56,19 @@ describe('Task 7: Enrutamiento Real, Persistencia al Recargar F5 y Seguridad por
   });
 
   test('2. Persistencia F5: Resolución biunívoca de URL a pestaña y pestaña a URL', () => {
+    const PATH_PREFIX_TAB_MAP = [
+      [['/panel-admin', '/admin-panel', '/admin'], 'admin-panel'],
+      [['/toma-ramos', '/simulador'], 'toma-ramos'],
+      [['/biblioteca'], 'biblioteca'],
+      [['/vivo-duoc'], 'vivo-duoc'],
+      [['/soporte', '/tickets'], 'tickets'],
+      [['/perfil'], 'perfil'],
+    ];
     const resolveTabFromPathname = (pathname = '') => {
-      if (pathname.startsWith('/panel-admin') || pathname.startsWith('/admin-panel') || pathname.startsWith('/admin')) {
-        return 'admin-panel';
-      }
-      if (pathname.startsWith('/toma-ramos') || pathname.startsWith('/simulador')) {
-        return 'toma-ramos';
-      }
-      if (pathname.startsWith('/biblioteca')) {
-        return 'biblioteca';
-      }
-      if (pathname.startsWith('/vivo-duoc')) {
-        return 'vivo-duoc';
-      }
-      if (pathname.startsWith('/soporte') || pathname.startsWith('/tickets')) {
-        return 'tickets';
-      }
-      if (pathname.startsWith('/perfil')) {
-        return 'perfil';
-      }
-      return 'centro-ayuda';
+      const matched = PATH_PREFIX_TAB_MAP.find(([prefixes]) =>
+        prefixes.some((p) => pathname.startsWith(p))
+      );
+      return matched ? matched[1] : 'centro-ayuda';
     };
 
     // Al recargar en cualquier URL, no se resetea a centro-de-ayuda

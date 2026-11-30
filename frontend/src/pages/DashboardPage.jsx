@@ -14,6 +14,7 @@ import { lazyLoad } from '../utils/lazyLoad';
 import { ModuleCard } from '../components/dashboard/ModuleCard';
 import { ModuleModal } from '../components/dashboard/ModuleModal';
 import { SearchBar } from '../components/dashboard/SearchBar';
+import { AcademicMonthCalendar } from '../components/dashboard/AcademicMonthCalendar';
 import { UnifiedNavbar, TAB_ROUTE_MAP, resolveTabFromPath } from '../components/common/UnifiedNavbar';
 import { AccessibilityBar } from '../components/common/AccessibilityBar';
 import { Button } from '../components/ui/Button';
@@ -87,55 +88,55 @@ const INTENT_ICON_MAP = {
 };
 
 const OFFICIAL_DUOC_FAQS = [
-  {
-    q: '¿Qué es el Programa PAEDIS, qué requisitos pide y qué apoyos entrega?',
-    a: 'El Programa de Acompañamiento a Estudiantes en situación de Discapacidad (PAEDIS) promueve la inclusión y equidad en tu trayectoria académica. Para ingresar debes ser estudiante matriculado y presentar tu Credencial de Discapacidad (RND/COMPIN) o certificado médico especialista. Entrega una Ficha de Ajustes Razonables para tus docentes, adecuaciones en evaluaciones y acompañamiento psicoeducativo.',
-    categoryId: 'beneficios-estudiantiles',
-    submoduleId: 'paedis-discapacidad',
-    articleUrl:
-      'https://centroayuda.duoc.cl/hc/es-419/articles/34877482210189--Qu%C3%A9-es-el-Programa-de-Acompa%C3%B1amiento-Estudiantes-con-Discapacidad-PAEDIS',
-  },
-  {
-    q: '¿Cómo justifico una inasistencia a evaluación y qué hago si estoy en riesgo de RI (70%)?',
-    a: 'El mínimo de asistencia en Duoc UC es 70%. Si faltaste a una evaluación por motivos médicos o fuerza mayor, tienes plazo para presentar tu certificado en Experiencia Vivo > Solicitudes. Si una condición de salud o laboral te pone en riesgo de Reprobación por Inasistencia (RI) o crees que tu RI es incorrecto, puedes ingresar una solicitud de apelación documentada.',
-    categoryId: 'vida-academica',
-    submoduleId: 'asistencias-inasistencias',
-    articleUrl:
-      'https://centroayuda.duoc.cl/hc/es-419/articles/45628967424525--Qu%C3%A9-puedo-hacer-si-una-situaci%C3%B3n-de-salud-o-laboral-afecta-mi-asistencia-y-me-pone-en-riesgo-de-Reprobaci%C3%B3n-por-Inasistencia-RI',
-  },
-  {
-    q: 'Soy estudiante cuidador/a (Ley N° 21.790): ¿cómo me acredito y qué flexibilidad tengo?',
-    a: 'La Ley N° 21.790 garantiza apoyos y flexibilidad académica a estudiantes que cuidan a personas con discapacidad, dependencia severa o niños/as. Acreditando tu condición en Duoc UC - Sede Alameda accedes a justificación de inasistencias por labores de cuidado, reprogramación de evaluaciones e inscripción prioritaria.',
-    categoryId: 'beneficios-estudiantiles',
-    submoduleId: 'apoyo-estudiantes-cuidadores',
-    articleUrl:
-      'https://centroayuda.duoc.cl/hc/es-419/articles/44621145254669-Ley-N-21-790-Apoyo-para-estudiantes-cuidadores',
-  },
-  {
-    q: '¿Debo pagar matrícula si tengo Gratuidad o CAE y cómo firmo el Contrato de Continuidad?',
-    a: 'Si tienes Gratuidad asignada, estás exento del pago de matrícula y arancel durante la duración formal de la carrera. Si estás en 3° semestre o superior, recuerda firmar tu Contrato de Continuidad en el portal de finanzas para habilitar tu inscripción de asignaturas.',
-    categoryId: 'vida-academica',
-    submoduleId: 'continuidad-estudios-contrato',
-    articleUrl:
-      'https://centroayuda.duoc.cl/hc/es-419/articles/30497397424141--D%C3%B3nde-puedo-firmar-mi-Contrato-de-Continuidad',
-  },
-  {
-    q: '¿Dónde consulto el Calendario Académico 2026 oficial (fechas de clases, exámenes y feriados)?',
-    a: 'El Calendario Académico 2026 de Duoc UC establece las fechas de matrícula ordinaria y extraordinaria, inicio y término de semestres, períodos de inscripción y modificación de asignaturas, evaluaciones parciales, semanas de exámenes y feriados institucionales.',
-    categoryId: 'vida-academica',
-    submoduleId: 'calendario-academico-2026',
-    articleUrl:
-      'https://centroayuda.duoc.cl/hc/es-419/articles/33719813119245-Calendario-acad%C3%A9mico-2026',
-  },
-  {
-    q: '¿Cómo activo MFA (Verificación en dos pasos), cambio mi clave o accedo a AVA y WiFi?',
-    a: 'Con tu cuenta @duocuc.cl accedes a AVA Blackboard, Correo, WiFi de Sede Alameda y Microsoft 365 gratuito. La verificación en dos pasos (MFA) se configura con Microsoft Authenticator; si cambiaste de teléfono o bloqueaste tu clave, puedes autogestionarla o abrir un ticket en Servicios Digitales.',
-    categoryId: 'servicios-digitales',
-    submoduleId: 'seguridad-autenticacion-mfa-clave',
-    articleUrl:
-      'https://centroayuda.duoc.cl/hc/es-419/articles/35999617868813-MFA-Verificaci%C3%B3n-en-dos-pasos',
-  },
-];
+  [
+    '¿Qué es el Programa PAEDIS, qué requisitos pide y qué apoyos entrega?',
+    'El Programa de Acompañamiento a Estudiantes en situación de Discapacidad (PAEDIS) promueve la inclusión y equidad en tu trayectoria académica. Para ingresar debes ser estudiante matriculado y presentar tu Credencial de Discapacidad (RND/COMPIN) o certificado médico especialista. Entrega una Ficha de Ajustes Razonables para tus docentes, adecuaciones en evaluaciones y acompañamiento psicoeducativo.',
+    'beneficios-estudiantiles',
+    'paedis-discapacidad',
+    'https://centroayuda.duoc.cl/hc/es-419/articles/34877482210189--Qu%C3%A9-es-el-Programa-de-Acompa%C3%B1amiento-Estudiantes-con-Discapacidad-PAEDIS',
+  ],
+  [
+    '¿Cómo justifico una inasistencia a evaluación y qué hago si estoy en riesgo de RI (70%)?',
+    'El mínimo de asistencia en Duoc UC es 70%. Si faltaste a una evaluación por motivos médicos o fuerza mayor, tienes plazo para presentar tu certificado en Experiencia Vivo > Solicitudes. Si una condición de salud o laboral te pone en riesgo de Reprobación por Inasistencia (RI) o crees que tu RI es incorrecto, puedes ingresar una solicitud de apelación documentada.',
+    'vida-academica',
+    'asistencias-inasistencias',
+    'https://centroayuda.duoc.cl/hc/es-419/articles/45628967424525--Qu%C3%A9-puedo-hacer-si-una-situaci%C3%B3n-de-salud-o-laboral-afecta-mi-asistencia-y-me-pone-en-riesgo-de-Reprobaci%C3%B3n-por-Inasistencia-RI',
+  ],
+  [
+    'Soy estudiante cuidador/a (Ley N° 21.790): ¿cómo me acredito y qué flexibilidad tengo?',
+    'La Ley N° 21.790 garantiza apoyos y flexibilidad académica a estudiantes que cuidan a personas con discapacidad, dependencia severa o niños/as. Acreditando tu condición en Duoc UC - Sede Alameda accedes a justificación de inasistencias por labores de cuidado, reprogramación de evaluaciones e inscripción prioritaria.',
+    'beneficios-estudiantiles',
+    'apoyo-estudiantes-cuidadores',
+    'https://centroayuda.duoc.cl/hc/es-419/articles/44621145254669-Ley-N-21-790-Apoyo-para-estudiantes-cuidadores',
+  ],
+  [
+    '¿Debo pagar matrícula si tengo Gratuidad o CAE y cómo firmo el Contrato de Continuidad?',
+    'Si tienes Gratuidad asignada, estás exento del pago de matrícula y arancel durante la duración formal de la carrera. Si estás en 3° semestre o superior, recuerda firmar tu Contrato de Continuidad en el portal de finanzas para habilitar tu inscripción de asignaturas.',
+    'vida-academica',
+    'continuidad-estudios-contrato',
+    'https://centroayuda.duoc.cl/hc/es-419/articles/30497397424141--D%C3%B3nde-puedo-firmar-mi-Contrato-de-Continuidad',
+  ],
+  [
+    '¿Dónde consulto el Calendario Académico 2026 oficial (fechas de clases, exámenes y feriados)?',
+    'El Calendario Académico 2026 de Duoc UC establece las fechas de matrícula ordinaria y extraordinaria, inicio y término de semestres, períodos de inscripción y modificación de asignaturas, evaluaciones parciales, semanas de exámenes y feriados institucionales.',
+    'vida-academica',
+    'calendario-academico-2026',
+    'https://centroayuda.duoc.cl/hc/es-419/articles/33719813119245-Calendario-acad%C3%A9mico-2026',
+  ],
+  [
+    '¿Cómo activo MFA (Verificación en dos pasos), cambio mi clave o accedo a AVA y WiFi?',
+    'Con tu cuenta @duocuc.cl accedes a AVA Blackboard, Correo, WiFi de Sede Alameda y Microsoft 365 gratuito. La verificación en dos pasos (MFA) se configura con Microsoft Authenticator; si cambiaste de teléfono o bloqueaste tu clave, puedes autogestionarla o abrir un ticket en Servicios Digitales.',
+    'servicios-digitales',
+    'seguridad-autenticacion-mfa-clave',
+    'https://centroayuda.duoc.cl/hc/es-419/articles/35999617868813-MFA-Verificaci%C3%B3n-en-dos-pasos',
+  ],
+].map(([q, a, categoryId, submoduleId, articleUrl]) => ({
+  q,
+  a,
+  categoryId,
+  submoduleId,
+  articleUrl,
+}));
 
 export const PATH_TO_TAB = {
   '/centro-de-ayuda': 'centro-ayuda',
@@ -361,60 +362,70 @@ export const DashboardPage = () => {
       >
         {activeTab === 'centro-ayuda' && (
           <div className="space-y-8 animate-fade-in-up">
-            {/* BIENVENIDA + BUSCADOR INTEGRADO (Baja sobrecarga sensorial, diseño limpio institucional Duoc UC) */}
+            {/* BIENVENIDA + BUSCADOR INTEGRADO Y CALENDARIO ACADÉMICO 2026 ACCESIBLE */}
             <section
               aria-labelledby="main-summary-heading"
-              className="bg-white rounded-3xl p-6 sm:p-9 border border-neutral-200/90 border-t-4 border-t-brand-navy shadow-sm relative overflow-hidden transition-all"
+              className="bg-white rounded-3xl p-6 sm:p-8 lg:p-9 border border-neutral-200/90 border-t-4 border-t-brand-navy shadow-sm relative overflow-hidden transition-all"
             >
-              <div className="max-w-4xl">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-neutral-600 mb-3">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 text-brand-navy border border-neutral-200/80 font-bold">
-                    <GraduationCap className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
-                    <span>{userCareer}</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200/80">
-                    <span>{userCampus}</span>
-                  </span>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                {/* Columna izquierda: Saludo, descripción en lenguaje claro, buscador y temas frecuentes (7 columnas) */}
+                <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-neutral-600 mb-3">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 text-brand-navy border border-neutral-200/80 font-bold">
+                        <GraduationCap className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
+                        <span>{userCareer}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200/80 font-normal">
+                        <span>{userCampus}</span>
+                      </span>
+                    </div>
+
+                    <h1
+                      id="main-summary-heading"
+                      {...getVoiceProps(`Bienvenido a Nexo360, ${userName}. ${userCareer}, ${userCampus}`)}
+                      className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-neutral-900 leading-tight text-left"
+                    >
+                      Bienvenido a Nexo360, {userName}
+                    </h1>
+
+                    <p
+                      {...getVoiceProps(
+                        'Nexo360 es la plataforma oficial de orientación, trámites estudiantiles, accesibilidad PAEDIS y simulación académica de Duoc UC - Sede Alameda. Encuentra guías paso a paso, requisitos, simuladores prácticos y enlaces directos a tus servicios estudiantiles.'
+                      )}
+                      className="mt-2.5 text-neutral-600 text-sm sm:text-base leading-relaxed text-left font-normal"
+                    >
+                      Nexo360 es la plataforma oficial de orientación, trámites estudiantiles, accesibilidad PAEDIS y simulación académica de Duoc UC - Sede Alameda. Encuentra guías paso a paso, requisitos, simuladores prácticos y enlaces directos a tus servicios estudiantiles.
+                    </p>
+
+                    <div
+                      role="note"
+                      aria-label="Indicación para comenzar búsqueda de trámites"
+                      {...getVoiceProps('¡Comienza la búsqueda de tus trámites aquí!')}
+                      className="mt-4 inline-flex items-center gap-2.5 text-brand-navy"
+                    >
+                      <Compass className="w-5 h-5 text-brand-navy shrink-0" aria-hidden="true" />
+                      <p className="text-base sm:text-lg font-bold text-brand-navy leading-snug tracking-tight text-left">
+                        ¡Comienza la búsqueda de tus trámites aquí!
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-neutral-100">
+                    <SearchBar
+                      searchTerm={searchTerm}
+                      onSearchChange={setSearchTerm}
+                      resultsCount={searchAnalysis.categories.length}
+                      matchedSectionsCount={searchAnalysis.matchedSubmodules.length}
+                      matchedArticlesCount={searchAnalysis.matchedArticles.length}
+                    />
+                  </div>
                 </div>
 
-                <h1
-                  id="main-summary-heading"
-                  {...getVoiceProps(`Bienvenido a Nexo360, ${userName}. ${userCareer}, ${userCampus}`)}
-                  className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-neutral-900 leading-tight"
-                >
-                  Bienvenido a Nexo360, {userName}
-                </h1>
-
-                <p
-                  {...getVoiceProps(
-                    'Nexo360 es la plataforma oficial de orientación, trámites estudiantiles, accesibilidad PAEDIS y simulación académica de Duoc UC - Sede Alameda. Encuentra guías paso a paso, requisitos, simuladores prácticos y enlaces directos a tus servicios estudiantiles.'
-                  )}
-                  className="mt-2.5 text-neutral-600 text-sm sm:text-base leading-relaxed max-w-3xl font-normal"
-                >
-                  Nexo360 es la plataforma oficial de orientación, trámites estudiantiles, accesibilidad PAEDIS y simulación académica de Duoc UC - Sede Alameda. Encuentra guías paso a paso, requisitos, simuladores prácticos y enlaces directos a tus servicios estudiantiles.
-                </p>
-
-                <div
-                  role="note"
-                  aria-label="Indicación para comenzar búsqueda de trámites"
-                  {...getVoiceProps('¡Comienza la búsqueda de tus trámites aquí!')}
-                  className="mt-4 inline-flex items-center gap-2.5 text-brand-navy"
-                >
-                  <Compass className="w-5 h-5 text-brand-navy shrink-0" aria-hidden="true" />
-                  <p className="text-base sm:text-lg font-bold text-brand-navy leading-snug tracking-tight">
-                    ¡Comienza la búsqueda de tus trámites aquí!
-                  </p>
+                {/* Columna derecha: Calendario Académico 2026 accesible (5 columnas) */}
+                <div className="lg:col-span-5 flex flex-col justify-start">
+                  <AcademicMonthCalendar />
                 </div>
-              </div>
-
-              <div className="mt-6 pt-5 border-t border-neutral-100">
-                <SearchBar
-                  searchTerm={searchTerm}
-                  onSearchChange={setSearchTerm}
-                  resultsCount={searchAnalysis.categories.length}
-                  matchedSectionsCount={searchAnalysis.matchedSubmodules.length}
-                  matchedArticlesCount={searchAnalysis.matchedArticles.length}
-                />
               </div>
             </section>
 
@@ -523,7 +534,7 @@ export const DashboardPage = () => {
                     <div className="space-y-3">
                       <h3
                         {...getVoiceProps(`Trámites y apartados encontrados: ${searchAnalysis.matchedSubmodules.length}`)}
-                        className="text-xs font-semibold text-neutral-500 uppercase tracking-wider flex items-center gap-1.5"
+                        className="text-xs font-semibold text-neutral-500 normal-case tracking-normal flex items-center gap-1.5"
                       >
                         <Layers className="w-3.5 h-3.5 text-brand-navy" aria-hidden="true" />
                         <span>
@@ -588,7 +599,7 @@ export const DashboardPage = () => {
                     <div className="space-y-3">
                       <h3
                         {...getVoiceProps(`Artículos de ayuda encontrados: ${searchAnalysis.matchedArticles.length}`)}
-                        className="text-xs font-semibold text-neutral-500 uppercase tracking-wider flex items-center gap-1.5"
+                        className="text-xs font-semibold text-neutral-500 normal-case tracking-normal flex items-center gap-1.5"
                       >
                         <FileText className="w-3.5 h-3.5 text-brand-navy" aria-hidden="true" />
                         <span>
@@ -652,30 +663,32 @@ export const DashboardPage = () => {
 
 
 
-            {/* ARTÍCULOS PROMOVIDOS OFICIALES (centroayuda.duoc.cl) */}
+            {/* GUÍAS DESTACADAS (centroayuda.duoc.cl) */}
             <section aria-labelledby="promoted-articles-heading" className="space-y-3.5">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2
                     id="promoted-articles-heading"
-                    {...getVoiceProps('Artículos promovidos oficiales de Duoc UC. Información prioritaria del semestre.')}
-                    className="text-lg sm:text-xl font-bold text-neutral-900 tracking-tight"
+                    {...getVoiceProps('Guías destacadas basadas en el Centro de Ayuda de Duoc UC.')}
+                    className="text-lg sm:text-xl font-bold text-neutral-900 tracking-tight text-left"
                   >
-                    Artículos promovidos
+                    Guías destacadas
                   </h2>
-                  <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
-                    Información prioritaria verificada directamente con el Centro de Ayuda institucional.
+                  <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 leading-relaxed text-left font-normal">
+                    Guías clave basadas en el Centro de Ayuda de Duoc UC.
                   </p>
                 </div>
                 <a
                   href="https://centroayuda.duoc.cl/hc/es-419"
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Ver portal oficial del Centro de Ayuda centroayuda.duoc.cl (abre en nueva pestaña)"
                   {...getVoiceProps('Ver portal de ayuda oficial')}
                   className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-brand-navy hover:underline"
                 >
                   <span>centroayuda.duoc.cl</span>
                   <ExternalLink className="w-3.5 h-3.5 text-neutral-400" aria-hidden="true" />
+                  <span className="sr-only"> (abre en nueva pestaña)</span>
                 </a>
               </div>
 
@@ -694,17 +707,19 @@ export const DashboardPage = () => {
                           href={promoted.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          title="Abrir artículo en centroayuda.duoc.cl"
+                          title={`Abrir artículo en centroayuda.duoc.cl: ${promoted.title} (abre en nueva pestaña)`}
+                          aria-label={`Abrir artículo en centroayuda.duoc.cl: ${promoted.title} (abre en nueva pestaña)`}
                           {...getVoiceProps(`Abrir ${promoted.title} en centroayuda.duoc.cl`)}
                           className="text-neutral-400 hover:text-brand-navy p-1 rounded-md"
                         >
                           <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span className="sr-only"> (abre en nueva pestaña)</span>
                         </a>
                       </div>
-                      <h3 className="text-sm font-bold text-neutral-900 group-hover:text-brand-navy transition-colors leading-snug">
+                      <h3 className="text-sm font-bold text-neutral-900 group-hover:text-brand-navy transition-colors leading-snug text-left">
                         {promoted.title}
                       </h3>
-                      <p className="text-xs text-neutral-600 leading-relaxed font-normal">
+                      <p className="text-xs text-neutral-600 leading-relaxed font-normal text-left">
                         {promoted.summary}
                       </p>
                     </div>
@@ -723,11 +738,13 @@ export const DashboardPage = () => {
                         href={promoted.url}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`Ir al portal oficial de ${promoted.title} (abre en nueva pestaña)`}
                         {...getVoiceProps(`Ir al artículo oficial: ${promoted.title}`)}
                         className="text-xs font-semibold text-neutral-600 hover:text-brand-navy inline-flex items-center gap-1"
                       >
                         <span>Oficial</span>
                         <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                        <span className="sr-only"> (abre en nueva pestaña)</span>
                       </a>
                     </div>
                   </div>
@@ -1302,15 +1319,17 @@ export const DashboardPage = () => {
             <p className="text-[11px] text-neutral-500">
               Teléfonos Mesa de Servicios: <a href="tel:+56233844555" className="font-bold text-brand-navy hover:underline">+56 2 3384 4555</a> | WhatsApp: <a href="https://wa.me/56232394230" target="_blank" rel="noopener noreferrer" className="font-bold text-brand-navy hover:underline">+56 2 3239 4230</a> | Llamadas salientes: <span className="font-bold text-brand-navy">+56 600 088 2100</span>
             </p>
-            <p className="text-[11px] text-neutral-500">
-              Información oficial sincronizada con{' '}
+            <p className="text-[11px] text-neutral-500 leading-relaxed text-left md:text-right">
+              Guías de orientación basadas en portales oficiales de{' '}
               <a
                 href="https://www.duoc.cl"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Sitio web oficial www.duoc.cl (abre en nueva pestaña)"
                 className="hover:underline text-brand-navy font-semibold"
               >
                 www.duoc.cl
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
             </p>
           </div>

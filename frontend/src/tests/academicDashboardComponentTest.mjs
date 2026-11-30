@@ -244,43 +244,50 @@ for (const relPath of filesToCheck) {
     );
   }
 
-  if (relPath.includes('AcademicOverview.jsx')) {
-    assert.ok(content.includes('No informada'), 'AcademicOverview debe usar fallback honesto ante datos faltantes');
-    assert.ok(!content.includes("'Ingeniería en Informática'"), 'AcademicOverview no debe usar carreras ficticias por defecto');
-    assert.ok(!content.includes("'999999'"), 'AcademicOverview no debe usar códigos ficticios por defecto');
-    assert.ok(!content.includes("'000000'"), 'AcademicOverview no debe usar códigos de alumno ficticios');
-  }
+  const componentRules = [
+    ['AcademicOverview.jsx', [
+      ['No informada', true, 'AcademicOverview debe usar fallback honesto ante datos faltantes'],
+      ["'Ingeniería en Informática'", false, 'AcademicOverview no debe usar carreras ficticias por defecto'],
+      ["'999999'", false, 'AcademicOverview no debe usar códigos ficticios por defecto'],
+      ["'000000'", false, 'AcademicOverview no debe usar códigos de alumno ficticios'],
+    ]],
+    ['AcademicAttendance.jsx', [
+      ['role="progressbar"', true, 'AcademicAttendance debe incluir role="progressbar"'],
+      ['aria-valuenow', true, 'AcademicAttendance debe incluir aria-valuenow'],
+      ['Simular mi asistencia', true, 'AcademicAttendance debe incluir botón "Simular mi asistencia"'],
+      ['onNavigateToHelpCenter', true, 'AcademicAttendance debe incluir enlace/navegación a Centro de Ayuda'],
+    ]],
+    ['AcademicGrades.jsx', [
+      ['scope="col"', true, 'AcademicGrades debe incluir scope="col" en tablas'],
+      ['0.0', true, 'AcademicGrades debe diferenciar nota 0.0'],
+    ]],
+    ['AcademicSchedule.jsx', [
+      ['Vista Semanal', true, 'AcademicSchedule debe incluir opción Vista Semanal'],
+      ['Vista Lista', true, 'AcademicSchedule debe incluir opción Vista Lista accesible'],
+    ]],
+    ['AcademicProgress.jsx', [
+      ['role="progressbar"', true, 'AcademicProgress debe incluir role="progressbar"'],
+      ['creditosTotales', true, 'AcademicProgress debe considerar creditosTotales'],
+      ['avanceEsperado?.alDia === true', true, 'AcademicProgress solo debe mostrar Trayectoria al Día si alDia es estrictamente true'],
+      ['alDia !== false', false, 'AcademicProgress no debe asumir alDia como true cuando es undefined'],
+      ["'No disponible'", true, 'AcademicProgress debe mostrar No disponible cuando falten créditos'],
+    ]],
+    ['DashboardPage.jsx', [
+      ['AcademicDashboardSection', true, 'DashboardPage debe importar y renderizar AcademicDashboardSection'],
+      ['VivoDuocSummaryView', true, 'DashboardPage debe conservar VivoDuocSummaryView'],
+      ['SatAttendanceSimulator', true, 'DashboardPage debe integrar SatAttendanceSimulator'],
+      ['AcademicMonthCalendar', true, 'DashboardPage debe integrar AcademicMonthCalendar'],
+      ['Guías destacadas', true, 'DashboardPage debe usar lenguaje claro Guías destacadas'],
+      ["onNavigateToSat={() => handleTabChange('toma-ramos')}", false, 'onNavigateToSat no debe desviar a toma-ramos'],
+    ]],
+  ];
 
-  if (relPath.includes('AcademicAttendance.jsx')) {
-    assert.ok(content.includes('role="progressbar"'), 'AcademicAttendance debe incluir role="progressbar"');
-    assert.ok(content.includes('aria-valuenow'), 'AcademicAttendance debe incluir aria-valuenow');
-    assert.ok(content.includes('Simular mi asistencia'), 'AcademicAttendance debe incluir botón "Simular mi asistencia"');
-    assert.ok(content.includes('onNavigateToHelpCenter'), 'AcademicAttendance debe incluir enlace/navegación a Centro de Ayuda');
-  }
-
-  if (relPath.includes('AcademicGrades.jsx')) {
-    assert.ok(content.includes('scope="col"'), 'AcademicGrades debe incluir scope="col" en tablas');
-    assert.ok(content.includes('0.0'), 'AcademicGrades debe diferenciar nota 0.0');
-  }
-
-  if (relPath.includes('AcademicSchedule.jsx')) {
-    assert.ok(content.includes('Vista Semanal'), 'AcademicSchedule debe incluir opción Vista Semanal');
-    assert.ok(content.includes('Vista Lista'), 'AcademicSchedule debe incluir opción Vista Lista accesible');
-  }
-
-  if (relPath.includes('AcademicProgress.jsx')) {
-    assert.ok(content.includes('role="progressbar"'), 'AcademicProgress debe incluir role="progressbar"');
-    assert.ok(content.includes('creditosTotales'), 'AcademicProgress debe considerar creditosTotales');
-    assert.ok(content.includes('avanceEsperado?.alDia === true'), 'AcademicProgress solo debe mostrar Trayectoria al Día si alDia es estrictamente true');
-    assert.ok(!content.includes('alDia !== false'), 'AcademicProgress no debe asumir alDia como true cuando es undefined');
-    assert.ok(content.includes("'No disponible'"), 'AcademicProgress debe mostrar No disponible cuando falten créditos');
-  }
-
-  if (relPath.includes('DashboardPage.jsx')) {
-    assert.ok(content.includes('AcademicDashboardSection'), 'DashboardPage debe importar y renderizar AcademicDashboardSection');
-    assert.ok(content.includes('VivoDuocSummaryView'), 'DashboardPage debe conservar VivoDuocSummaryView');
-    assert.ok(content.includes('SatAttendanceSimulator'), 'DashboardPage debe integrar SatAttendanceSimulator');
-    assert.ok(!content.includes("onNavigateToSat={() => handleTabChange('toma-ramos')}"), 'onNavigateToSat no debe desviar a toma-ramos');
+  for (const [targetFile, rules] of componentRules) {
+    if (relPath.includes(targetFile)) {
+      for (const [needle, expected, msg] of rules) {
+        assert.equal(content.includes(needle), expected, msg);
+      }
+    }
   }
 }
 console.log('✓ Verificación de componentes y accesibilidad WCAG 2.2 AA aprobada en todos los archivos');

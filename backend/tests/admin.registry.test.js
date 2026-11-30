@@ -6,7 +6,7 @@ const http = require('node:http');
 const jwt = require('jsonwebtoken');
 const app = require('../server');
 const authService = require('../services/authService');
-const { request, setBaseUrl } = require('./testHelper');
+const { request, setBaseUrl, getTestAuthHeaders } = require('./testHelper');
 
 let server;
 let baseUrl;
@@ -29,31 +29,7 @@ describe('AUDITORÍA ADMIN-REGISTRY: Registro Ley 21.719, Roles RBAC, CRUD Carre
     }
   });
 
-  const adminToken = authService.generateJwt({
-    id: 'seed_admin_c_guzman',
-    email: 'c.guzman@duocuc.cl',
-    role: 'admin',
-    fullName: 'Cristian Guzmán',
-    tokenVersion: 0,
-  });
-  const coordinatorToken = authService.generateJwt({
-    id: 'seed_coord_paedis',
-    email: 'coord.paedis@duoc.cl',
-    role: 'coordinador_paedis',
-    fullName: 'Coordinador PAEDIS',
-    tokenVersion: 0,
-  });
-  const studentToken = authService.generateJwt({
-    id: 'seed_est_m_contreras',
-    email: 'm.contreras@duocuc.cl',
-    role: 'estudiante',
-    fullName: 'Matías Contreras',
-    tokenVersion: 0,
-  });
-
-  const adminHeaders = { Authorization: `Bearer ${adminToken}` };
-  const coordinatorHeaders = { Authorization: `Bearer ${coordinatorToken}` };
-  const studentHeaders = { Authorization: `Bearer ${studentToken}` };
+  const { adminHeaders, coordinatorHeaders, studentHeaders } = getTestAuthHeaders(authService);
 
   test('1. Permisos Admin Panel: Administrador y Coordinador PAEDIS acceden, Estudiante es bloqueado (403)', async () => {
     const resAdmin = await request('/api/admin/metrics', { headers: adminHeaders });

@@ -19,6 +19,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
 import mongoose from 'mongoose';
 import {
   DUOC_CATEGORIES,
@@ -26,6 +27,10 @@ import {
   PROMOTED_ARTICLES,
   DUOC_ONLINE_HELP_CENTER,
 } from '../../frontend/src/data/duocModulesData.js';
+
+const require = createRequire(import.meta.url);
+const { maskMongoUri } = require('../config/db');
+export { maskMongoUri };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -166,97 +171,25 @@ export function normalizeInstructions(rawInstructions) {
 
 // 5. Tabla de Equivalencias Semánticas entre Fuente B y Fuente A (Defecto 6)
 export const SEMANTIC_EQUIVALENCES = [
-  {
-    bId: 'cambio-institucion',
-    aId: 'cambio-otra-institucion',
-    reason: 'Cambio desde otra institución a Duoc UC',
-  },
-  {
-    bId: 'reintegros',
-    aId: 'reintegros-reincorporaciones',
-    reason: 'Reintegros y Reincorporaciones académicas',
-  },
-  {
-    bId: 'talleres-extracurriculares',
-    aId: 'talleres-extracurriculares-inicio',
-    reason: 'Inscripción de Talleres Extracurriculares alumnos inicio',
-  },
-  {
-    bId: 'semana-cero',
-    aId: 'semana-cero-jornada-inicio',
-    reason: 'Semana Cero y Jornada de Inicio',
-  },
-  {
-    bId: 'servicios-digitales-induccion',
-    aId: 'servicios-digitales-nuevos',
-    reason: 'Servicios Digitales para estudiantes nuevos',
-  },
-  {
-    bId: 'talleres-academicos',
-    aId: 'talleres-extracurriculares-continuidad',
-    reason: 'Inscripción de Talleres alumnos continuidad',
-  },
-  {
-    bId: 'tav',
-    aId: 'tav-verano',
-    reason: 'Temporada Académica de Verano (TAV)',
-  },
-  {
-    bId: 'practicas',
-    aId: 'practicas-profesionales',
-    reason: 'Prácticas profesionales y laborales',
-  },
-  {
-    bId: 'continuidad-estudios',
-    aId: 'continuidad-estudios-contrato',
-    reason: 'Continuidad de estudios y articulación curricular',
-  },
-  {
-    bId: 'cambio-carrera',
-    aId: 'cambio-carrera-sede-estudiantes',
-    reason: 'Cambio de Carrera o Sede para estudiantes',
-  },
-  {
-    bId: 'renuncia',
-    aId: 'renuncia-caducidad',
-    reason: 'Renuncia a carrera y caducidad de matrícula',
-  },
-  {
-    bId: 'estudiantes-cuidadores',
-    aId: 'apoyo-estudiantes-cuidadores',
-    reason: 'Apoyo a estudiantes cuidadores Ley N° 21.790',
-  },
-  {
-    bId: 'paedis-modulo',
-    aId: 'paedis-discapacidad',
-    reason: 'Acompañamiento a Estudiantes con Discapacidad (PAEDIS)',
-  },
-  {
-    bId: 'programas-apoyo',
-    aId: 'programas-apoyo-estudiante',
-    reason: 'Programas de Apoyo al Estudiante institucional',
-  },
-  {
-    bId: 'bienestar',
-    aId: 'bienestar-salud-mental',
-    reason: 'Bienestar estudiantil y salud mental',
-  },
-  {
-    bId: 'pago-matricula',
-    aId: 'matricula-arancel-pagos',
-    reason: 'Proceso de pago de matrícula y arancel',
-  },
-  {
-    bId: 'pago-arancel',
-    aId: 'matricula-arancel-pagos',
-    reason: 'Proceso de pago de cuotas de arancel',
-  },
-  {
-    bId: 'convenios-software',
-    aId: 'convenios-software-carrera',
-    reason: 'Convenios de software y licencias de carrera',
-  },
-];
+  ['cambio-institucion', 'cambio-otra-institucion', 'Cambio desde otra institución a Duoc UC'],
+  ['reintegros', 'reintegros-reincorporaciones', 'Reintegros y Reincorporaciones académicas'],
+  ['talleres-extracurriculares', 'talleres-extracurriculares-inicio', 'Inscripción de Talleres Extracurriculares alumnos inicio'],
+  ['semana-cero', 'semana-cero-jornada-inicio', 'Semana Cero y Jornada de Inicio'],
+  ['servicios-digitales-induccion', 'servicios-digitales-nuevos', 'Servicios Digitales para estudiantes nuevos'],
+  ['talleres-academicos', 'talleres-extracurriculares-continuidad', 'Inscripción de Talleres alumnos continuidad'],
+  ['tav', 'tav-verano', 'Temporada Académica de Verano (TAV)'],
+  ['practicas', 'practicas-profesionales', 'Prácticas profesionales y laborales'],
+  ['continuidad-estudios', 'continuidad-estudios-contrato', 'Continuidad de estudios y articulación curricular'],
+  ['cambio-carrera', 'cambio-carrera-sede-estudiantes', 'Cambio de Carrera o Sede para estudiantes'],
+  ['renuncia', 'renuncia-caducidad', 'Renuncia a carrera y caducidad de matrícula'],
+  ['estudiantes-cuidadores', 'apoyo-estudiantes-cuidadores', 'Apoyo a estudiantes cuidadores Ley N° 21.790'],
+  ['paedis-modulo', 'paedis-discapacidad', 'Acompañamiento a Estudiantes con Discapacidad (PAEDIS)'],
+  ['programas-apoyo', 'programas-apoyo-estudiante', 'Programas de Apoyo al Estudiante institucional'],
+  ['bienestar', 'bienestar-salud-mental', 'Bienestar estudiantil y salud mental'],
+  ['pago-matricula', 'matricula-arancel-pagos', 'Proceso de pago de matrícula y arancel'],
+  ['pago-arancel', 'matricula-arancel-pagos', 'Proceso de pago de cuotas de arancel'],
+  ['convenios-software', 'convenios-software-carrera', 'Convenios de software y licencias de carrera'],
+].map(([bId, aId, reason]) => ({ bId, aId, reason }));
 
 const aliasMapA = new Map();
 SEMANTIC_EQUIVALENCES.forEach(({ bId, aId }) => {
@@ -396,29 +329,6 @@ bData.forEach((cat) => {
     unifiedProcedures.push(doc);
   });
 });
-
-export function maskMongoUri(uri) {
-  if (!uri || typeof uri !== 'string') return '';
-  try {
-    const parsed = new URL(uri);
-    if (parsed.username || parsed.password) {
-      parsed.username = '***';
-      parsed.password = '***';
-      return parsed.toString();
-    }
-    return uri;
-  } catch {
-    const slashSlash = uri.indexOf('//');
-    const at = uri.indexOf('@', slashSlash);
-    if (slashSlash !== -1 && at > slashSlash) {
-      const userinfo = uri.slice(slashSlash + 2, at);
-      if (userinfo.includes(':')) {
-        return `${uri.slice(0, slashSlash + 2)}***:***@${uri.slice(at + 1)}`;
-      }
-    }
-    return uri;
-  }
-}
 
 if (isDirectRun) {
   console.log(`✓ Submódulos procesados desde Fuente A: 45`);

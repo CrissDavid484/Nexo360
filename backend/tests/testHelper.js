@@ -77,8 +77,91 @@ Object.defineProperty(request, 'baseUrl', {
   },
 });
 
+function createHttpCallMock(expressApp) {
+  return {
+    async getResponse(method, path, { headers = {}, body = null } = {}) {
+      return new Promise((resolve) => {
+        const normalizedHeaders = {};
+        for (const [k, v] of Object.entries(headers)) {
+          normalizedHeaders[k.toLowerCase()] = v;
+        }
+        const req = {
+          method,
+          url: path,
+          headers: {
+            host: 'localhost:5000',
+            'content-type': 'application/json',
+            ...normalizedHeaders,
+          },
+          body: body || {},
+        };
+
+        const res = {
+          statusCode: 200,
+          payload: null,
+          status(code) {
+            this.statusCode = code;
+            return this;
+          },
+          json(data) {
+            this.payload = data;
+            resolve({ statusCode: this.statusCode, payload: this.payload });
+            return this;
+          },
+          send(data) {
+            this.payload = data;
+            resolve({ statusCode: this.statusCode, payload: this.payload });
+            return this;
+          },
+          setHeader() {},
+          getHeader() {},
+        };
+
+        expressApp.handle(req, res, () => {
+          resolve({ statusCode: 404, payload: null });
+        });
+      });
+    },
+  };
+}
+
+function getTestAuthHeaders(authService) {
+  const adminToken = authService.generateJwt({
+    id: 'seed_admin_c_guzman',
+    email: 'c.guzman@duocuc.cl',
+    role: 'admin',
+    fullName: 'Cristian Guzmán',
+    tokenVersion: 0,
+  });
+  const coordinatorToken = authService.generateJwt({
+    id: 'seed_coord_paedis',
+    email: 'coord.paedis@duoc.cl',
+    role: 'coordinador_paedis',
+    fullName: 'Coordinador PAEDIS',
+    tokenVersion: 0,
+  });
+  const studentToken = authService.generateJwt({
+    id: 'seed_est_m_contreras',
+    email: 'm.contreras@duocuc.cl',
+    role: 'estudiante',
+    fullName: 'Matías Contreras',
+    tokenVersion: 0,
+  });
+
+  return {
+    adminToken,
+    coordinatorToken,
+    studentToken,
+    adminHeaders: { Authorization: `Bearer ${adminToken}` },
+    coordinatorHeaders: { Authorization: `Bearer ${coordinatorToken}` },
+    studentHeaders: { Authorization: `Bearer ${studentToken}` },
+  };
+}
+
 module.exports = {
   request,
   setBaseUrl,
   getBaseUrl,
+  createHttpCallMock,
+  getTestAuthHeaders,
 };

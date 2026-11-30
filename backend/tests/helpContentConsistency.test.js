@@ -54,53 +54,7 @@ const ADMIN_USER = {
   permissions: ['manage_help_content', 'full_access'],
 };
 
-function createHttpCallMock(expressApp) {
-  return {
-    async getResponse(method, path, { headers = {}, body = null } = {}) {
-      return new Promise((resolve) => {
-        const normalizedHeaders = {};
-        for (const [k, v] of Object.entries(headers)) {
-          normalizedHeaders[k.toLowerCase()] = v;
-        }
-        const req = {
-          method,
-          url: path,
-          headers: {
-            host: 'localhost:5000',
-            'content-type': 'application/json',
-            ...normalizedHeaders,
-          },
-          body: body || {},
-        };
-
-        const res = {
-          statusCode: 200,
-          payload: null,
-          status(code) {
-            this.statusCode = code;
-            return this;
-          },
-          json(data) {
-            this.payload = data;
-            resolve({ statusCode: this.statusCode, payload: this.payload });
-            return this;
-          },
-          send(data) {
-            this.payload = data;
-            resolve({ statusCode: this.statusCode, payload: this.payload });
-            return this;
-          },
-          setHeader() {},
-          getHeader() {},
-        };
-
-        expressApp.handle(req, res, () => {
-          resolve({ statusCode: 404, payload: null });
-        });
-      });
-    },
-  };
-}
+const { createHttpCallMock } = require('./testHelper');
 
 describe('Fase 5: Consistencia Editorial, Semántica de Resultados y Eliminación de Fallbacks', () => {
   const { getResponse } = createHttpCallMock(app);

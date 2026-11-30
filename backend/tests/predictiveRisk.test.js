@@ -35,6 +35,22 @@ describe('Motor Predictivo de Deserción v2 — Tests Unitarios', () => {
   const prog = (pct, attended, absences = 0, extra = {}) => makeCourse('PROG101', 'Programación I', pct, attended, absences, extra);
   const mat = (pct, attended, absences = 0, extra = {}) => makeCourse('MAT201', 'Cálculo II', pct, attended, absences, extra);
 
+  const makeAttendanceHistory = (pcts) => ({
+    courseAttendanceHistory: pcts.map((p) => ({ courses: [{ attendancePercentage: p }] })),
+  });
+  const makeHighAttendanceNonSimulatorStudent = () => ({
+    academicStatus: 'activo',
+    isPaedis: false,
+    tutorPaedisAsignado: 'No',
+    ajustesAprobados: [],
+    hasUsedSimulator: false,
+    enrolledCourses: [
+      prog(95, 19, 0),
+      mat(96, 19, 0),
+      makeCourse('ING101', 'Inglés Técnico', 94, 18, 0, { creditos: 5 }),
+    ],
+  });
+
   // Fixtures de estudiantes para reutilizar
   const studentNoRisk = {
     academicStatus: 'activo',
@@ -253,18 +269,7 @@ describe('Motor Predictivo de Deserción v2 — Tests Unitarios', () => {
   });
 
   test('calculateTrend detecta tendencia decreciente', () => {
-    const student = {
-      courseAttendanceHistory: [
-        { courses: [{ attendancePercentage: 90 }] },
-        { courses: [{ attendancePercentage: 89 }] },
-        { courses: [{ attendancePercentage: 88 }] },
-        { courses: [{ attendancePercentage: 87 }] },
-        { courses: [{ attendancePercentage: 80 }] },
-        { courses: [{ attendancePercentage: 78 }] },
-        { courses: [{ attendancePercentage: 76 }] },
-        { courses: [{ attendancePercentage: 74 }] },
-      ],
-    };
+    const student = makeAttendanceHistory([90, 89, 88, 87, 80, 78, 76, 74]);
     const { trend, direction } = calculateTrend(student);
     assert.ok(trend < -1);
     assert.equal(direction, 'declining');
@@ -425,18 +430,7 @@ describe('Motor Predictivo de Deserción v2 — Tests Unitarios', () => {
     // Para obtener BAJO, necesitamos alta asistencia y simulador usado (o compensar el no uso)
     // Pero el test valida que SI es BAJO y sin simulador, la regla 6 dispara
     // Usamos un estudiante con asistencia muy alta que debería dar BAJO
-    const student = {
-      academicStatus: 'activo',
-      isPaedis: false,
-      tutorPaedisAsignado: 'No',
-      ajustesAprobados: [],
-      hasUsedSimulator: false,
-      enrolledCourses: [
-        prog(95, 19, 0),
-        mat(96, 19, 0),
-        makeCourse('ING101', 'Inglés Técnico', 94, 18, 0, { creditos: 5 }),
-      ],
-    };
+    const student = makeHighAttendanceNonSimulatorStudent();
     const prediction = calculatePredictiveRisk(student);
     // Si el score da BAJO y sin simulador, regla 6 debe disparar
     if (prediction.riskLevel === 'BAJO') {
@@ -749,18 +743,7 @@ describe('Motor Predictivo de Deserción v2 — Tests Unitarios', () => {
   });
 
   test('NBA: Regla 6 dispara en BAJO sin simulador (SLA 168h = 7 días)', () => {
-    const student = {
-      academicStatus: 'activo',
-      isPaedis: false,
-      tutorPaedisAsignado: 'No',
-      ajustesAprobados: [],
-      hasUsedSimulator: false,
-      enrolledCourses: [
-        prog(95, 19, 0),
-        mat(96, 19, 0),
-        makeCourse('ING101', 'Inglés Técnico', 94, 18, 0, { creditos: 5 }),
-      ],
-    };
+    const student = makeHighAttendanceNonSimulatorStudent();
     const prediction = calculatePredictiveRisk(student);
     if (prediction.riskLevel === 'BAJO') {
       assert.equal(prediction.nextBestAction.priority, 6);
@@ -829,18 +812,7 @@ describe('Motor Predictivo de Deserción v2 — Tests Unitarios', () => {
 
   test('computeTrendScore: tendencia decreciente aumenta score', () => {
     const config = loadWeightsConfig();
-    const student = {
-      courseAttendanceHistory: [
-        { courses: [{ attendancePercentage: 90 }] },
-        { courses: [{ attendancePercentage: 89 }] },
-        { courses: [{ attendancePercentage: 88 }] },
-        { courses: [{ attendancePercentage: 87 }] },
-        { courses: [{ attendancePercentage: 80 }] },
-        { courses: [{ attendancePercentage: 78 }] },
-        { courses: [{ attendancePercentage: 76 }] },
-        { courses: [{ attendancePercentage: 74 }] },
-      ],
-    };
+    const student = makeAttendanceHistory([90, 89, 88, 87, 80, 78, 76, 74]);
     const { score, factors } = computeTrendScore(student, config);
     assert.ok(score > 50);
     assert.ok(factors.some(f => f.includes('decreciente')));
@@ -848,18 +820,7 @@ describe('Motor Predictivo de Deserción v2 — Tests Unitarios', () => {
 
   test('computeTrendScore: tendencia mejorando reduce score', () => {
     const config = loadWeightsConfig();
-    const student = {
-      courseAttendanceHistory: [
-        { courses: [{ attendancePercentage: 70 }] },
-        { courses: [{ attendancePercentage: 72 }] },
-        { courses: [{ attendancePercentage: 74 }] },
-        { courses: [{ attendancePercentage: 76 }] },
-        { courses: [{ attendancePercentage: 80 }] },
-        { courses: [{ attendancePercentage: 82 }] },
-        { courses: [{ attendancePercentage: 85 }] },
-        { courses: [{ attendancePercentage: 88 }] },
-      ],
-    };
+    const student = makeAttendanceHistory([70, 72, 74, 76, 80, 82, 85, 88]);
     const { score, factors } = computeTrendScore(student, config);
     assert.ok(score < 50);
     assert.ok(factors.some(f => f.includes('mejorando')));

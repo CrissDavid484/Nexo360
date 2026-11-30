@@ -10,7 +10,7 @@ const QUICK_FILTERS = [
   { label: 'Estudiante cuidador', query: 'cuidador' },
   { label: 'Gratuidad y CAE', query: 'gratuidad' },
   { label: 'Revalidar o perder TNE', query: 'TNE' },
-  { label: 'Clave, MFA y AVA', query: 'MFA' },
+  { label: 'Clave, verificación en dos pasos y AVA', query: 'MFA' },
   { label: 'Contrato de continuidad', query: 'contrato de continuidad' },
 ];
 
@@ -69,7 +69,7 @@ export const SearchBar = ({
           autoComplete="off"
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Busca un trámite o tema (ej. inasistencia, TNE, gratuidad, congelar...)"
+          placeholder="Por ejemplo: inasistencia, tarjeta estudiantil o gratuidad"
           {...getVoiceProps(
             `Buscador de trámites Sede Alameda${searchTerm ? `, texto actual: ${searchTerm}` : ', escribe para buscar'}`
           )}
