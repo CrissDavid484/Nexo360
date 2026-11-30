@@ -1,5 +1,4 @@
 const helpContentService = require('../services/helpContentService');
-const INSTITUTIONAL_MODULES_FALLBACK = require('../data/institutionalModules.json');
 
 /**
  * CONTROLADOR DE MÓDULOS Y TRÁMITES INSTITUCIONALES (ÉPICA E-005)
@@ -9,26 +8,27 @@ const INSTITUTIONAL_MODULES_FALLBACK = require('../data/institutionalModules.jso
 // 1. Obtiene categorías y trámites publicados (público)
 exports.getModules = async (req, res) => {
   try {
-    const { q } = req.query;
-    let categories = await helpContentService.getPublishedCategories(q);
-    if (!categories || categories.length === 0) {
-      categories = INSTITUTIONAL_MODULES_FALLBACK;
-    }
+    const rawQ = typeof req.query?.q === 'string' ? req.query.q.trim().slice(0, 60) : '';
+    const categories = await helpContentService.getPublishedCategories(rawQ);
+
+    const totalArticles = categories.reduce((sum, c) => sum + (c.articlesCount || 0), 0);
+    const totalSubmodules = categories.reduce((sum, c) => sum + (c.submodules?.length || 0), 0);
 
     return res.status(200).json({
       success: true,
       count: categories.length,
       totalCategories: categories.length,
+      totalSubmodules,
+      totalArticles,
       data: categories,
     });
   } catch (error) {
+    const status = error.status || 500;
     console.error('[ModuleController] Error obteniendo módulos:', error.message);
-    // Fallback defensivo a semilla estática si ocurre una falla imprevista
-    return res.status(200).json({
-      success: true,
-      count: INSTITUTIONAL_MODULES_FALLBACK.length,
-      totalCategories: INSTITUTIONAL_MODULES_FALLBACK.length,
-      data: INSTITUTIONAL_MODULES_FALLBACK,
+    return res.status(status).json({
+      success: false,
+      code: error.code || 'INTERNAL_ERROR',
+      message: error.message || 'Error interno al consultar el catálogo del Centro de Ayuda',
     });
   }
 };
@@ -39,35 +39,54 @@ exports.getModuleByKey = async (req, res) => {
     const { key } = req.params;
     const cleanKey = String(key || '').toLowerCase().trim();
 
-    // Primero buscar trámite individual
+    if (!cleanKey) {
+      return res.status(400).json({
+        success: false,
+        message: 'La clave de consulta es obligatoria',
+      });
+    }
+
+    // 1. Primero buscar trámite individual publicado
     const procedure = await helpContentService.getProcedureById(cleanKey);
-    if (procedure && procedure.status === 'published') {
+    if (procedure) {
+      if (procedure.status !== 'published') {
+        return res.status(404).json({
+          success: false,
+          code: 'PROCEDURE_NOT_PUBLISHED',
+          message: `El trámite '${key}' no se encuentra publicado`,
+        });
+      }
       return res.status(200).json({
         success: true,
-        data: procedure,
+        type: 'procedure',
+        data: helpContentService.formatPublicSubmodule(procedure),
       });
     }
 
-    // Buscar como categoría agrupada
+    // 2. Buscar como categoría agrupada publicada
     const categories = await helpContentService.getPublishedCategories();
-    const category = categories.find((c) => c.categoryKey === cleanKey);
+    const category = categories.find((c) => c.categoryKey === cleanKey || c.id === cleanKey);
 
-    if (!category) {
-      return res.status(404).json({
-        success: false,
-        message: `No se encontró el módulo o trámite con clave '${key}'`,
+    if (category) {
+      return res.status(200).json({
+        success: true,
+        type: 'category',
+        data: category,
       });
     }
 
-    return res.status(200).json({
-      success: true,
-      data: category,
+    return res.status(404).json({
+      success: false,
+      code: 'MODULE_NOT_FOUND',
+      message: `No se encontró el módulo o trámite con clave '${key}'`,
     });
   } catch (error) {
+    const status = error.status || 500;
     console.error('[ModuleController] Error obteniendo módulo por clave:', error.message);
-    return res.status(500).json({
+    return res.status(status).json({
       success: false,
-      message: 'Error interno al consultar el módulo solicitado',
+      code: error.code || 'INTERNAL_ERROR',
+      message: error.message || 'Error interno al consultar el módulo solicitado',
     });
   }
 };
@@ -75,18 +94,26 @@ exports.getModuleByKey = async (req, res) => {
 // 3. Listado administrativo completo de trámites (borradores, publicados, archivados)
 exports.getAllProceduresAdmin = async (req, res) => {
   try {
-    const { status, categoryKey, search } = req.query;
-    const list = await helpContentService.getAllProceduresAdmin({ status, categoryKey, search });
+    const rawStatus = typeof req.query?.status === 'string' ? req.query.status.trim().toLowerCase() : '';
+    const rawCat = typeof req.query?.categoryKey === 'string' ? req.query.categoryKey.trim().toLowerCase() : '';
+    const rawSearch = typeof req.query?.search === 'string' ? req.query.search.trim().slice(0, 60) : '';
+    const list = await helpContentService.getAllProceduresAdmin({
+      status: rawStatus,
+      categoryKey: rawCat,
+      search: rawSearch,
+    });
     return res.status(200).json({
       success: true,
       count: list.length,
       data: list,
     });
   } catch (error) {
+    const status = error.status || 500;
     console.error('[ModuleController] Error listando trámites admin:', error.message);
-    return res.status(500).json({
+    return res.status(status).json({
       success: false,
-      message: 'Error al listar trámites editoriales',
+      code: error.code || 'INTERNAL_ERROR',
+      message: error.message || 'Error al listar trámites editoriales',
     });
   }
 };
@@ -109,9 +136,11 @@ exports.createProcedure = async (req, res) => {
       data: created,
     });
   } catch (error) {
-    const status = error.status || 500;
+    console.error('[ModuleController] Error al crear trámite:', error);
+    const status = error.statusCode || error.status || 500;
     return res.status(status).json({
       success: false,
+      code: error.code,
       message: error.message || 'Error al crear trámite editorial',
     });
   }
@@ -130,9 +159,10 @@ exports.updateProcedure = async (req, res) => {
       data: updated,
     });
   } catch (error) {
-    const status = error.status || 500;
+    const status = error.statusCode || error.status || 500;
     return res.status(status).json({
       success: false,
+      code: error.code,
       message: error.message || 'Error al actualizar trámite editorial',
     });
   }
@@ -158,9 +188,10 @@ exports.updateProcedureStatus = async (req, res) => {
       data: updated,
     });
   } catch (error) {
-    const status = error.status || 500;
+    const status = error.statusCode || error.status || 500;
     return res.status(status).json({
       success: false,
+      code: error.code,
       message: error.message || 'Error al actualizar estado editorial',
     });
   }
@@ -177,9 +208,10 @@ exports.rollbackProcedureVersion = async (req, res) => {
       data: restored,
     });
   } catch (error) {
-    const status = error.status || 500;
+    const status = error.statusCode || error.status || 500;
     return res.status(status).json({
       success: false,
+      code: error.code,
       message: error.message || 'Error al restaurar versión del trámite',
     });
   }

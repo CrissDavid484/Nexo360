@@ -299,6 +299,26 @@ export const ModuleModal = ({
                 <p className="text-[11px] text-slate-500">
                   Centro de Ayuda Oficial de Duoc UC (centroayuda.duoc.cl) • Sede Alameda.
                 </p>
+                {/* Enlaces externos adicionales del artículo */}
+                {Array.isArray(activeArticle.externalLinks) && activeArticle.externalLinks.length > 0 && (
+                  <div className="mt-3 pt-3 border-t border-slate-200/60 space-y-1.5">
+                    <span className="text-xs font-bold text-slate-800 block">Enlaces de referencia oficiales:</span>
+                    <div className="flex flex-wrap gap-3">
+                      {activeArticle.externalLinks.map((lnk, lIdx) => (
+                        <a
+                          key={lIdx}
+                          href={lnk.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-semibold text-[#002B49] hover:text-[#FFB81C] underline inline-flex items-center gap-1"
+                        >
+                          <span>{lnk.text || lnk.url}</span>
+                          <ExternalLink className="w-3 h-3 text-slate-400" aria-hidden="true" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -401,6 +421,34 @@ export const ModuleModal = ({
                     <span>Practicar en el simulador</span>
                   </button>
                 </div>
+              </div>
+            )}
+
+            {/* Requisitos del trámite si existen */}
+            {Array.isArray(activeTramite.requirements) && activeTramite.requirements.length > 0 && (
+              <div
+                {...getVoiceProps(`Requisitos para este trámite: ${activeTramite.requirements.join(', ')}`)}
+                className="bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200/80 space-y-3"
+              >
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="w-9 h-9 rounded-xl bg-[#002B49] text-[#FFB81C] flex items-center justify-center shrink-0"
+                    aria-hidden="true"
+                  >
+                    <CheckCircle className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900">
+                    Requisitos para este trámite
+                  </h3>
+                </div>
+                <ul className="space-y-2 pl-1">
+                  {activeTramite.requirements.map((req, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#002B49] mt-2 shrink-0" aria-hidden="true" />
+                      <span>{req}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
 

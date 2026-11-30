@@ -37,16 +37,23 @@ function validateSafeHttpUrl(urlString, allowedHostnames = []) {
 
   const hostname = parsed.hostname.toLowerCase();
 
-  // Prevención de SSRF contra redes privadas o metadatos de nube en producción
+  // Prevención de SSRF contra redes privadas o metadatos de nube en producción (RFC 1918, RFC 3927 link-local, loopback)
   if (process.env.NODE_ENV === 'production') {
-    const isPrivateOrLoopback =
-      hostname === 'localhost' ||
-      hostname === '::1' ||
-      hostname.startsWith('127.') ||
-      hostname.startsWith('10.') ||
-      hostname.startsWith('192.168.') ||
-      hostname.startsWith('169.254.') ||
-      /^172\.(1[6-9]|2\d|3[01])\./.test(hostname);
+    const isLoopback = hostname === 'localhost' || hostname === '::1';
+    let isPrivateOrLoopback = isLoopback;
+
+    if (!isPrivateOrLoopback) {
+      const octets = hostname.split('.').map((p) => Number.parseInt(p, 10));
+      if (octets.length === 4 && octets.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)) {
+        const [a, b] = octets;
+        isPrivateOrLoopback =
+          a === 127 || // Loopback
+          a === 10 || // Class A privada
+          (a === 192 && b === 168) || // Class C privada
+          (a === 169 && b === 254) || // Link-local / Metadatos nube (169.254.0.0/16)
+          (a === 172 && b >= 16 && b <= 31); // Class B privada
+      }
+    }
 
     if (isPrivateOrLoopback) {
       throw new Error(`[AdapterUtils] Destino privado o loopback no permitido en producción: ${parsed.hostname}`);

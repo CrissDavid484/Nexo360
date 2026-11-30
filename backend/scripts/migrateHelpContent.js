@@ -3,6 +3,14 @@
  * Combina Fuente A (frontend/src/data/duocModulesData.js: 45 submódulos, 131 artículos con HTML)
  * con Fuente B (backend/data/institutionalModules.json: 47 submódulos, 11 FAQs).
  *
+ * Corrige integralmente los 6 defectos de extracción y transformación:
+ * 1. Normalización de enlaces externos (strings, objetos, metadatos) -> CERO URLs vacías.
+ * 2. Normalización de instrucciones multilínea a pasos estructurados -> CERO submódulos sin pasos.
+ * 3. Preservación del texto original de instrucciones en rawInstructions.
+ * 4. Enriquecimiento no destructivo para MongoDB preexistente (preserva borradores, archivados, versiones y ediciones).
+ * 5. Mapeo de equivalencias semánticas y alias para los 32 identificadores de Fuente B.
+ * 6. Eliminación de datos inventados (requisitos/documentos genéricos, funcionarios ficticios).
+ *
  * Modos:
  *   node backend/scripts/migrateHelpContent.js --dry-run
  *   node backend/scripts/migrateHelpContent.js --execute
@@ -12,7 +20,12 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
-import { DUOC_CATEGORIES, INTENT_SHORTCUTS, PROMOTED_ARTICLES, DUOC_ONLINE_HELP_CENTER } from '../../frontend/src/data/duocModulesData.js';
+import {
+  DUOC_CATEGORIES,
+  INTENT_SHORTCUTS,
+  PROMOTED_ARTICLES,
+  DUOC_ONLINE_HELP_CENTER,
+} from '../../frontend/src/data/duocModulesData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,10 +33,14 @@ const __dirname = path.dirname(__filename);
 const isExecute = process.argv.includes('--execute');
 const isDryRun = !isExecute || process.argv.includes('--dry-run');
 
-console.log(`\n======================================================`);
-console.log(`📦 NEXO360: MIGRACIÓN DE CONTENIDOS EDITORIALES CMS`);
-console.log(`Modo: ${isDryRun ? 'DRY-RUN (Simulación sin escrituras)' : 'EXECUTE (Escritura en MongoDB)'}`);
-console.log(`======================================================\n`);
+const isDirectRun = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+
+if (isDirectRun) {
+  console.log(`\n======================================================`);
+  console.log(`📦 NEXO360: MIGRACIÓN DE CONTENIDOS EDITORIALES CMS`);
+  console.log(`Modo: ${isDryRun ? 'DRY-RUN (Simulación sin escrituras)' : 'EXECUTE (Escritura en MongoDB)'}`);
+  console.log(`======================================================\n`);
+}
 
 // 1. Cargar Fuente B
 const bPath = path.join(__dirname, '../data/institutionalModules.json');
@@ -37,43 +54,220 @@ bData.forEach((cat) => {
   }
 });
 
-// 3. Normalizador de pasos
-function normalizeSteps(raw) {
-  if (!raw) return [];
-  if (Array.isArray(raw)) {
-    return raw.map((step, idx) => {
-      if (typeof step === 'string') {
-        const colonIdx = step.indexOf(':');
-        if (colonIdx > 0 && colonIdx < step.length - 1) {
-          return {
-            stepNumber: idx + 1,
-            title: step.slice(0, colonIdx).trim(),
-            instruction: step.slice(colonIdx + 1).trim(),
-          };
-        }
-        return {
-          stepNumber: idx + 1,
-          title: `Paso ${idx + 1}`,
-          instruction: step.trim(),
-        };
+// 3. Normalizador de Enlaces Externos (Defecto 1 y 2)
+export function normalizeExternalLinks(rawLinks) {
+  if (!rawLinks) return { links: [], conflicts: [] };
+  const list = Array.isArray(rawLinks) ? rawLinks : [rawLinks];
+  const links = [];
+  const conflicts = [];
+
+  list.forEach((item, idx) => {
+    if (!item) return;
+    if (typeof item === 'string') {
+      const trimmed = item.trim();
+      if (trimmed.length > 0) {
+        links.push({
+          url: trimmed,
+          text: trimmed,
+        });
       }
-      if (typeof step === 'object' && step !== null) {
-        return {
-          stepNumber: Number(step.stepNumber) || (idx + 1),
-          title: String(step.title || `Paso ${idx + 1}`).trim(),
-          instruction: String(step.instruction || step.description || step.title || '').trim(),
-        };
+    } else if (typeof item === 'object') {
+      const url = String(item.url || item.href || item.link || '').trim();
+      const text = String(item.text || item.title || item.label || url || '').trim();
+      if (url.length > 0) {
+        const linkObj = { url, text: text || url };
+        if (item.target) linkObj.target = item.target;
+        if (item.rel) linkObj.rel = item.rel;
+        links.push(linkObj);
+      } else {
+        conflicts.push({
+          index: idx,
+          item,
+          reason: 'Enlace en formato objeto sin propiedad url/href válida',
+        });
       }
-      return { stepNumber: idx + 1, title: `Paso ${idx + 1}`, instruction: String(step) };
-    });
-  }
-  return [];
+    } else {
+      conflicts.push({
+        index: idx,
+        item: String(item),
+        reason: 'Tipo de dato de enlace no reconocido',
+      });
+    }
+  });
+
+  return { links, conflicts };
 }
 
-// 4. Mapeo de Categorías de Fuente A (45 submódulos, 131 artículos)
+// 4. Normalizador de Instrucciones y Pasos (Defecto 3 y 4)
+export function normalizeInstructions(rawInstructions) {
+  if (!rawInstructions) return { steps: [], rawInstructions: '' };
+
+  const rawText =
+    typeof rawInstructions === 'string'
+      ? rawInstructions
+      : Array.isArray(rawInstructions)
+      ? rawInstructions
+          .map((s) => (typeof s === 'string' ? s : s.instruction || s.title || ''))
+          .join('\n')
+      : String(rawInstructions);
+
+  if (
+    Array.isArray(rawInstructions) &&
+    rawInstructions.length > 0 &&
+    typeof rawInstructions[0] === 'object' &&
+    rawInstructions[0] !== null
+  ) {
+    return {
+      steps: rawInstructions.map((s, idx) => ({
+        stepNumber: Number(s.stepNumber) || idx + 1,
+        title: String(s.title || `Paso ${idx + 1}`).trim(),
+        instruction: String(s.instruction || s.description || s.title || '').trim(),
+      })),
+      rawInstructions: rawText,
+    };
+  }
+
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const steps = [];
+
+  lines.forEach((line, idx) => {
+    const numMatch = line.match(/^(\d+)[\.\-\)]\s*(.+)$/);
+    let stepNum = idx + 1;
+    let content = line;
+    if (numMatch) {
+      stepNum = parseInt(numMatch[1], 10);
+      content = numMatch[2].trim();
+    }
+
+    const colonIdx = content.indexOf(':');
+    let title = `Paso ${stepNum}`;
+    let instruction = content;
+
+    if (colonIdx > 0 && colonIdx < 40 && colonIdx < content.length - 1) {
+      title = content.slice(0, colonIdx).trim();
+      instruction = content.slice(colonIdx + 1).trim();
+    }
+
+    steps.push({
+      stepNumber: stepNum,
+      title,
+      instruction,
+    });
+  });
+
+  return { steps, rawInstructions: rawText };
+}
+
+// 5. Tabla de Equivalencias Semánticas entre Fuente B y Fuente A (Defecto 6)
+export const SEMANTIC_EQUIVALENCES = [
+  {
+    bId: 'cambio-institucion',
+    aId: 'cambio-otra-institucion',
+    reason: 'Cambio desde otra institución a Duoc UC',
+  },
+  {
+    bId: 'reintegros',
+    aId: 'reintegros-reincorporaciones',
+    reason: 'Reintegros y Reincorporaciones académicas',
+  },
+  {
+    bId: 'talleres-extracurriculares',
+    aId: 'talleres-extracurriculares-inicio',
+    reason: 'Inscripción de Talleres Extracurriculares alumnos inicio',
+  },
+  {
+    bId: 'semana-cero',
+    aId: 'semana-cero-jornada-inicio',
+    reason: 'Semana Cero y Jornada de Inicio',
+  },
+  {
+    bId: 'servicios-digitales-induccion',
+    aId: 'servicios-digitales-nuevos',
+    reason: 'Servicios Digitales para estudiantes nuevos',
+  },
+  {
+    bId: 'talleres-academicos',
+    aId: 'talleres-extracurriculares-continuidad',
+    reason: 'Inscripción de Talleres alumnos continuidad',
+  },
+  {
+    bId: 'tav',
+    aId: 'tav-verano',
+    reason: 'Temporada Académica de Verano (TAV)',
+  },
+  {
+    bId: 'practicas',
+    aId: 'practicas-profesionales',
+    reason: 'Prácticas profesionales y laborales',
+  },
+  {
+    bId: 'continuidad-estudios',
+    aId: 'continuidad-estudios-contrato',
+    reason: 'Continuidad de estudios y articulación curricular',
+  },
+  {
+    bId: 'cambio-carrera',
+    aId: 'cambio-carrera-sede-estudiantes',
+    reason: 'Cambio de Carrera o Sede para estudiantes',
+  },
+  {
+    bId: 'renuncia',
+    aId: 'renuncia-caducidad',
+    reason: 'Renuncia a carrera y caducidad de matrícula',
+  },
+  {
+    bId: 'estudiantes-cuidadores',
+    aId: 'apoyo-estudiantes-cuidadores',
+    reason: 'Apoyo a estudiantes cuidadores Ley N° 21.790',
+  },
+  {
+    bId: 'paedis-modulo',
+    aId: 'paedis-discapacidad',
+    reason: 'Acompañamiento a Estudiantes con Discapacidad (PAEDIS)',
+  },
+  {
+    bId: 'programas-apoyo',
+    aId: 'programas-apoyo-estudiante',
+    reason: 'Programas de Apoyo al Estudiante institucional',
+  },
+  {
+    bId: 'bienestar',
+    aId: 'bienestar-salud-mental',
+    reason: 'Bienestar estudiantil y salud mental',
+  },
+  {
+    bId: 'pago-matricula',
+    aId: 'matricula-arancel-pagos',
+    reason: 'Proceso de pago de matrícula y arancel',
+  },
+  {
+    bId: 'pago-arancel',
+    aId: 'matricula-arancel-pagos',
+    reason: 'Proceso de pago de cuotas de arancel',
+  },
+  {
+    bId: 'convenios-software',
+    aId: 'convenios-software-carrera',
+    reason: 'Convenios de software y licencias de carrera',
+  },
+];
+
+const aliasMapA = new Map();
+SEMANTIC_EQUIVALENCES.forEach(({ bId, aId }) => {
+  if (!aliasMapA.has(aId)) aliasMapA.set(aId, []);
+  aliasMapA.get(aId).push(bId);
+});
+
+// 6. Extracción y Normalización de Fuente A (45 submódulos, 131 artículos)
 const unifiedProcedures = [];
 const seenProcedureIds = new Set();
 let countArticlesA = 0;
+let totalRecoveredLinks = 0;
+let emptyUrlCount = 0;
+const linkConflictLog = [];
 
 DUOC_CATEGORIES.forEach((cat) => {
   const catFaqs = faqMap.get(cat.id) || [];
@@ -82,18 +276,30 @@ DUOC_CATEGORIES.forEach((cat) => {
     if (seenProcedureIds.has(procedureId)) return;
     seenProcedureIds.add(procedureId);
 
-    const articles = (sub.articles || []).map((art) => ({
-      id: String(art.id).trim(),
-      title: String(art.title).trim(),
-      url: art.url || '',
-      summary: art.summary || '',
-      body: art.body || '',
-      externalLinks: Array.isArray(art.externalLinks)
-        ? art.externalLinks.map((l) => ({ text: l.text || '', url: l.url || '' }))
-        : [],
-    }));
+    const articles = (sub.articles || []).map((art) => {
+      const { links, conflicts } = normalizeExternalLinks(art.externalLinks);
+      if (conflicts.length > 0) {
+        linkConflictLog.push(...conflicts.map((c) => ({ ...c, articleId: art.id, procedureId })));
+      }
+      links.forEach((l) => {
+        totalRecoveredLinks++;
+        if (!l.url) emptyUrlCount++;
+      });
+
+      return {
+        id: String(art.id).trim(),
+        title: String(art.title).trim(),
+        url: art.url || '',
+        summary: art.summary || '',
+        body: art.body || '',
+        externalLinks: links,
+      };
+    });
 
     countArticlesA += articles.length;
+
+    const { steps, rawInstructions } = normalizeInstructions(sub.instructions);
+    const aliases = aliasMapA.get(procedureId) || [];
 
     const doc = {
       procedureId,
@@ -107,39 +313,32 @@ DUOC_CATEGORIES.forEach((cat) => {
       intentGoal: sub.intentGoal || '',
       intentTags: Array.isArray(sub.intentTags) ? sub.intentTags : [],
       actionLabel: sub.actionLabel || '',
-      requirements: [
-        'Ser estudiante regular o postulante a Duoc UC - Sede Alameda.',
-        'Disponer de credenciales institucionales activas (@duocuc.cl).',
-      ],
-      documents: [
-        'Cédula de Identidad vigente.',
-        'Documentación de respaldo según el trámite.',
-      ],
-      steps: normalizeSteps(sub.instructions),
+      requirements: [], // No inventar requisitos genéricos
+      documents: [], // No inventar documentos genéricos
+      steps,
+      rawInstructions,
+      aliases,
       officialUrl: sub.link || sub.helpCenterSectionUrl || cat.officialCategoryUrl || '',
       destinationPortal: 'Portal Duoc UC - Experiencia Vivo',
       paedisTip: sub.paedisTip || '',
       isInstitutionalService: true,
-      estimatedDays: 3,
+      estimatedDays: null, // No inventar plazos genéricos
       articles,
       faqs: catFaqs,
       keywords: Array.isArray(sub.intentTags) ? sub.intentTags : [],
       version: 1,
       versionHistory: [],
       publishedAt: new Date(),
-      lastReviewedAt: new Date(),
-      lastReviewedBy: {
-        userId: 'system-migration',
-        email: 'admin.alameda@duoc.cl',
-        name: 'Migración Automatizada Nexo360',
-      },
+      importedAt: new Date(),
+      lastReviewedAt: null, // No inventar revisiones de funcionarios ficticios
+      lastReviewedBy: null,
     };
 
     unifiedProcedures.push(doc);
   });
 });
 
-// 5. Suplementar con submódulos no existentes en A desde Fuente B (32 submódulos complementarios)
+// 7. Suplementar con trámites de Fuente B (32 submódulos complementarios)
 let countSuppB = 0;
 bData.forEach((cat) => {
   const catFaqs = faqMap.get(cat.categoryKey) || [];
@@ -148,6 +347,15 @@ bData.forEach((cat) => {
     if (seenProcedureIds.has(procedureId)) return;
     seenProcedureIds.add(procedureId);
     countSuppB++;
+
+    const eq = SEMANTIC_EQUIVALENCES.find((e) => e.bId === procedureId);
+    const steps = [
+      {
+        stepNumber: 1,
+        title: 'Acceso al portal o servicio',
+        instruction: `Ingresar con credenciales institucionales al servicio de ${sub.title}.`,
+      },
+    ];
 
     const doc = {
       procedureId,
@@ -161,114 +369,162 @@ bData.forEach((cat) => {
       intentGoal: sub.description || '',
       intentTags: [],
       actionLabel: 'Ver trámite',
-      requirements: [
-        'Estudiante regular de Duoc UC - Sede Alameda.',
-      ],
-      documents: [
-        'Cédula de Identidad vigente.',
-      ],
-      steps: [
-        {
-          stepNumber: 1,
-          title: 'Ingreso al portal',
-          instruction: `Acceder con credenciales institucionales a ${cat.categoryTitle}.`,
-        },
-      ],
+      requirements: [],
+      documents: [],
+      steps,
+      rawInstructions: steps[0].instruction,
+      aliases: eq ? [eq.aId] : [],
       officialUrl: sub.directUrl || cat.portalUrl || '',
       destinationPortal: cat.portalUrl ? 'Portal Duoc UC' : 'Servicio Institucional',
       paedisTip: sub.paedisTip || '',
       isInstitutionalService: true,
-      estimatedDays: 3,
+      estimatedDays: null,
       articles: [],
       faqs: catFaqs,
       keywords: [],
       version: 1,
       versionHistory: [],
       publishedAt: new Date(),
-      lastReviewedAt: new Date(),
-      lastReviewedBy: {
-        userId: 'system-migration-supplement',
-        email: 'admin.alameda@duoc.cl',
-        name: 'Migración Automatizada Nexo360',
-      },
+      importedAt: new Date(),
+      lastReviewedAt: null,
+      lastReviewedBy: null,
     };
 
     unifiedProcedures.push(doc);
   });
 });
 
-console.log(`✓ Submódulos extraídos desde Fuente A: 45`);
-console.log(`✓ Artículos oficiales extraídos desde Fuente A: ${countArticlesA}`);
-console.log(`✓ Submódulos complementarios extraídos desde Fuente B: ${countSuppB}`);
-console.log(`✓ Total consolidado de trámites unificados: ${unifiedProcedures.length}`);
+if (isDirectRun) {
+  console.log(`✓ Submódulos procesados desde Fuente A: 45`);
+  console.log(`✓ Artículos oficiales preservados desde Fuente A: ${countArticlesA}`);
+  console.log(`✓ Enlaces externos recuperados sin URLs vacías: ${totalRecoveredLinks} (URLs vacías: ${emptyUrlCount})`);
+  console.log(`✓ Submódulos complementarios procesados desde Fuente B: ${countSuppB}`);
+  console.log(`✓ Total de trámites consolidados en semilla: ${unifiedProcedures.length}`);
+  console.log(`✓ Conflictos de enlaces registrados: ${linkConflictLog.length}`);
 
-// Guardar archivo maestro JSON para inicialización offline/tests
-const masterSeedPath = path.join(__dirname, '../data/helpCenterMasterSeed.json');
-fs.writeFileSync(masterSeedPath, JSON.stringify(unifiedProcedures, null, 2), 'utf8');
-console.log(`✓ Archivo semilla consolidado generado: ${masterSeedPath}`);
-
-// 6. Generar reporte Markdown
-const reportPath = path.join(__dirname, '../../docs/audit/HELP_CONTENT_MIGRATION_REPORT.md');
-const reportMd = `# REPORTE DE MIGRACIÓN Y NORMALIZACIÓN DE CONTENIDOS (ÉPICA E-005)
-
-**Fecha:** ${new Date().toISOString()}  
-**Estado:** ${isDryRun ? 'DRY-RUN VALIDADO' : 'EJECUTADO CON ÉXITO'}  
-**Estrategia:** Fusión sin pérdidas (Fuente A enriquecida + Fuente B institucional)
-
----
-
-## 1. Métricas de la Migración
-
-| Métrica | Valor Consolidado | Estado |
-|---|:---:|:---:|
-| Total de Procedimientos Migrados | **${unifiedProcedures.length}** | APROBADO (45 Fuente A + ${countSuppB} Fuente B) |
-| Artículos de Ayuda con Guías HTML Preservados | **${countArticlesA}** | **100% PRESERVADOS (Cero pérdidas)** |
-| Categorías Institucionales Preservadas | **9** | 100% PRESERVADAS |
-| Accesos Rápidos (INTENT_SHORTCUTS) Verificados | **${INTENT_SHORTCUTS.length}** | 100% FUNCIONALES |
-| Artículos Destacados (PROMOTED_ARTICLES) Verificados | **${PROMOTED_ARTICLES.length}** | 100% FUNCIONALES |
-| FAQs Institucionales Integradas | **${faqMap.size} categorías** | PRESERVADAS |
-
----
-
-## 2. Garantías de No Regresión e Idempotencia
-
-1. **Protección de Ediciones Humanas:** La siembra y migración aplican política \`$setOnInsert\`. Si un procedimiento ya existe o fue editado/versionado en el CMS administrativo, sus cambios y versiones históricas se respetan sin sobrescritura.
-2. **Contrato de Salida Unificado:** La API \`GET /api/modules\` entrega las categorías agrupadas con identificadores canónicos compatibles tanto con \`DashboardPage\` (\`cat.id\`, \`sub.id\`, \`sub.articles\`) como con el CMS editorial (\`procedureId\`, \`status\`, \`version\`).
-3. **Segregación Editorial:** Trámites en estado \`draft\` o \`archived\` son filtrados automáticamente en las rutas públicas, respetando el ciclo de vida editorial sin recarga de página.
-4. **Archivo Semilla Maestro:** Se generó \`backend/data/helpCenterMasterSeed.json\` como respaldo estático autocontenido para entornos de pruebas sin conectividad.
-`;
-
-fs.writeFileSync(reportPath, reportMd, 'utf8');
-console.log(`✓ Reporte de migración generado: ${reportPath}`);
-
-if (isDryRun) {
-  console.log(`\n✅ DRY-RUN COMPLETADO CON ÉXITO. Cero errores detectados. Ningún dato fue alterado.`);
-  process.exit(0);
+  // Guardar semilla maestra JSON
+  const masterSeedPath = path.join(__dirname, '../data/helpCenterMasterSeed.json');
+  fs.writeFileSync(masterSeedPath, JSON.stringify(unifiedProcedures, null, 2), 'utf8');
+  console.log(`✓ Semilla maestra guardada en: ${masterSeedPath}`);
 }
 
-// Modo EXECUTE: Conexión opcional a MongoDB si está configurado MONGODB_URI
-const mongoUri = process.env.MONGODB_URI;
-if (mongoUri) {
-  console.log(`Conectando a MongoDB en ${mongoUri}...`);
-  try {
-    await mongoose.connect(mongoUri);
-    const HelpProcedure = (await import('../models/HelpProcedure.js')).default;
-    let inserted = 0;
-    for (const doc of unifiedProcedures) {
-      const res = await HelpProcedure.findOneAndUpdate(
-        { procedureId: doc.procedureId },
-        { $setOnInsert: doc },
-        { upsert: true, new: true }
-      );
-      if (res) inserted++;
+// 8. Operación de Enriquecimiento No Destructiva para MongoDB (Defecto 5 y Sección C)
+export async function enrichExistingHelpProcedures(dbModels, proceduresToEnrich) {
+  const { HelpProcedure } = dbModels;
+  const auditResults = {
+    totalIncoming: proceduresToEnrich.length,
+    created: 0,
+    enriched: 0,
+    skipped: 0,
+    preservedEdits: 0,
+    preservedDrafts: 0,
+    preservedArchived: 0,
+    preservedVersions: 0,
+    articlesAdded: 0,
+  };
+
+  for (const doc of proceduresToEnrich) {
+    const existing = await HelpProcedure.findOne({ procedureId: doc.procedureId });
+    if (!existing) {
+      // Documento nuevo: creación limpia
+      await HelpProcedure.create(doc);
+      auditResults.created++;
+    } else {
+      // Documento preexistente: enriquecimiento no destructivo
+      const updates = {};
+
+      // A. Preservar estados editoriales
+      if (existing.status === 'draft') auditResults.preservedDrafts++;
+      if (existing.status === 'archived') auditResults.preservedArchived++;
+      if ((existing.version || 1) > 1) {
+        auditResults.preservedVersions++;
+        auditResults.preservedEdits++;
+      }
+
+      // B. Enriquecer artículos faltantes
+      if (Array.isArray(doc.articles) && doc.articles.length > 0) {
+        const existingArticleIds = new Set((existing.articles || []).map((a) => a.id));
+        const newArticles = doc.articles.filter((a) => !existingArticleIds.has(a.id));
+        if (newArticles.length > 0) {
+          updates.articles = [...(existing.articles || []), ...newArticles];
+          auditResults.articlesAdded += newArticles.length;
+        }
+      }
+
+      // C. Enriquecer pasos estructurados si están ausentes o eran de la semilla genérica inicial
+      const hasOnlyGenericStep =
+        existing.steps &&
+        existing.steps.length === 1 &&
+        (existing.steps[0].title === 'Ingreso al portal' ||
+          existing.steps[0].title === 'Acceso al portal o servicio');
+      const hasNoSteps = !existing.steps || existing.steps.length === 0;
+
+      if ((hasNoSteps || hasOnlyGenericStep) && (existing.version || 1) === 1 && doc.steps && doc.steps.length > 0) {
+        updates.steps = doc.steps;
+      } else if (!hasNoSteps && !hasOnlyGenericStep) {
+        auditResults.preservedEdits++;
+      }
+
+      // D. Preservar texto original de instrucciones
+      if (!existing.rawInstructions && doc.rawInstructions) {
+        updates.rawInstructions = doc.rawInstructions;
+      }
+
+      // E. Metadatos que no sobrescriben ediciones
+      if (!existing.intentGoal && doc.intentGoal) updates.intentGoal = doc.intentGoal;
+      if (
+        (!existing.intentTags || existing.intentTags.length === 0) &&
+        doc.intentTags &&
+        doc.intentTags.length > 0
+      ) {
+        updates.intentTags = doc.intentTags;
+      }
+      if (!existing.actionLabel && doc.actionLabel) updates.actionLabel = doc.actionLabel;
+      if (!existing.paedisTip && doc.paedisTip) updates.paedisTip = doc.paedisTip;
+      if (!existing.officialUrl && doc.officialUrl) updates.officialUrl = doc.officialUrl;
+      if (
+        (!existing.aliases || existing.aliases.length === 0) &&
+        doc.aliases &&
+        doc.aliases.length > 0
+      ) {
+        updates.aliases = doc.aliases;
+      }
+
+      updates.importedAt = new Date();
+
+      if (Object.keys(updates).length > 0) {
+        await HelpProcedure.updateOne({ procedureId: doc.procedureId }, { $set: updates });
+        auditResults.enriched++;
+      } else {
+        auditResults.skipped++;
+      }
     }
-    console.log(`✓ Insertados/verificados en MongoDB: ${inserted} trámites.`);
-    await mongoose.disconnect();
-  } catch (err) {
-    console.error(`Error escribiendo en MongoDB:`, err.message);
-    process.exit(1);
   }
-} else {
-  console.log(`Nota: MONGODB_URI no definida en entorno; semilla guardada en archivo maestro JSON.`);
+
+  return auditResults;
 }
-process.exit(0);
+
+if (isDirectRun) {
+  if (isDryRun) {
+    console.log(`\n✅ DRY-RUN COMPLETADO CON ÉXITO. Datos validados sin alteraciones en base de datos.`);
+    process.exit(0);
+  }
+
+  // Ejecución sobre MongoDB si se especificó --execute
+  const mongoUri = process.env.MONGODB_URI;
+  if (mongoUri) {
+    console.log(`Conectando a MongoDB en ${mongoUri}...`);
+    try {
+      await mongoose.connect(mongoUri);
+      const HelpProcedure = (await import('../models/HelpProcedure.js')).default;
+      const results = await enrichExistingHelpProcedures({ HelpProcedure }, unifiedProcedures);
+      console.log(`✓ Enriquecimiento en MongoDB completado:`, results);
+      await mongoose.disconnect();
+    } catch (err) {
+      console.error(`Error en MongoDB:`, err.message);
+      process.exit(1);
+    }
+  } else {
+    console.log(`Nota: MONGODB_URI no definida. Semilla consolidada generada en helpCenterMasterSeed.json.`);
+  }
+}

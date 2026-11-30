@@ -216,6 +216,33 @@ export const DashboardPage = () => {
   const [vivoViewMode, setVivoViewMode] = useState('academic');
   const [satSimulatorTarget, setSatSimulatorTarget] = useState(null);
 
+  // Estado dinámico de categorías y sincronización con API pública de Centro de Ayuda
+  const [categories, setCategories] = useState(DUOC_CATEGORIES);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    setIsLoadingCategories(true);
+    api.getModules()
+      .then((res) => {
+        if (!isMounted) return;
+        const remoteCategories = res?.data || res?.categories;
+        if (Array.isArray(remoteCategories) && remoteCategories.length > 0) {
+          setCategories(remoteCategories);
+        }
+      })
+      .catch((err) => {
+        console.warn('[DashboardPage] No se pudo cargar categorías desde API, usando fallback:', err);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingCategories(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [location.pathname]);
+
   // Registrar uso del simulador para las métricas del panel de administración y restablecer scroll
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -265,23 +292,22 @@ export const DashboardPage = () => {
   };
 
   const handleSelectIntentShortcut = (shortcut) => {
-    const cat = DUOC_CATEGORIES.find((c) => c.id === shortcut.categoryId);
+    const cat = categories.find((c) => c.id === shortcut.categoryId);
     if (!cat) return;
     const sub = cat.submodules.find((s) => s.id === shortcut.submoduleId) || null;
+    if (!sub) return;
     setSelectedCategory(cat);
     setSelectedSubmodule(sub);
     setSelectedArticle(null);
   };
 
   const handleOpenPromotedArticle = (promoted) => {
-    const cat = DUOC_CATEGORIES.find((c) => c.id === promoted.categoryId);
+    const cat = categories.find((c) => c.id === promoted.categoryId);
     const sub = cat?.submodules.find((s) => s.id === promoted.submoduleId);
-    const art = sub?.articles.find((a) => a.id === promoted.id || a.url === promoted.url);
+    const art = sub?.articles.find((a) => String(a.id) === String(promoted.id));
     if (cat && sub && art) {
       handleOpenArticleDirectly(cat, sub, art);
-    } else if (cat && sub) {
-      handleOpenSubmodule(cat, sub);
-    } else {
+    } else if (promoted.url && String(promoted.url).startsWith('http')) {
       window.open(promoted.url, '_blank', 'noopener,noreferrer');
     }
   };
@@ -289,7 +315,7 @@ export const DashboardPage = () => {
   const searchAnalysis = useMemo(
     () =>
       analyzeDashboardSearch({
-        categories: DUOC_CATEGORIES,
+        categories,
         searchTerm,
         purposeFilter,
         purposeGroups: PURPOSE_GROUPS,
@@ -305,7 +331,7 @@ export const DashboardPage = () => {
           return boost;
         },
       }),
-    [searchTerm, purposeFilter]
+    [categories, searchTerm, purposeFilter]
   );
 
   const userName = user?.fullName || user?.nombre || getStudentDisplayName(user);
@@ -956,7 +982,7 @@ export const DashboardPage = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                const cat = DUOC_CATEGORIES.find((c) => c.id === faq.categoryId);
+                                const cat = categories.find((c) => c.id === faq.categoryId);
                                 const sub = cat?.submodules.find((s) => s.id === faq.submoduleId);
                                 const art = sub?.articles.find((a) => a.url === faq.articleUrl);
                                 if (cat && sub && art) {

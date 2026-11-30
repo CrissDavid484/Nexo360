@@ -117,6 +117,18 @@ const HelpProcedureSchema = new mongoose.Schema(
       },
     ],
     steps: [StepSchema],
+    rawInstructions: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    aliases: [
+      {
+        type: String,
+        trim: true,
+        lowercase: true,
+      },
+    ],
     officialUrl: {
       type: String,
       trim: true,
@@ -196,7 +208,9 @@ const HelpProcedureSchema = new mongoose.Schema(
     },
     lastReviewedAt: {
       type: Date,
-      default: Date.now,
+    },
+    importedAt: {
+      type: Date,
     },
     publishedAt: {
       type: Date,

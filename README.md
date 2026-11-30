@@ -1,214 +1,218 @@
 # Nexo360 • Duoc UC - Sede Alameda (PAEDIS)
 
-Plataforma One-Stop-Shop institucional para **Duoc UC - Sede Alameda**, orientada a estudiantes del **Programa de Apoyo a Estudiantes con Discapacidad (PAEDIS)**, coordinación de inclusión y administración académica. Implementa accesibilidad **WCAG 2.2 AA / AAA**, protección de datos personales conforme a la **Ley N° 21.719** y una arquitectura modular **DRY / SRP**.
+Plataforma One-Stop-Shop institucional para **Duoc UC - Sede Alameda**, diseñada para estudiantes del **Programa de Acompañamiento a Estudiantes con Discapacidad (PAEDIS)**, coordinación de inclusión y gestión académica. Implementa accesibilidad universal bajo el estándar **WCAG 2.2 AA / AAA**, protección de datos personales conforme a la **Ley N° 21.719** y una arquitectura desacoplada basada en la pila MERN.
+
+**Veredicto Técnico Global:** **`PILOT_READY`** (Piloto técnicamente validado con datos institucionales, sujeto a autorizaciones y entrega de credenciales corporativas por parte de TI Duoc UC).
 
 ---
 
-## Métricas de Calidad y Estado del Código
+## 1. ARQUITECTURA Y STACK TECNOLÓGICO
 
-- **Tests Automatizados:** **141 tests backend pasando** (100% de éxito en suites con `node --test`) + suite de integración frontend de simulación SAT.
-- **Dictamen de Producción:** [NEXO360_PRODUCTION_READINESS.md](file:///c:/Users/Jonathan/Documents/Nueva%20carpeta/Nexo360/NEXO360_PRODUCTION_READINESS.md) (Dictamen B: Preparado Técnicamente con Validaciones Externas Pendientes).
-- **SonarQube Clean Code:**
-  - **Reliability:** Rating A (0 Bugs).
-  - **Security:** Rating A (0 Vulnerabilidades, 0 Security Hotspots).
-  - **Maintainability:** Rating A (Technical Debt ratio < 1%).
-  - **Duplication:** 0.4% (Umbral de calidad < 3.0%).
-- **Cero Dependencias Vulnerables:** `npm audit` limpio (0 vulnerabilidades) en backend y frontend.
+Nexo360 opera mediante una arquitectura de tres capas orquestada en contenedores Docker:
 
----
-
-## Stack Tecnológico
-
-- **Backend:** Node.js (`>= 20.19`, Docker `node:22-alpine`), Express 4 (`^4.21.2`), Mongoose 9 (`^9.12.2`), MongoDB 7 (driver `7.9.0`), `bcryptjs`, `jsonwebtoken` (HS256), `node-xlsx`, `pdf-parse`.
-- **Frontend:** React 18 (`^18.3.1`), Vite 6 (`^6.1.0`), React Router 7 (`^7.18.5`), Tailwind CSS 3 (`^3.4.17`), Lucide React.
-- **Calidad y Testing:** `node --test` (134 pruebas unitarias e integrales en backend), SonarQube Clean Code, Docker Compose.
-- **Seguridad y Ciberseguridad:** Cero almacenamiento de contraseñas planas, RBAC estricto, OWASP Top 10, sanitización contra NoSQL/XSS/ReDoS y Rate Limiting.
-
----
-
-## Estructura del Repositorio
-
-```text
-Nexo360/
-├── docker-compose.yml              # Orquestación de desarrollo (MongoDB 7 + Backend + Frontend)
-├── docker-compose.prod.yml         # Orquestación de producción (Nginx frontend + Backend seguro)
-├── .env.prod.example               # Plantilla de variables de entorno seguras para producción
-├── .gitignore                      # Exclusiones limpias (Zero-Knowledge y sin artefactos locales)
-├── README.md                       # Documentación técnica, arquitectura y operación
-│
-├── backend/                        # API REST Node.js + Express + Mongoose 9
-│   ├── server.js                   # Punto de entrada, cabeceras OWASP, CORS estricto y /api/health
-│   ├── Dockerfile                  # Imagen Docker Node 22 Alpine (usuario no-root + healthcheck)
-│   ├── config/                     # Conexión resiliente a MongoDB y ponderaciones predictivas
-│   ├── controllers/                # adminController, authController, moduleController
-│   ├── data/
-│   │   ├── academicCalendarsSeed.json # Semilla oficial Calendario Académico Duoc UC (2026-2027)
-│   │   ├── alameda2026Seed.json    # Catálogo oficial Alameda 2026-002 (7.174 ofertas consolidadas)
-│   │   ├── alameda2026Summary.json # Resumen estadístico de carreras y secciones
-│   │   ├── institutionalModules.json # 9 categorías de ayuda y apoyos PAEDIS (129 artículos)
-│   │   ├── seedCourseRows.json     # Respaldo de oferta académica estándar
-│   │   └── seedUsers.json          # 14 perfiles institucionales (estudiantes, PAEDIS y staff)
-│   ├── middleware/                 # authMiddleware (JWT / RBAC estricto), rateLimitMiddleware (OWASP A04)
-│   ├── models/                     # UserProfile, PaedisRecord (Ley 21.719), AttendanceSimulation (TTL 7d),
-│   │                               # AcademicCalendar, SimulatorChartSnapshot, CourseOffering, Career, Sede, ActivityLog
-│   ├── routes/                     # /api/auth, /api/admin, /api/courses, /api/calendar, /api/modules
-│   ├── scripts/                    # parseAlamedaMd.js (ingesta automatizada de catálogos)
-│   ├── services/                   # academicCalendarService, simulatorSnapshotService,
-│   │                               # predictiveRiskService, courseService, authService,
-│   │                               # emailService, excelParserService, satAlertService
-│   ├── utils/                      # validationUtils (XSS/NoSQL/RUT/A11y), courseScheduleUtils
-│   └── tests/                      # 134 pruebas unitarias e integrales en 6 suites (node --test)
-│
-└── frontend/                       # SPA React 18 + Vite 6 + Tailwind CSS
-    ├── Dockerfile                  # Imagen Node 20 Alpine (Vite development)
-    ├── Dockerfile.prod             # Imagen de producción con Nginx Alpine multi-etapa
-    ├── nginx.conf                  # Servidor proxy y compresión gzip para SPA
-    ├── index.html                  # Plantilla base con soporte OpenDyslexic y accesibilidad
-    └── src/
-        ├── App.jsx                 # Enrutamiento SPA protegido con lazy loading
-        ├── context/                # AuthContext, AccessibilityContext (TTS, contraste, fuentes)
-        ├── hooks/                  # useAccessibleModal, useOnClickOutside, useDebounce
-        ├── pages/                  # LoginPage, DashboardPage, NotFoundPage
-        ├── data/                   # duocModulesData, infrastructureCatalog.json, tomaRamosData
-        ├── services/api.js         # Cliente API tipado con manejo de tokens e interceptores
-        ├── utils/                  # speechService, satUtils, studentUtils, clearReadingUtils,
-        │                           # markdownScheduleParser, lazyLoad
-        ├── components/
-        │   ├── admin/              # AdminDashboard, AcademicCatalog, StudentDirectory,
-        │   │                       # PaedisManagement, SatMonitoring, AuditLog, ExplainabilityPanel
-        │   ├── auth/               # LoginForm, DemoAccountsSelector, MfaPrompt, ForgotPasswordFlow
-        │   ├── common/             # UnifiedNavbar, AccessibilityBar, AcademicWeekBadge,
-        │   │                       # ThemeCurtainOverlay, ReadingGuideOverlay, LiveAnnouncer
-        │   ├── dashboard/          # SearchBar, ModuleCard, ModuleModal, YouTubeTutorialPlayer
-        │   ├── simulation/         # TomaRamosSimulator (Modo Guiado / Realista y Boletín Oficial)
-        │   ├── ui/                 # Button, Modal, Card, Input, Select, Table, Badge, Toggle
-        │   └── views/              # PerfilView, BibliotecaView, VivoDuocSummaryView, ServiciosDigitales
-        └── tests/                  # Pruebas de integración del simulador y previsualización
+```
+[ Cliente Web / Móvil / PAEDIS ]
+               │
+               ▼  HTTPS :443 (TLS 1.3 / HSTS)
+     ┌───────────────────┐
+     │   Nginx Reverse   │ ◄── Contenedor no-root (USER nginx :8080 int)
+     │  Proxy & Static   │     Rate-limiting, Compresión Gzip, Cabeceras OWASP
+     └─────────┬─────────┘
+               │  Red puente interna Docker (nexo360-net)
+       ┌───────┴───────┐
+       ▼               ▼
+┌──────────────┐ ┌──────────────┐
+│  Frontend    │ │  Backend API │ ◄── Node.js 22 LTS (USER node :5000 int)
+│  (Static SPA)│ │  (Express 4) │     validateProductionConfig() fail-fast,
+└──────────────┘ └───────┬──────┘     JWT HS256, RBAC estricto, sanitizador HTML
+                         │ Red interna aislada (puerto 27017 privado)
+                         ▼
+               ┌──────────────────┐
+               │    MongoDB 7     │ ◄── Autenticación --auth (WiredTiger 256MB)
+               │  (Auth RBAC)     │     Volumen persistente: nexo360_mongodb_data
+               └──────────────────┘
 ```
 
----
-
-## Funcionalidades Clave
-
-### 1. Simulador de Toma de Ramos (Inscripción Académica)
-- **Catálogo Alameda 2026-002:** Ingesta oficial con 7.174 ofertas académicas, 2.389 secciones y bloques horarios estándar `b1`–`b18`.
-- **Modos de Inscripción:**
-  - **Modo Guiado:** Asistencia paso a paso con tips contextuales y recomendaciones de balance horario.
-  - **Modo Realista:** Simulación de estrés y alta demanda sin ayudas ni tips, reproduciendo el entorno real de toma de ramos.
-  - **Separación Estricta de Jornada:** Detección de secciones Diurnas (`D`) y Vespertinas (`V`) para evitar mezclas incompatibles.
-  - **Generación de Boletín Oficial:** Resumen curricular descargable e imprimible con carga de créditos y salas asignadas.
-- **Control de Acceso Seguro:** Validación de cuenta institucional registrada (`isRegisteredInDb: true`), bloqueando accesos anónimos con código `403`.
-
-### 2. Snapshots Programados del Simulador (03:00 AM y 03:00 PM)
-- **Colección `SimulatorChartSnapshot`:** Almacenamiento periódico en MongoDB de métricas precalculadas (adopción iniciada vs. completada, secciones más demandadas, distribución semestral).
-- **Rendimiento Protegido:** Las consultas de gráficos en el Panel Admin leen directamente el último snapshot almacenado, garantizando tiempos de respuesta inferiores a 15ms sin recalcular sobre toda la base histórica.
-- **Distribución en 18 Semanas:** Métricas desglosadas por las 18 semanas lectivas oficiales de Duoc UC con comparativa histórica multianual.
-
-### 3. Calendario Académico Duoc UC (2026-2027) e Insignia Dinámica
-- **Insignia `AcademicWeekBadge`:** Despliega en la barra superior la semana lectiva actual (ej. `Semana 16/18 • 2° Semestre`) calculada en tiempo real.
-- **Ingesta desde PDF Oficial:** Extracción automatizada de hitos curriculares, semanas de inducción (Semana 0) y reinicio de semestre desde resoluciones de Vicerrectoría Académica.
-
-### 4. Panel de Administración, SAT y Centro PAEDIS
-- **Directorio de Estudiantes y Ficha 360:** Filtros por carrera, sede y estado académico con visualización del semáforo predictivo de deserción.
-- **Centro de Operaciones PAEDIS (Ley N° 21.719):** Gestión confidencial de ajustes razonables, acuses de recibo docentes y renovación semestral con aislamiento de diagnósticos clínicos restringidos exclusivamente a Coordinadores PAEDIS.
-- **Sistema de Alerta Temprana (SAT):** Detección temprana de inasistencias críticas (`< 70% RI / Alto Riesgo`, `70-75% Moderado`, `> 75% Bajo Riesgo`) con módulo de simulación de asistencia por asignatura.
-- **Catálogo Dinámico y Dry-Run:** Ingesta de asignaturas vía Excel (`.xlsx`) y Markdown (`.md`) con previsualización segura y detección de choques antes de guardar.
-- **Bitácora Institucional (ActivityLog):** Registro inmutable de eventos administrativos con sanitización de datos personales.
-
-### 5. Accesibilidad Universal WCAG 2.2 AA / AAA
-- **Lector de Pantalla Nativo (`voiceReader`):** Síntesis de voz accesible en español con atajo global `Alt + V`, navegación por 4 flechas de movimiento para personas no videntes y lectura de cambios dinámicos con `aria-live`.
-- **Selector de Modo Claro / Oscuro Personalizado:** Componente `.theme-switch` animado (sol, luna, estrellas y nubes) con persistencia en sesión y base de datos.
-- **Herramientas Visuales:** Soporte para tipografía OpenDyslexic, filtros de daltonismo (Deuteranopia, Protanopia, Tritanopia), regla de lectura (`ReadingGuideOverlay` con capa máxima `z-[9999]`) y modo de lectura simplificada.
+### Componentes Tecnológicos
+- **Backend:** Node.js 22 LTS, Express 4 (`^4.21.2`), Mongoose 9 (`^9.12.2`), MongoDB 7 (driver `7.9.1`), `bcryptjs` (costo 10), `jsonwebtoken` (HS256 con revocación por `tokenVersion`), `node-xlsx`.
+- **Frontend:** React 18 (`^18.3.1`), Vite 6 (`^6.1.0`), React Router 7 (`^7.18.5`), Tailwind CSS 3 (`^3.4.17`), Lucide React, DOMPurify.
+- **Infraestructura:** Docker Compose v2, Nginx Alpine (proxy inverso no privilegiado), MongoDB 7 autenticado (`--auth`).
+- **Seguridad:** Validación fail-fast en arranque (`validateProductionConfig()`), RBAC estricto, mitigación de inyección NoSQL y ReDoS, sanitización HTML fail-closed, rate limiting y CORS estricto.
 
 ---
 
-## Cuentas de Demostración y Roles
+## 2. INSTALACIÓN LOCAL, VARIABLES DE ENTORNO Y COMANDOS
 
-Para pruebas y evaluación del sistema, la pantalla de inicio de sesión dispone de un selector rápido de cuentas preconfiguradas con contraseña universal:
+### 2.1 Prerrequisitos
+- Node.js `>= 20.19.0` (o Node.js 22 LTS).
+- Docker Engine y Docker Compose v2 activos.
 
-| Rol Institucional | Correo Demo | Contraseña | Capacidades y Alcance |
-| :--- | :--- | :--- | :--- |
-| **Administrador / PAEDIS** | `c.guzman@duocuc.cl` | `Duoc2026!` | Acceso total: Panel Admin, Catálogo Alameda, SAT, Auditoría y Módulo PAEDIS |
-| **Coordinador PAEDIS** | `coord.paedis@duoc.cl` | `Duoc2026!` | Gestión de expedientes PAEDIS confidenciales, ajustes razonables y seguimiento |
-| **Estudiante PAEDIS** | `d.rojas@duocuc.cl` | `Duoc2026!` | Portal de estudiante, simulador de toma de ramos con ajustes PAEDIS aplicados |
-| **Estudiante Regular** | `an.ordenesd@duocuc.cl` | `Duoc2026!` | Portal de estudiante, asistencia y simulación estándar de toma de ramos |
-| **Estudiante en Riesgo** | `m.contreras@duocuc.cl` | `Duoc2026!` | Caso SAT con asistencia `< 70%` para validar alertas preventivas de deserción |
-| **Tutora Par** | `v.soto@duocuc.cl` | `Duoc2026!` | Acompañamiento a pares y credencial cuidadora Ley N° 21.790 |
-
----
-
-## Matriz de Endpoints API REST
-
-| Módulo | Método | Ruta | Acceso | Descripción |
-| :--- | :--- | :--- | :--- | :--- |
-| **Salud** | `GET` | `/api/health` | Público | Verificación de estado del servidor, uptime y conectividad a MongoDB |
-| **Autenticación** | `POST` | `/api/auth/login` | Público (Rate-limit) | Inicio de sesión institucional con emisión de JWT |
-| | `GET` | `/api/auth/me` | JWT | Obtención del perfil activo y preferencias de accesibilidad |
-| | `PUT` | `/api/auth/accessibility` | JWT | Persistencia de ajustes de contraste, TTS y fuentes |
-| | `GET/POST`| `/api/auth/toma-ramos` | JWT (`isRegisteredInDb`) | Consulta y confirmación de asignaturas inscritas |
-| **Calendario** | `GET` | `/api/calendar/current` | Público | Semana lectiva vigente, hito académico actual y metadatos |
-| | `GET` | `/api/calendar/weeks` | Público | Lista completa de las 18 semanas del semestre |
-| **Oferta Académica** | `GET` | `/api/courses` | Público | Catálogo de asignaturas con filtros por carrera, sede y jornada |
-| | `GET` | `/api/courses/careers` | Público | Catálogo oficial de 20 carreras de Sede Alameda |
-| | `POST` | `/api/courses/import` | Admin / Coord | Ingesta masiva de asignaturas vía Excel o Markdown |
-| **Módulos** | `GET` | `/api/modules` | Público | Directorio de 9 módulos institucionales y 129 artículos de apoyo |
-| **Administración**| `GET` | `/api/admin/metrics` | Admin / Coord | Métricas institucionales de retención, PAEDIS y estado académico |
-| | `GET` | `/api/admin/charts-snapshot`| Admin / Coord | Snapshots optimizados para gráficos de adopción del simulador |
-| | `GET/POST`| `/api/admin/students` | Admin / Coord | Directorio 360 de estudiantes y registro de nuevos usuarios |
-| | `PATCH` | `/api/admin/paedis/:id/case`| Coord PAEDIS | Actualización reservada de expediente de ajustes razonables |
-| | `GET` | `/api/admin/audit-logs` | Admin | Bitácora inmutable de eventos conforme a la Ley N° 21.719 |
-
----
-
-## Seguridad y Cumplimiento Normativo
-
-- **Ley N° 21.719 (Protección de Datos Personales):**
-  - Cero almacenamiento de contraseñas sin cifrar (hash irreversible con `bcryptjs` y 10 rondas de salt).
-  - Eliminación automática de campos confidenciales (`password`, `passwordResetTokenHash`) en cualquier serialización `toJSON` / `toObject`.
-  - Consentimiento informado explícito y política estricta de limitación de finalidad (`purposeLimitation`).
-- **Seguridad OWASP Top 10:**
-  - Cabeceras HTTP endurecidas: `Content-Security-Policy`, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`.
-  - Rate Limiting en memoria contra ataques de fuerza bruta en endpoints de autenticación y restablecimiento.
-  - Prevención de inyecciones NoSQL mediante tipado estricto en esquemas de Mongoose y sanitización regex lineal libre de ReDoS.
-  - Aislamiento estricto de roles RBAC: `admin`, `coordinador_paedis`, `profesor`, `tutor_par`, `estudiante`.
-
----
-
-## Ejecución y Despliegue
-
-### Opción A: Contenedores Docker (Recomendado)
+### 2.2 Puesta en Marcha Rápida (Docker Compose)
 ```bash
-# Iniciar servicios con reconstrucción de imágenes
+# 1. Clonar el repositorio
+git clone https://github.com/CrissDavid484/Nexo360.git
+cd Nexo360
+
+# 2. Levantar la pila completa (MongoDB 7, Backend y Frontend)
 docker compose up -d --build
 
-# Verificar estado de los contenedores
-docker compose ps
+# 3. Acceso local:
+# - Frontend: http://localhost:5173
+# - Backend API: http://localhost:5000
+# - Healthcheck: http://localhost:5000/api/health/ready
 ```
-- **Frontend:** [http://localhost:5173](http://localhost:5173)
-- **Backend API:** [http://localhost:5000/api/health](http://localhost:5000/api/health)
-- **MongoDB:** `localhost:27017/nexo360`
 
-### Opción B: Ejecución Local en Node.js
+### 2.3 Ejecución en Modo Desarrollo (Manual)
 ```bash
-# 1. Backend (puerto 5000)
+# Backend (Terminal 1)
 cd backend
 npm install
-npm start
+npm run start # O npm run dev (modo watch)
 
-# 2. Frontend (puerto 5173)
-cd ../frontend
+# Frontend (Terminal 2)
+cd frontend
 npm install
 npm run dev
 ```
 
----
+### 2.4 Variables de Entorno de Producción (`.env.prod`)
+Copiar la plantilla `.env.prod.example` a `.env.prod` y configurar las claves requeridas:
+- `NODE_ENV=production`: Activa verificaciones de seguridad fail-fast y exige HTTPS.
+- `JWT_SECRET`: Mínimo 32 caracteres criptográficos aleatorios (ej. `openssl rand -base64 48`).
+- `MONGODB_URI`: Cadena autenticada (`mongodb://nexo360_app:<pass>@mongodb:27017/nexo360?authSource=admin`).
+- `FRONTEND_URL` / `APP_PUBLIC_URL`: URL canónica institucional (ej. `https://nexo360.duoc.cl`).
+- `ENABLE_DEMO_ACCOUNTS=false` y `ALLOW_IN_MEMORY_FALLBACK=false`: Obligatorios en producción.
+- `DUOC_API_MODE`: `disabled` o `live` según disponibilidad de credenciales OCI.
 
-## Suite de Calidad y Pruebas
-
+### 2.5 Comandos Principales
 ```bash
-# Ejecutar la suite completa de 134 pruebas automatizadas de backend
+# Ejecutar las 35 suites de pruebas del backend (310 tests)
 npm test --prefix backend
 
-# Validar la compilación de producción del frontend
+# Ejecutar pruebas con reporte de cobertura LCOV (81.64% líneas)
+npm run test:coverage --prefix backend
+
+# Ejecutar las 6 suites de pruebas del frontend
+npm test --prefix frontend
+
+# Compilar bundle estático de producción del frontend
 npm run build --prefix frontend
+
+# Migración y consolidación de trámites en MongoDB (idempotente)
+node backend/scripts/migrateHelpContent.js --execute
 ```
+
+---
+
+## 3. CUMPLIMIENTO DE LAS 5 ÉPICAS ORIGINALES Y MÓDULOS COMPLEMENTARIOS
+
+Nexo360 estructura su trazabilidad funcional en torno a las cinco épicas contractuales originales, ubicando por separado los módulos complementarios sin redefinir el alcance base:
+
+| ID | Épica Original | Estado | Componentes Clave | Verificación Técnica |
+|:---|:---|:---:|:---|:---|
+| **E-001** | **Exploración y búsqueda de trámites y servicios** | **`VERIFIED`** | `DashboardPage.jsx`, `ModuleCard.jsx`, `dashboardSearchUtils.js` | 9 categorías institucionales activas, motor de búsqueda semántica con scoring, 9 accesos rápidos (`INTENT_SHORTCUTS`) y 3 artículos destacados (`PROMOTED_ARTICLES`) conectados dinámicamente a MongoDB. Procedimientos en borrador o archivados son excluidos de búsquedas públicas. |
+| **E-002** | **Orientación guiada de trámites y servicios** | **`VERIFIED`** | `ModuleModal.jsx`, `htmlSanitizer.js`, `helpContentService.js` | Fichas técnicas paso a paso con requisitos, plazos, canales oficiales y 131 artículos con HTML sanitizado. 179 enlaces externos funcionales (0 enlaces con URL vacía) con atributos `target="_blank"` y `rel="noopener noreferrer"`. |
+| **E-003** | **Experiencia y accesibilidad digital** | **`VERIFIED`** (Técnico) / **`PENDING`** (Campo) | `AccessibilityContext.jsx`, `ReadingGuideOverlay.jsx`, `LiveAnnouncer.jsx` | Contraste tipográfico ≥ 4.5:1, foco visual reforzado (`ring-4 ring-amber-400`), trampa de foco y cierre accesible con Escape en modales, capa de lectura para dislexia/TDAH (`z-[9999]`), y soporte de `prefers-reduced-motion`. Validación sensorial de campo pendiente con estudiantes PAEDIS. |
+| **E-004** | **Acceso e integración con servicios institucionales** | **`VERIFIED`** (Formativo) / **`BLOCKED`** (Live) | `sicolAdapter.js`, `TomaRamosSimulator.jsx`, `BibliotecaView.jsx`, `entraIdAdapter.js` | Simuladores formativos operativos para Toma de Ramos (7.174 ofertas de Alameda 2026) y Biblioteca con señalética de no vinculación oficial. Adaptadores OIDC (Entra ID), Vivo Duoc OCI y SMTP implementados en código con política fail-closed, bloqueados en live por credenciales institucionales. |
+| **E-005** | **Gestión y mantenimiento de contenidos (CMS)** | **`VERIFIED`** | `HelpProcedure.js`, `helpContentService.js`, `HelpContentManager.jsx` | Modelo editorial persistente en MongoDB con ciclo de vida `draft` -> `published` -> `archived`. Versionado inmutable con motivo de cambio obligatorio (`changeReason`), rollback a versiones históricas en un clic, bloqueo concurrente optimista (HTTP 409) y sanitización HTML fail-closed. |
+
+### Módulos Complementarios
+- **Autenticación y Seguridad (JWT):** `authService.js`, `authMiddleware.js`, `AuthContext.jsx` → Verificado con JWT HS256, `tokenVersion`, invalidación de sesiones y RBAC estricto.
+- **Gestión de Cuentas (Ley N° 21.719):** `ActivateAccountPage.jsx`, `UserProfile.js` → Activación con token criptográfico único de 24h, consumo atómico en MongoDB y consentimiento informado auditable.
+- **Gestión PAEDIS y Segregación Clínica:** `PaedisRecord.js`, `PaedisManagement.jsx` → Expedientes clínicos confidenciales segregados de `UserProfile`, ciclo de Ficha Docente de 7 estados y omisión de datos sensibles en serializadores públicos.
+- **Simulador Formativo Toma de Ramos:** `TomaRamosSimulator.jsx`, `courseService.js` → Ejercicio pedagógico de inscripción con cálculo de topes horarios y 4 niveles de dificultad.
+- **Sistema de Alerta Temprana (SAT):** `SatAttendanceSimulator.jsx`, `satAlertService.js` → Umbral normativo del 70%, distinción matemática entre proyección futura y corrección pasada, y persistencia con TTL de 7 días.
+- **Dashboard Académico:** `AcademicDashboardSection.jsx`, `academicDataService.js` → Consulta de progreso y asistencia (operativo en modo mock; pendiente de credenciales en live).
+- **Gestión Administrativa y Auditoría:** `adminController.js`, `ActivityLog.js` → CRUD de sedes, carreras, carga masiva Excel de ofertas y bitácora inmutable de acciones administrativas con IP y usuario.
+
+---
+
+## 4. ESTADO DE INTEGRACIONES Y CONTRATO DE API
+
+### 4.1 Matriz de Integraciones Externas
+
+| Sistema Externo | Tipo | Adaptador / Servicio | Modos | Estado Actual | Requisito para Activación en Producción |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| **Experiencia Vivo Duoc** | REST OCI Ext | `vivoDuocAdapter.js` / `academicDataService.js` | disabled, mock, live | **`BLOCKED_EXTERNAL`** (live) / **`OPERATIVO`** (mock) | Secretos OCI institucionales y apertura de firewall para `https://api-oci-ext-prd.duoc.cl`. |
+| **Microsoft Entra ID** | OIDC / OAuth2 PKCE | `entraIdAdapter.js` | disabled, live | **`BLOCKED_EXTERNAL`** (live) | Registro de Aplicación en Tenant Azure Duoc UC (`AZURE_ENTRA_*`). |
+| **SICOL / Banner** | SAP WebDynpro | `sicolAdapter.js` / `TomaRamosSimulator.jsx` | unconfigured, simulated | **`SIMULATED_FORMATIVE`** | Convenio de API institucional; opera de forma formativa con catálogo oficial 2026. |
+| **Springshare LibCal** | HTTP Portal | `BibliotecaView.jsx` / `bibliotecaAlamedaData.js` | simulated, official_links | **`SIMULATED_FORMATIVE`** | API Key v1.1 institucional; enlaces directos oficiales a LibCal verificados. |
+| **Servidor SMTP** | SMTP TLS | `smtpAdapter.js` / `emailService.js` | local_preview, relay_smtp | **`BLOCKED_EXTERNAL`** (live) / **`OPERATIVO`** (local) | Host, puerto y credenciales del servidor relay SMTP de Duoc UC. |
+
+### 4.2 Contrato Canónico de Endpoints del Centro de Ayuda y CMS
+
+#### Endpoints Públicos (Estudiantes):
+- `GET /api/modules`: Catálogo completo de las 9 categorías institucionales con trámites publicados y conteo dinámico.
+- `GET /api/modules/categories/:key`: Trámites y metadatos de una categoría específica.
+- `GET /api/modules/search?q=...`: Búsqueda semántica por palabras clave, títulos y requisitos con scoring de relevancia.
+- `GET /api/modules/procedure/:id`: Ficha técnica de trámite con requisitos, pasos estructurados, artículos HTML y enlaces.
+
+#### Endpoints Administrativos (CMS — Rol `admin` requerido):
+- `GET /api/modules/admin/all`: Listado editorial completo incluyendo borradores y archivados.
+- `POST /api/modules/admin/procedure`: Creación de trámite con requisitos, pasos y artículos sanitizados.
+- `PUT /api/modules/admin/procedure/:id`: Edición con control de concurrencia (`expectedVersion` → HTTP 409) y versión histórica.
+- `PATCH /api/modules/admin/procedure/:id/status`: Transición de estado (`draft` -> `published` -> `archived`).
+- `POST /api/modules/admin/procedure/:id/rollback/:version`: Reversión atómica a un snapshot histórico previo.
+
+---
+
+## 5. RESUMEN DE CALIDAD, SEGURIDAD, ACCESIBILIDAD Y PRUEBAS
+
+### 5.1 Métricas de Pruebas Automatizadas
+- **Backend (Node.js Test Runner):** **310 / 310 pruebas aprobadas** (0 fallos) en 35 suites.
+- **Cobertura Backend:** **81,64% de líneas**, **61,59% de ramas** y **82,94% de funciones** (`backend/coverage/lcov.info`).
+- **Frontend:** **6 / 6 suites aprobadas** (35 pruebas unitarias y de componentes).
+- **Compilación de Producción:** Exitosa en 11.85 s (`1682 módulos transformados`, 0 errores).
+- **Auditoría de Dependencias:** **0 vulnerabilidades** en backend y frontend (`npm audit --omit=dev`).
+- **SonarQube Quality Gate:** Estado **`OK`** (0 bugs, 0 vulnerabilidades, 0 code smells, 0 hotspots, 0.4% duplicación).
+
+### 5.2 Integridad de Contenidos y Migración
+La migración de datos ejecutada con `backend/scripts/migrateHelpContent.js --execute` consolidó en MongoDB:
+- **77 procedimientos** (45 del catálogo institucional + 32 preexistentes).
+- **131 artículos oficiales** con guías HTML preservadas.
+- **179 enlaces externos válidos** (0 enlaces con URL vacía).
+- **45 procedimientos** normalizados con instrucciones paso a paso estructuradas.
+- **9 accesos directos** (`INTENT_SHORTCUTS`) y **3 artículos destacados** (`PROMOTED_ARTICLES`) funcionales.
+- **Idempotencia verificada:** Segunda ejecución genera 0 duplicados y 77 enriquecimientos no destructivos.
+
+### 5.3 Seguridad y Accesibilidad
+- **OWASP Top 10:** Prevención de inyección NoSQL (`escapeRegex`), mitigación ReDoS, cabeceras seguras (Helmet/OWASP), rate limiting y prevención estricta de IDOR mediante derivación de identidad desde la sesión autenticada.
+- **Sanitización Fail-Closed:** Lista blanca estricta de etiquetas permitidas (`backend/utils/htmlSanitizer.js` y `DOMPurify`), neutralización de scripts y atributos maliciosos, y forzado de `target="_blank"` y `rel="noopener noreferrer"`.
+- **Accesibilidad WCAG 2.2 AA:** Contraste superior a 4.5:1, foco visual reforzado, modales con captura de foco y tecla Escape, soporte `prefers-reduced-motion` y capa de lectura para dislexia/TDAH.
+
+---
+
+## 6. GUÍA DE DESPLIEGUE, DOCKER Y TRASPASO TÉCNICO
+
+### 6.1 Topología y Contenedores de Producción
+El archivo `docker-compose.prod.yml` orquesta los tres servicios productivos:
+1. `frontend`: Imagen Nginx Alpine con usuario no-root (`USER nginx`), sirviendo la SPA estática en el puerto interno `8080` y haciendo proxy inverso de `/api/` hacia el backend.
+2. `backend`: Imagen Node 22 Alpine con usuario no-root (`USER node`), validación fail-fast en arranque y healthcheck autenticado en el puerto `5000`.
+3. `mongodb`: Imagen MongoDB 7 con autenticación `--auth`, usuario de aplicación `nexo360_app` (`readWrite`) creado por `backend/mongo-init.js`, caché WiredTiger limitado a 256 MB y almacenamiento persistente en volumen `nexo360_mongodb_data`.
+
+### 6.2 Estrategia de Respaldo y Restauración
+- **Respaldo automatizado:**
+  ```bash
+  docker exec nexo360-mongodb mongodump \
+    --username "$MONGO_INITDB_ROOT_USERNAME" \
+    --password "$MONGO_INITDB_ROOT_PASSWORD" \
+    --authenticationDatabase admin \
+    --db nexo360 \
+    --archive="/var/backups/nexo360_$(date +%Y%m%d).archive" --gzip
+  ```
+- **Restauración ante desastres:**
+  ```bash
+  docker exec -i nexo360-mongodb mongorestore \
+    --username "$MONGO_INITDB_ROOT_USERNAME" \
+    --password "$MONGO_INITDB_ROOT_PASSWORD" \
+    --authenticationDatabase admin \
+    --db nexo360 --drop \
+    --archive --gzip < /var/backups/nexo360_OBJETIVO.archive
+  ```
+
+### 6.3 Traspaso Institucional a Duoc UC (5 Bloques)
+1. **Bloque A — Software Restante:** Retiro de campos clínicos heredados `select: false` en `UserProfile.js` tras la migración definitiva en producción.
+2. **Bloque B — Infraestructura:** Aprovisionamiento de host Linux con Docker Engine, certificado TLS/HTTPS institucional en reverse proxy externo y red privada aislada.
+3. **Bloque C — Credenciales Institucionales:** Entrega por TI Duoc UC de secretos para Microsoft Entra ID (OIDC), Vivo Duoc OCI, servidor relay SMTP y token de SonarCloud.
+4. **Bloque D — Validaciones Legales y Accesibilidad:** Aprobación formal del aviso de privacidad Ley N° 21.719, validación manual con lectores de pantalla (NVDA / VoiceOver) y prueba de campo con estudiantes PAEDIS.
+5. **Bloque E — Puesta en Marcha:** Despliegue en ambiente Staging institucional con `docker-compose.prod.yml`, verificación de salud (`/api/health/ready`) y simulacro de recuperación ante desastres (< 15 minutos).

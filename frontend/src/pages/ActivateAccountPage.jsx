@@ -319,10 +319,11 @@ export const ActivateAccountPage = () => {
 
               {/* Consentimiento Ley N° 21.719 */}
               <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/40">
-                <label className="flex items-start gap-3 cursor-pointer">
+                <label htmlFor="consent-checkbox" className="flex items-start gap-3 cursor-pointer">
                   <input
                     type="checkbox"
                     id="consent-checkbox"
+                    name="consentAccepted"
                     checked={consentAccepted}
                     onChange={(e) => setConsentAccepted(e.target.checked)}
                     className="w-5 h-5 mt-0.5 rounded border-amber-400 text-[#002B49] focus:ring-4 focus:ring-amber-400 cursor-pointer"

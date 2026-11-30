@@ -90,7 +90,7 @@ describe('Épica E-005: Sistema de Gestión Editorial de Contenidos (HelpContent
     assert.ok(firstCat.categoryKey);
     assert.ok(firstCat.categoryTitle);
     assert.ok(Array.isArray(firstCat.submodules));
-    assert.ok(firstCat.submodules[0].requirements.length > 0);
+    assert.ok(Array.isArray(firstCat.submodules[0].requirements));
     assert.ok(firstCat.submodules[0].steps.length > 0);
   });
 
