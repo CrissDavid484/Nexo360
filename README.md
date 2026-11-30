@@ -79,8 +79,9 @@ npm run dev
 Copiar la plantilla `.env.prod.example` a `.env.prod` y configurar las claves requeridas:
 - `NODE_ENV=production`: Activa verificaciones de seguridad fail-fast y exige HTTPS.
 - `JWT_SECRET`: Mínimo 32 caracteres criptográficos aleatorios (ej. `openssl rand -base64 48`).
-- `MONGODB_URI`: Cadena autenticada (`mongodb://nexo360_app:<pass>@mongodb:27017/nexo360?authSource=admin`).
+- `MONGODB_URI`: Cadena autenticada (`mongodb://nexo360_app:<pass>@mongodb:27017/nexo360?authSource=admin`), cuyas credenciales son enmascaradas en logs.
 - `FRONTEND_URL` / `APP_PUBLIC_URL`: URL canónica institucional (ej. `https://nexo360.duoc.cl`).
+- `CORS_ORIGINS`: Lista explícita de orígenes permitidos separados por coma (ej. `https://nexo360.duoc.cl,https://nexo360.pages.dev`), eliminando comodines abiertos en producción.
 - `ENABLE_DEMO_ACCOUNTS=false` y `ALLOW_IN_MEMORY_FALLBACK=false`: Obligatorios en producción.
 - `DUOC_API_MODE`: `disabled` o `live` según disponibilidad de credenciales OCI.
 
@@ -173,10 +174,12 @@ El proceso de migración de contenidos está completamente implementado y verifi
 - **9 accesos directos** (`INTENT_SHORTCUTS`) y **3 artículos destacados** (`PROMOTED_ARTICLES`) funcionales.
 - **Idempotencia verificada:** Segunda ejecución genera 0 duplicados y 77 enriquecimientos no destructivos sin alterar cambios humanos.
 
-### 5.3 Seguridad y Accesibilidad
-- **OWASP Top 10:** Prevención de inyección NoSQL (`escapeRegex`), mitigación ReDoS, cabeceras seguras (Helmet/OWASP), rate limiting y prevención estricta de IDOR mediante derivación de identidad desde la sesión autenticada.
-- **Sanitización Fail-Closed:** Lista blanca estricta de etiquetas permitidas (`backend/utils/htmlSanitizer.js` y `DOMPurify`), neutralización de scripts y atributos maliciosos, y forzado de `target="_blank"` y `rel="noopener noreferrer"`.
-- **Accesibilidad WCAG 2.2 AA:** Contraste superior a 4.5:1, foco visual reforzado, modales con captura de foco y tecla Escape, soporte `prefers-reduced-motion` y capa de lectura para dislexia/TDAH.
+### 5.3 Seguridad, Clasificación del Sistema y Accesibilidad
+- **Clasificación del Estado:** **`DEMO_READY`** — Plataforma completamente implementada, verificada y funcional en entornos locales y de demostración controlada, lista para la fase de traspaso e integración final en la infraestructura institucional de Duoc UC.
+- **OWASP Top 10:** Prevención de inyección NoSQL (`escapeRegex`), mitigación ReDoS, cabeceras seguras (Helmet/OWASP), rate limiting, mitigación de SSRF con validación estricta de redirecciones y prevención de IDOR derivando identidad desde la sesión autenticada.
+- **Sanitización Fail-Closed:** Lista blanca estricta de etiquetas y protocolos seguros (`backend/utils/htmlSanitizer.js` y `DOMPurify`), neutralización de scripts y atributos maliciosos, y forzado de `target="_blank"` y `rel="noopener noreferrer"`.
+- **Accesibilidad WCAG 2.2 AA:** Controles técnicos implementados en código (contraste superior a 4.5:1, foco visual reforzado, modales con captura de foco y tecla Escape, soporte `prefers-reduced-motion` y capa de lectura para dislexia/TDAH), descritos como controles técnicos pendientes de validación formal externa con usuarios finales.
+- **Protección de Datos Personales (Ley N° 21.719):** Controles técnicos de consentimiento informado, activación de cuenta no predecible y segregación de datos clínicos implementados en código, pendientes de validación jurídica institucional formal.
 
 ---
 

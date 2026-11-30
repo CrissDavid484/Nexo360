@@ -164,7 +164,7 @@ export const BibliotecaView = () => {
       // Ignorar fallback si localStorage no está disponible
     }
     setReservaStep('success');
-    announce(`Reserva confirmada con éxito. Tu código de ingreso oficial es ${newCode}`, 'assertive');
+    announce(`Reserva simulada de práctica completada. Tu código de simulación es ${newCode}`, 'assertive');
   };
 
   const handleCopyCode = (codeToCopy) => {
@@ -810,7 +810,7 @@ export const BibliotecaView = () => {
                   Detalles de la reserva
                 </h3>
                 <p className="text-xs sm:text-sm text-neutral-600 mt-1">
-                  Verifica tus datos institucionales para generar tu código oficial de check-in (ej. 2VF).
+                  Verifica tus datos institucionales para generar tu código simulado de check-in (ej. 2VF).
                 </p>
               </div>
 
@@ -944,10 +944,10 @@ export const BibliotecaView = () => {
               <div className="flex items-center gap-3 text-emerald-800">
                 <CheckCircle2 className="w-8 h-8 text-emerald-600 shrink-0" />
                 <h3
-                  {...getVoiceProps(`Reserva confirmada. Tu código de ingreso oficial es ${confirmedBooking.code}`)}
+                  {...getVoiceProps(`Reserva simulada de práctica completada. Tu código de simulación es ${confirmedBooking.code}`)}
                   className="text-2xl sm:text-3xl font-serif font-black tracking-tight text-slate-950"
                 >
-                  ¡Reserva confirmada con éxito!
+                  ¡Reserva simulada de práctica completada!
                 </h3>
               </div>
 
@@ -959,7 +959,7 @@ export const BibliotecaView = () => {
               <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 max-w-xl flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 block">
-                    Tu Código de Ingreso
+                    Tu Código de Simulación
                   </span>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-3xl font-black font-mono tracking-widest text-brand-navy">

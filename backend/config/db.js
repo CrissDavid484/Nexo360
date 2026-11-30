@@ -1,11 +1,36 @@
 const mongoose = require('mongoose');
 const authService = require('../services/authService');
 
+function maskMongoUri(uri) {
+  if (!uri || typeof uri !== 'string') return '';
+  try {
+    const parsed = new URL(uri);
+    if (parsed.username || parsed.password) {
+      parsed.username = '***';
+      parsed.password = '***';
+      return parsed.toString();
+    }
+    return uri;
+  } catch {
+    const slashSlash = uri.indexOf('//');
+    const at = uri.indexOf('@', slashSlash);
+    if (slashSlash !== -1 && at > slashSlash) {
+      const userinfo = uri.slice(slashSlash + 2, at);
+      if (userinfo.includes(':')) {
+        return `${uri.slice(0, slashSlash + 2)}***:***@${uri.slice(at + 1)}`;
+      }
+    }
+    return uri;
+  }
+}
+
 /**
- * Conexión segura a MongoDB con reintento automático y sembrado inicial (Seeding)
+ * Conexión segura a MongoDB con reintento automático y sembrado inicial (Seeding).
+ * Enmascara credenciales en todos los logs y falla de forma controlada en producción.
  */
 const connectDB = async () => {
   const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/nexo360';
+  const maskedUri = maskMongoUri(mongoURI);
 
   try {
     const conn = await mongoose.connect(mongoURI, {
@@ -31,8 +56,11 @@ const connectDB = async () => {
     }
   } catch (error) {
     console.warn(
-      `[MongoDB Advertencia] No se pudo conectar a MongoDB en (${mongoURI}): ${error.message}`
+      `[MongoDB Advertencia] No se pudo conectar a MongoDB en (${maskedUri}): ${error.message}`
     );
+    if (process.env.NODE_ENV === 'production') {
+      throw error;
+    }
     console.warn(
       '[MongoDB Fallback] El servidor operará en modo memoria local hasta que la instancia de MongoDB esté disponible.'
     );
@@ -40,3 +68,4 @@ const connectDB = async () => {
 };
 
 module.exports = connectDB;
+module.exports.maskMongoUri = maskMongoUri;

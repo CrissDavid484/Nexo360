@@ -30,6 +30,7 @@ const ArticleSchema = new mongoose.Schema(
     summary: { type: String, trim: true },
     body: { type: String },
     externalLinks: [ArticleExternalLinkSchema],
+    isWithdrawn: { type: Boolean, default: false },
   },
   { _id: false }
 );

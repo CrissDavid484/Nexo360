@@ -2438,55 +2438,112 @@ exports.updatePaedisCase = async (req, res) => {
       updatedBy: (req.user?.email || 'coordinacion.paedis@duoc.cl').toLowerCase(),
     };
 
-    // Persistir expediente confidencial en PaedisRecord (fail-loud si MongoDB falla)
-    let savedRecord = null;
-    if (mongoose.connection?.readyState === 1) {
-      savedRecord = await PaedisRecord.findOneAndUpdate(
-        { $or: [{ studentEmail: cleanEmail }, { userEmail: cleanEmail }] },
-        { $set: canonicalRecordPayload },
-        { upsert: true, returnDocument: 'after', runValidators: true }
-      ).lean();
-    } else if (process.env.NODE_ENV !== 'production') {
-      savedRecord = { ...canonicalRecordPayload, updatedAt: new Date().toISOString() };
-      inMemoryPaedisRecords.set(cleanEmail, savedRecord);
-    } else {
-      return res.status(503).json({
-        success: false,
-        message: 'Base de datos no disponible para guardar expediente PAEDIS.',
-      });
-    }
-
-    // Sincronizar SOLO campos operativos no-clínicos en UserProfile con compensación atómica si falla
+    // Sincronizar campos operativos no-clínicos en UserProfile con transacción o compensación atómica
     const userSafeUpdates = { ...operationalUpdates };
     delete userSafeUpdates.diagnosticoDeclarado;
     delete userSafeUpdates.notasConfidencialesPaedis;
     delete userSafeUpdates.notasConfidenciales;
 
+    let savedRecord = null;
     let updatedUser = user;
-    if (Object.keys(userSafeUpdates).length > 0) {
-      try {
-        const syncResult = await authService.updateProfileFields(cleanEmail, userSafeUpdates);
-        updatedUser = syncResult.user || { ...user, ...userSafeUpdates };
-      } catch (syncErr) {
-        // Compensación atómica: revertir o eliminar PaedisRecord al estado previo para evitar inconsistencia
-        if (mongoose.connection?.readyState === 1) {
-          if (existingRecord) {
-            await PaedisRecord.findOneAndUpdate(
+
+    if (mongoose.connection?.readyState === 1) {
+      let session = null;
+      let usedTransaction = false;
+
+      // Intentar transacción atómica si el entorno lo soporta (replica set de MongoDB)
+      if (typeof mongoose.startSession === 'function') {
+        try {
+          session = await mongoose.startSession();
+          await session.withTransaction(async () => {
+            savedRecord = await PaedisRecord.findOneAndUpdate(
               { $or: [{ studentEmail: cleanEmail }, { userEmail: cleanEmail }] },
-              { $set: existingRecord }
-            ).catch(() => {});
-          } else {
-            await PaedisRecord.deleteOne({
-              $or: [{ studentEmail: cleanEmail }, { userEmail: cleanEmail }],
-            }).catch(() => {});
+              { $set: canonicalRecordPayload },
+              { upsert: true, returnDocument: 'after', runValidators: true, session }
+            ).lean();
+
+            if (Object.keys(userSafeUpdates).length > 0) {
+              const syncResult = await authService.updateProfileFields(cleanEmail, userSafeUpdates, null, { session });
+              updatedUser = syncResult.user || { ...user, ...userSafeUpdates };
+            }
+          });
+          usedTransaction = true;
+        } catch (txErr) {
+          // Si MongoDB es standalone (no réplica), caer en fallback compensatorio
+          const isStandalone =
+            (txErr.message && (txErr.message.includes('replica set') || txErr.message.includes('standalone'))) ||
+            txErr.code === 20 ||
+            txErr.codeName === 'IllegalOperation';
+          if (!isStandalone) {
+            console.error('[PAEDIS Transaction Error] Falló transacción atómica:', txErr.message);
+            throw txErr;
           }
-        } else if (existingRecord) {
-          inMemoryPaedisRecords.set(cleanEmail, existingRecord);
-        } else {
-          inMemoryPaedisRecords.delete(cleanEmail);
+          usedTransaction = false;
+        } finally {
+          if (session) {
+            await session.endSession();
+          }
         }
-        throw syncErr;
       }
+
+      // Fallback para standalone: dos fases con compensación explícita obligatoria y registro de error
+      if (!usedTransaction) {
+        savedRecord = await PaedisRecord.findOneAndUpdate(
+          { $or: [{ studentEmail: cleanEmail }, { userEmail: cleanEmail }] },
+          { $set: canonicalRecordPayload },
+          { upsert: true, returnDocument: 'after', runValidators: true }
+        ).lean();
+
+        if (Object.keys(userSafeUpdates).length > 0) {
+          try {
+            const syncResult = await authService.updateProfileFields(cleanEmail, userSafeUpdates);
+            updatedUser = syncResult.user || { ...user, ...userSafeUpdates };
+          } catch (syncErr) {
+            console.error('[PAEDIS Error] Falló sincronización en UserProfile, ejecutando compensación explícita:', syncErr.message);
+            try {
+              if (existingRecord) {
+                await PaedisRecord.findOneAndUpdate(
+                  { $or: [{ studentEmail: cleanEmail }, { userEmail: cleanEmail }] },
+                  { $set: existingRecord }
+                );
+              } else {
+                await PaedisRecord.deleteOne({
+                  $or: [{ studentEmail: cleanEmail }, { userEmail: cleanEmail }],
+                });
+              }
+            } catch (compErr) {
+              console.error('[PAEDIS Compensación Fallida] No se pudo revertir PaedisRecord:', compErr.message);
+              const consistencyErr = new Error('Inconsistencia en persistencia PAEDIS: falló la compensación tras error de sincronización.');
+              consistencyErr.status = 500;
+              consistencyErr.cause = syncErr;
+              throw consistencyErr;
+            }
+            throw syncErr;
+          }
+        }
+      }
+    } else if (process.env.NODE_ENV !== 'production') {
+      savedRecord = { ...canonicalRecordPayload, updatedAt: new Date().toISOString() };
+      inMemoryPaedisRecords.set(cleanEmail, savedRecord);
+      if (Object.keys(userSafeUpdates).length > 0) {
+        try {
+          const syncResult = await authService.updateProfileFields(cleanEmail, userSafeUpdates);
+          updatedUser = syncResult.user || { ...user, ...userSafeUpdates };
+        } catch (syncErr) {
+          console.error('[PAEDIS InMemory Error] Falló sincronización, compensando:', syncErr.message);
+          if (existingRecord) {
+            inMemoryPaedisRecords.set(cleanEmail, existingRecord);
+          } else {
+            inMemoryPaedisRecords.delete(cleanEmail);
+          }
+          throw syncErr;
+        }
+      }
+    } else {
+      return res.status(503).json({
+        success: false,
+        message: 'Base de datos no disponible para guardar expediente PAEDIS.',
+      });
     }
 
     const isNotifyAction = isNotified;
@@ -3059,3 +3116,5 @@ exports.exportActivityLogs = async (req, res) => {
     });
   }
 };
+
+exports.inMemoryPaedisRecords = inMemoryPaedisRecords;

@@ -479,4 +479,130 @@ describe('Fase 7/9: CMS Completo, Edición de Artículos y Versionado Íntegro',
     assert.equal(conflictRes.body.success, false);
     assert.ok(conflictRes.body.message.includes('Conflicto de concurrencia'));
   });
+
+  test('18. Ciclo de vida editorial de retiro de artículos (isWithdrawn): desaparece de consulta pública, persiste tras re-seed, y reactivación lo restaura sin perder historial', async () => {
+    const current = await helpContentService.getProcedureById(TEST_PROCEDURE_ID);
+
+    // 1. Agregar 2 artículos iniciales
+    const updatedWithTwo = await helpContentService.updateProcedure(
+      TEST_PROCEDURE_ID,
+      {
+        expectedVersion: current.version,
+        articles: [
+          { id: 'art-visible-1', title: 'Artículo Activo 1', body: '<p>Contenido 1</p>', isWithdrawn: false },
+          { id: 'art-withdrawn-2', title: 'Artículo a Retirar 2', body: '<p>Contenido 2</p>', isWithdrawn: false },
+        ],
+      },
+      ADMIN_ACTOR
+    );
+
+    // Consulta pública inicial: ambos visibles
+    const publicInitial = helpContentService.formatPublicSubmodule(updatedWithTwo);
+    assert.equal(publicInitial.articles.length, 2);
+
+    // 2. Retirar artículo 2 (isWithdrawn: true)
+    const updatedWithdrawn = await helpContentService.updateProcedure(
+      TEST_PROCEDURE_ID,
+      {
+        expectedVersion: updatedWithTwo.version,
+        articles: [
+          { id: 'art-visible-1', title: 'Artículo Activo 1', body: '<p>Contenido 1</p>', isWithdrawn: false },
+          { id: 'art-withdrawn-2', title: 'Artículo a Retirar 2', body: '<p>Contenido 2</p>', isWithdrawn: true },
+        ],
+        changeSummary: 'Retiro editorial de artículo 2',
+      },
+      ADMIN_ACTOR
+    );
+
+    // Consulta pública: el artículo retirado DEBE desaparecer
+    const publicAfterWithdraw = helpContentService.formatPublicSubmodule(updatedWithdrawn);
+    assert.equal(publicAfterWithdraw.articles.length, 1);
+    assert.equal(publicAfterWithdraw.articles[0].id, 'art-visible-1');
+
+    // Panel admin: el artículo retirado sigue visible para auditoría y reactivación
+    const adminAfterWithdraw = await helpContentService.getProcedureById(TEST_PROCEDURE_ID);
+    assert.equal(adminAfterWithdraw.articles.length, 2);
+    assert.equal(adminAfterWithdraw.articles.find((a) => a.id === 'art-withdrawn-2').isWithdrawn, true);
+
+    // 3. Simular reinicio / re-seed: ensureSeedProcedures NO debe reinsertar ni des-retirar el artículo
+    await helpContentService.ensureSeedProcedures();
+    const adminAfterReseed = await helpContentService.getProcedureById(TEST_PROCEDURE_ID);
+    assert.equal(adminAfterReseed.articles.find((a) => a.id === 'art-withdrawn-2').isWithdrawn, true);
+
+    const publicAfterReseed = helpContentService.formatPublicSubmodule(adminAfterReseed);
+    assert.equal(publicAfterReseed.articles.length, 1, 'Públicamente debe seguir retirado tras re-seed');
+
+    // 4. Reactivar artículo (isWithdrawn: false)
+    const reactivated = await helpContentService.updateProcedure(
+      TEST_PROCEDURE_ID,
+      {
+        expectedVersion: adminAfterReseed.version,
+        articles: [
+          { id: 'art-visible-1', title: 'Artículo Activo 1', body: '<p>Contenido 1</p>', isWithdrawn: false },
+          { id: 'art-withdrawn-2', title: 'Artículo Reactivado 2', body: '<p>Contenido 2 reactivado</p>', isWithdrawn: false },
+        ],
+        changeSummary: 'Reactivación de artículo 2',
+      },
+      ADMIN_ACTOR
+    );
+
+    const publicAfterReactivation = helpContentService.formatPublicSubmodule(reactivated);
+    assert.equal(publicAfterReactivation.articles.length, 2, 'Debe reaparecer en la consulta pública');
+    assert.ok(reactivated.versionHistory.length >= 3, 'El historial de versiones se debe preservar');
+  });
+
+  test('19. Sincronización de pasos editados: edición de steps se refleja directamente en instructions de la respuesta pública', async () => {
+    const current = await helpContentService.getProcedureById(TEST_PROCEDURE_ID);
+
+    const editedSteps = [
+      { stepNumber: 1, title: 'Nuevo Paso A', instruction: 'Ingresar con credenciales institucionales.' },
+      { stepNumber: 2, title: 'Nuevo Paso B', instruction: 'Confirmar solicitud en el módulo central.' },
+    ];
+
+    const updated = await helpContentService.updateProcedure(
+      TEST_PROCEDURE_ID,
+      {
+        expectedVersion: current.version,
+        steps: editedSteps,
+        changeSummary: 'Actualización de pasos estructurados',
+      },
+      ADMIN_ACTOR
+    );
+
+    const publicSubmodule = helpContentService.formatPublicSubmodule(updated);
+    assert.equal(publicSubmodule.steps.length, 2);
+    assert.ok(publicSubmodule.instructions.includes('Nuevo Paso A'), 'instructions debe reflejar el paso A editado');
+    assert.ok(publicSubmodule.instructions.includes('Nuevo Paso B'), 'instructions debe reflejar el paso B editado');
+  });
+
+  test('20. Validación de URLs en artículos: solo acepta protocolos seguros (https, http, mailto, /) y descarta javascript: o data:', () => {
+    const { sanitizeArticles, isSafeEditorialUrl } = require('../utils/htmlSanitizer');
+
+    assert.equal(isSafeEditorialUrl('https://duoc.cl'), true);
+    assert.equal(isSafeEditorialUrl('http://duoc.cl'), true);
+    assert.equal(isSafeEditorialUrl('mailto:ayuda@duoc.cl'), true);
+    assert.equal(isSafeEditorialUrl('/tramites/vida-academica'), true);
+    assert.equal(isSafeEditorialUrl('javascript:alert(1)'), false);
+    assert.equal(isSafeEditorialUrl('data:text/html,<script>alert(1)</script>'), false);
+    assert.equal(isSafeEditorialUrl('vbscript:msgbox'), false);
+
+    const articles = [
+      {
+        id: 'art-url-test',
+        title: 'Artículo con URLs',
+        url: 'javascript:doEvil()',
+        externalLinks: [
+          { text: 'Enlace Bueno', url: 'https://duoc.cl' },
+          { text: 'Enlace Malo', url: 'javascript:exploit()' },
+          { text: 'Enlace Relativo', url: '/ayuda' },
+        ],
+      },
+    ];
+
+    const sanitized = sanitizeArticles(articles);
+    assert.equal(sanitized[0].url, '', 'URL maliciosa en artículo debe ser vaciada');
+    assert.equal(sanitized[0].externalLinks.length, 2, 'Solo deben conservarse enlaces con esquemas seguros');
+    assert.equal(sanitized[0].externalLinks[0].url, 'https://duoc.cl');
+    assert.equal(sanitized[0].externalLinks[1].url, '/ayuda');
+  });
 });

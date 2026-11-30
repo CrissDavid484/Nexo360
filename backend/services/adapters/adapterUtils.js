@@ -82,17 +82,35 @@ function validateSafeHttpUrl(urlString, allowedHostnames = []) {
  * @returns {Promise<Response>}
  */
 async function fetchWithRetry(fetchFn, url, options = {}, timeoutMs = 8000, allowedHostnames = []) {
-  const validatedUrl = validateSafeHttpUrl(typeof url === 'string' ? url : url.href, allowedHostnames);
-  const targetHref = validatedUrl.href;
+  let validatedUrl = validateSafeHttpUrl(typeof url === 'string' ? url : url.href, allowedHostnames);
+  let targetHref = validatedUrl.href;
   const fn = fetchFn || fetch;
   let lastResponse = null;
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    const response = await fn(targetHref, {
+    // Deshabilitar redirección ciega para validar el encabezado Location y prevenir bypass SSRF
+    const fetchOptions = {
       ...options,
+      redirect: 'manual',
       signal: AbortSignal.timeout(timeoutMs),
-    });
+    };
+
+    let response = await fn(targetHref, fetchOptions);
     lastResponse = response;
+
+    // Si la respuesta es una redirección HTTP (301, 302, 303, 307, 308), validar el destino antes de seguir
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers?.get?.('location') || response.headers?.location;
+      if (!location) {
+        throw new Error('[AdapterUtils] Redirección sin encabezado Location.');
+      }
+      const nextUrl = new URL(location, targetHref);
+      validatedUrl = validateSafeHttpUrl(nextUrl.href, allowedHostnames);
+      targetHref = validatedUrl.href;
+      response = await fn(targetHref, fetchOptions);
+      lastResponse = response;
+    }
+
     if (response.ok || !RETRYABLE_HTTP_STATUSES.has(response.status) || attempt === 1) {
       return response;
     }

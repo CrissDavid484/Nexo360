@@ -184,6 +184,21 @@ class HelpContentService {
    */
   async ensureSeedProcedures() {
     const isDbReady = this.isDatabaseConnected();
+
+    // Si la colección o memoria ya contiene datos, NO ejecutar conciliaciones ni sobrescrituras en arranque
+    if (isDbReady) {
+      const existingCount = await HelpProcedure.countDocuments();
+      if (existingCount > 0) {
+        this.invalidateCache();
+        this._isInitialized = true;
+        return { count: existingCount, skippedExisting: true };
+      }
+    } else if (this._isIsolatedMemoryMode && this._inMemoryProcedures.size > 0) {
+      this.invalidateCache();
+      this._isInitialized = true;
+      return { count: this._inMemoryProcedures.size, skippedExisting: true };
+    }
+
     const seedSource = Array.isArray(MASTER_SEED_DATA) && MASTER_SEED_DATA.length > 0
       ? MASTER_SEED_DATA
       : INSTITUTIONAL_MODULES_SEED.flatMap((cat) =>
@@ -216,47 +231,6 @@ class HelpContentService {
           const existing = await HelpProcedure.findOne({ procedureId: { $eq: procedureId } });
           if (!existing) {
             await HelpProcedure.create(doc);
-          } else {
-            // Enriquecimiento no destructivo para documentos preexistentes.
-            // NUNCA alterar 'status' ni 'version', respetando ediciones administrativas.
-            const updates = {};
-            if (Array.isArray(doc.articles) && doc.articles.length > 0) {
-              const existingArticleIds = new Set((existing.articles || []).map((a) => a.id));
-              const newArticles = doc.articles.filter((a) => !existingArticleIds.has(a.id));
-              if (newArticles.length > 0) {
-                updates.articles = [...(existing.articles || []), ...newArticles];
-              }
-            }
-            const hasOnlyGenericStep =
-              existing.steps &&
-              existing.steps.length === 1 &&
-              (existing.steps[0].title === 'Ingreso al portal' ||
-                existing.steps[0].title === 'Acceso al servicio' ||
-                existing.steps[0].title === 'Ingreso al portal oficial' ||
-                existing.steps[0].title === 'Acceso al portal o servicio');
-            const hasNoSteps = !existing.steps || existing.steps.length === 0;
-
-            if ((hasNoSteps || hasOnlyGenericStep) && (existing.version || 1) === 1 && doc.steps && doc.steps.length > 0) {
-              updates.steps = doc.steps;
-            }
-            if (!existing.rawInstructions && doc.rawInstructions) {
-              updates.rawInstructions = doc.rawInstructions;
-            }
-            if (!existing.intentGoal && doc.intentGoal) updates.intentGoal = doc.intentGoal;
-            if ((!existing.intentTags || existing.intentTags.length === 0) && doc.intentTags && doc.intentTags.length > 0) {
-              updates.intentTags = doc.intentTags;
-            }
-            if (!existing.actionLabel && doc.actionLabel) updates.actionLabel = doc.actionLabel;
-            if (!existing.paedisTip && doc.paedisTip) updates.paedisTip = doc.paedisTip;
-            if (!existing.officialUrl && doc.officialUrl) updates.officialUrl = doc.officialUrl;
-            if ((!existing.aliases || existing.aliases.length === 0) && doc.aliases && doc.aliases.length > 0) {
-              updates.aliases = doc.aliases;
-            }
-            updates.importedAt = new Date();
-
-            if (Object.keys(updates).length > 0) {
-              await HelpProcedure.updateOne({ procedureId: { $eq: procedureId } }, { $set: updates });
-            }
           }
         } catch {
           // Continuar con los demás si hay error aislado
@@ -264,16 +238,6 @@ class HelpContentService {
       } else if (this._isIsolatedMemoryMode) {
         if (!this._inMemoryProcedures.has(procedureId)) {
           this._inMemoryProcedures.set(procedureId, { ...doc });
-        } else {
-          const inMem = this._inMemoryProcedures.get(procedureId);
-          if ((!inMem.articles || inMem.articles.length === 0) && doc.articles && doc.articles.length > 0) {
-            inMem.articles = doc.articles;
-          }
-          if ((!inMem.steps || inMem.steps.length === 0) && doc.steps && doc.steps.length > 0) {
-            inMem.steps = doc.steps;
-          }
-          if (!inMem.rawInstructions && doc.rawInstructions) inMem.rawInstructions = doc.rawInstructions;
-          if (!inMem.aliases && doc.aliases) inMem.aliases = doc.aliases;
         }
       }
     }
@@ -292,27 +256,31 @@ class HelpContentService {
     if (!proc || typeof proc !== 'object') return null;
 
     const steps = Array.isArray(proc.steps) ? proc.steps : [];
+    const formattedSteps = steps.length > 0 ? formatStepsToText(steps) : '';
     const rawInstructions = typeof proc.rawInstructions === 'string' ? proc.rawInstructions.trim() : '';
     const instructions =
+      formattedSteps ||
       rawInstructions ||
-      formatStepsToText(steps) ||
       'Ingresa con tu correo institucional al portal de Duoc UC y sigue los pasos indicados en la sección correspondiente.';
 
     const articles = Array.isArray(proc.articles)
-      ? proc.articles.map((art) => ({
-          id: String(art.id || ''),
-          title: String(art.title || '').trim(),
-          url: String(art.url || '').trim(),
-          summary: String(art.summary || '').trim(),
-          body: typeof art.body === 'string' ? art.body : '',
-          externalLinks: Array.isArray(art.externalLinks)
-            ? art.externalLinks.map((l) =>
-                typeof l === 'string'
-                  ? { text: l.trim(), url: l.trim() }
-                  : { text: String(l.text || l.url || '').trim(), url: String(l.url || '').trim() }
-              )
-            : [],
-        }))
+      ? proc.articles
+          .filter((art) => !art.isWithdrawn)
+          .map((art) => ({
+            id: String(art.id || ''),
+            title: String(art.title || '').trim(),
+            url: String(art.url || '').trim(),
+            summary: String(art.summary || '').trim(),
+            body: typeof art.body === 'string' ? art.body : '',
+            isWithdrawn: false,
+            externalLinks: Array.isArray(art.externalLinks)
+              ? art.externalLinks.map((l) =>
+                  typeof l === 'string'
+                    ? { text: l.trim(), url: l.trim() }
+                    : { text: String(l.text || l.url || '').trim(), url: String(l.url || '').trim() }
+                )
+              : [],
+          }))
       : [];
 
     return {
@@ -786,6 +754,9 @@ class HelpContentService {
 
     if (normalizedPayload.steps !== undefined) {
       normalizedPayload.steps = normalizeSteps(normalizedPayload.steps);
+      if (normalizedPayload.steps.length > 0 && (!updatePayload.rawInstructions || updatePayload.rawInstructions === current.rawInstructions)) {
+        normalizedPayload.rawInstructions = formatStepsToText(normalizedPayload.steps);
+      }
     }
     if (normalizedPayload.articles !== undefined) {
       normalizedPayload.articles = sanitizeArticles(normalizedPayload.articles);

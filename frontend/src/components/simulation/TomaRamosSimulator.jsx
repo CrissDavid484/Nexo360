@@ -2263,7 +2263,7 @@ export const TomaRamosSimulator = ({ onExit }) => {
                         <span className="inline-flex items-center gap-2 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded">
                           <CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" />
                           <span>
-                            Inscripción confirmada • Botón &ldquo;Ver Horario&rdquo; habilitado arriba
+                            Inscripción simulada de práctica completada • Botón &ldquo;Ver Horario&rdquo; habilitado arriba
                           </span>
                         </span>
                         <p className="text-xs text-slate-600 max-w-md">
@@ -2654,7 +2654,7 @@ export const TomaRamosSimulator = ({ onExit }) => {
 
                 <div className="pt-4 border-t border-black text-center text-[10px] text-slate-700 font-mono space-y-0.5">
                   <p>
-                    Comprobante oficial emitido por el Sistema de Información Curricular Duoc UC -
+                    Comprobante de simulación formativa (sin validez curricular oficial) -
                     Sede Alameda (SICOL).
                   </p>
                   <p>
@@ -2755,7 +2755,7 @@ export const TomaRamosSimulator = ({ onExit }) => {
                 <div>
                   <div className="flex items-center gap-2 text-xs font-bold text-[#002B49] uppercase tracking-wider mb-1">
                     <Building2 className="w-4 h-4 text-[#FFB81C]" aria-hidden="true" />
-                    <span>Simulador Oficial Duoc UC - Sede Alameda • {studentCareer}</span>
+                    <span>Simulador Formativo Duoc UC - Sede Alameda • {studentCareer}</span>
                   </div>
                   <h2 id="preflow-title" className="text-lg sm:text-2xl font-black text-slate-900">
                     {preFlowStep === 1

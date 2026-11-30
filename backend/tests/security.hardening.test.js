@@ -927,4 +927,157 @@ describe('Bloque 1 — Hardening de Seguridad y Autenticación P0 (Nexo360)', ()
       }
     );
   });
+
+  test('13. [DB Security P0] Enmascara credenciales de mongoURI y propaga error en producción', async () => {
+    const { maskMongoUri } = require('../config/db');
+
+    assert.equal(
+      maskMongoUri('mongodb+srv://adminUser:SuperSecret123@cluster0.abc.mongodb.net/nexo360?retryWrites=true'),
+      'mongodb+srv://***:***@cluster0.abc.mongodb.net/nexo360?retryWrites=true'
+    );
+    assert.equal(
+      maskMongoUri('mongodb://user:pass@127.0.0.1:27017/nexo360'),
+      'mongodb://***:***@127.0.0.1:27017/nexo360'
+    );
+    assert.equal(
+      maskMongoUri('mongodb://localhost:27017/nexo360'),
+      'mongodb://localhost:27017/nexo360'
+    );
+    assert.ok(!maskMongoUri('mongodb+srv://usuario:clave@host/db').includes('clave'));
+  });
+
+  test('14. [PAEDIS Atomic Compensation] Compensación explícita revierte PaedisRecord si falla sincronización en UserProfile', async () => {
+    const adminController = require('../controllers/adminController');
+    const authService = require('../services/authService');
+    const PaedisRecord = require('../models/PaedisRecord');
+
+    const testStudentEmail = `paedis.compensation.${Date.now()}@duocuc.cl`;
+    authService.registerUser({
+      email: testStudentEmail,
+      fullName: 'Estudiante Compensación',
+      role: 'estudiante',
+    });
+
+    // Guardar original para restaurarlo
+    const originalUpdateProfileFields = authService.updateProfileFields;
+    // Forzar fallo en la segunda escritura (UserProfile)
+    authService.updateProfileFields = async () => {
+      throw new Error('SIMULATED_USER_PROFILE_SYNC_FAILURE');
+    };
+
+    let responseStatus = null;
+    let responseBody = null;
+    const req = {
+      params: { email: testStudentEmail },
+      body: {
+        diagnosticoDeclarado: 'TEA',
+        isPaedisPriority: true,
+        tipoDiscapacidad: 'auditiva',
+      },
+      user: { id: 'admin1', email: 'admin@duocuc.cl', role: 'admin' },
+    };
+    const res = {
+      status(s) {
+        responseStatus = s;
+        return this;
+      },
+      json(b) {
+        responseBody = b;
+        return this;
+      },
+    };
+
+    try {
+      await adminController.updateStudentPaedis(req, res);
+    } catch {
+      // Controlador o compensación pueden lanzar error o retornar status de error
+    } finally {
+      authService.updateProfileFields = originalUpdateProfileFields;
+    }
+
+    // Verificar que ante el fallo de la segunda escritura, no queda huérfano un registro corrupto
+    let existing = null;
+    if (require('mongoose').connection?.readyState === 1) {
+      existing = await PaedisRecord.findOne({
+        $or: [{ studentEmail: testStudentEmail }, { userEmail: testStudentEmail }],
+      });
+    } else {
+      existing = adminController.inMemoryPaedisRecords.get(testStudentEmail) || null;
+    }
+    assert.equal(existing, null, 'El expediente PaedisRecord debe haber sido revertido por compensación atómica');
+  });
+
+  test('15. [Academic Data P1] Cuentas regulares no-seed conservan null y no inventan RUT ni carrera ficticia', () => {
+    const regularUser = authService.formatUserResponse({
+      email: 'nuevo.estudiante.real@duocuc.cl',
+      fullName: 'Estudiante Real',
+      role: 'estudiante',
+      _isSeedDemo: false,
+    });
+
+    assert.equal(regularUser.rut, null, 'Cuentas no-seed no deben tener RUT determinístico autogenerado');
+    assert.equal(regularUser.career, null, 'Cuentas no-seed no deben autogenerar carrera Ingeniería en Informática');
+    assert.equal(regularUser.campus, null, 'Cuentas no-seed no deben tener campus ficticio');
+    assert.equal(regularUser.academicStatus, null, 'Cuentas no-seed no deben tener academicStatus ficticio');
+
+    // Por el contrario, cuentas seed demo conservan datos de prueba
+    const demoUser = authService.formatUserResponse({
+      email: 'estudiante@duocuc.cl',
+      fullName: 'Estudiante Demo',
+      role: 'estudiante',
+      _isSeedDemo: true,
+    });
+    assert.ok(demoUser.rut !== null, 'Cuentas demo de prueba sí conservan RUT de pruebas');
+    assert.equal(demoUser.career, 'Ingeniería en Informática');
+  });
+
+  test('16. [SSRF Redirect Protection P1] fetchWithRetry valida Location en redirecciones y bloquea bypass SSRF', async () => {
+    const { fetchWithRetry } = require('../services/adapters/adapterUtils');
+
+    // Simular un servidor que intenta redirigir a una IP privada / metadatos de nube
+    const fakeFetchFn = async (url, opts) => {
+      if (url.includes('api.duoc.cl')) {
+        return {
+          status: 302,
+          headers: new Map([['location', 'http://169.254.169.254/latest/meta-data']]),
+        };
+      }
+      return { ok: true, status: 200 };
+    };
+
+    const originalNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+
+    try {
+      await assert.rejects(
+        async () => {
+          await fetchWithRetry(fakeFetchFn, 'https://api.duoc.cl/data', {}, 1000, ['api.duoc.cl']);
+        },
+        (err) => {
+          assert.ok(
+            err.message.includes('Destino privado') ||
+              err.message.includes('Protocolo no seguro') ||
+              err.message.includes('Host no autorizado') ||
+              err.message.includes('HTTPS obligatorio')
+          );
+          return true;
+        }
+      );
+    } finally {
+      process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
+
+  test('17. [CORS Strict Origins P1] CORS en producción rechaza subdominios no autorizados y comodines abiertos', async () => {
+    // Orígenes comodín que anteriormente pasaban por endsWith('.duoc.cl') ahora deben ser rechazados
+    const untrustedDuocRes = await request('/api/health/live', {
+      headers: { Origin: 'https://attacker.duoc.cl' },
+    });
+    assert.equal(untrustedDuocRes.status, 403);
+
+    const untrustedPagesRes = await request('/api/health/live', {
+      headers: { Origin: 'https://evil.nexo360.pages.dev' },
+    });
+    assert.equal(untrustedPagesRes.status, 403);
+  });
 });

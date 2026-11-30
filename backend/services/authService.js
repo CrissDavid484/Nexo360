@@ -119,24 +119,25 @@ function resolveNameFromEmail(email = '') {
  * Construye plantilla unificada de perfil por defecto para cuentas verificadas.
  */
 function buildDefaultStudentProfile(cleanEmail, overrides = {}) {
+  const isSeedOrDemo = Boolean(overrides._isSeedDemo || SEED_EMAIL_SET.has(cleanEmail));
   const derivedName = resolveNameFromEmail(cleanEmail);
   return {
     email: cleanEmail,
     fullName: derivedName,
     nombre: derivedName,
-    rut: createDeterministicRut(cleanEmail),
+    rut: overrides.rut || (isSeedOrDemo ? createDeterministicRut(cleanEmail) : null),
     role: 'estudiante',
     roleLabel: 'Estudiante Regular Duoc UC',
     isPaedis: false,
-    academicStatus: 'activo',
-    statusReason: 'Estudiante regular activo',
+    academicStatus: overrides.academicStatus || (isSeedOrDemo ? 'activo' : null),
+    statusReason: overrides.statusReason || (isSeedOrDemo ? 'Estudiante regular activo' : null),
     attendanceRate: null,
     hasUsedSimulator: false,
     simulatorUsageCount: 0,
-    career: 'Ingeniería en Informática',
-    carrera: 'Ingeniería en Informática',
-    campus: DEFAULT_SEDE,
-    sede: DEFAULT_SEDE,
+    career: overrides.career || overrides.carrera || (isSeedOrDemo ? 'Ingeniería en Informática' : null),
+    carrera: overrides.career || overrides.carrera || (isSeedOrDemo ? 'Ingeniería en Informática' : null),
+    campus: overrides.campus || overrides.sede || (isSeedOrDemo ? DEFAULT_SEDE : null),
+    sede: overrides.campus || overrides.sede || (isSeedOrDemo ? DEFAULT_SEDE : null),
     accessibilityPreferences: sanitizeAccessibilityPreferences({}),
     isRegisteredInDb: false,
     tokenVersion: 0,
@@ -367,7 +368,7 @@ class AuthService {
   /**
    * Actualiza campos de perfil en MongoDB y mantiene sincronizada la caché en memoria.
    */
-  async updateProfileFields(email, updateFields, incFields = null) {
+  async updateProfileFields(email, updateFields, incFields = null, options = {}) {
     const cleanEmail = (email || '').trim().toLowerCase();
     const mem = inMemoryUsers.get(cleanEmail);
     if (mem) {
@@ -382,7 +383,7 @@ class AuthService {
       const updatedUser = await UserProfile.findOneAndUpdate(
         { email: { $eq: cleanEmail } },
         updateOp,
-        { returnDocument: 'after', runValidators: true }
+        { returnDocument: 'after', runValidators: true, ...options }
       );
       return { persistedInDb: true, user: updatedUser };
     }
@@ -1101,18 +1102,19 @@ class AuthService {
 
     const id = raw._id ? String(raw._id) : raw.id || `user_${email.replace(/[^a-zA-Z0-9]/g, '_')}`;
     const fullName = raw.fullName || raw.nombre || email || 'Estudiante Duoc UC';
-    const rut = raw.rut || createDeterministicRut(email);
+    const isSeedOrDemo = Boolean(raw._isSeedDemo || SEED_EMAIL_SET.has(email));
+    const rut = raw.rut || (isSeedOrDemo ? createDeterministicRut(email) : null);
     const role = raw.role || 'estudiante';
     const roleLabel = raw.roleLabel || 'Estudiante Regular Duoc UC';
     const isPaedis = raw.isPaedis === true || role === 'estudiante_paedis';
     const isStaffRole =
       role === 'admin' || role === 'administrador' || role === 'coordinador_paedis';
-    const fallbackCareer = isStaffRole ? '' : 'Ingeniería en Informática';
+    const fallbackCareer = isStaffRole ? null : (isSeedOrDemo ? 'Ingeniería en Informática' : null);
     const career = raw.career || raw.carrera || fallbackCareer;
-    const campus = raw.campus || raw.sede || DEFAULT_SEDE;
-    const address = raw.address || raw.direccion || 'Por actualizar';
-    const phone = raw.phone || raw.telefonoPersonal || '+56 9 0000 0000';
-    const personalEmail = raw.personalEmail || raw.emailPersonal || email;
+    const campus = raw.campus || raw.sede || (isSeedOrDemo ? DEFAULT_SEDE : null);
+    const address = raw.address || raw.direccion || (isSeedOrDemo ? 'Por actualizar' : null);
+    const phone = raw.phone || raw.telefonoPersonal || (isSeedOrDemo ? '+56 9 0000 0000' : null);
+    const personalEmail = raw.personalEmail || raw.emailPersonal || (isSeedOrDemo ? email : null);
 
     const rawA11y =
       raw.accessibilityPreferences && typeof raw.accessibilityPreferences.toObject === 'function'
@@ -1143,8 +1145,8 @@ class AuthService {
       carrera: career,
       campus,
       sede: campus,
-      academicStatus: raw.academicStatus || 'activo',
-      statusReason: raw.statusReason || 'Estudiante regular activo',
+      academicStatus: raw.academicStatus || (isSeedOrDemo ? 'activo' : null),
+      statusReason: raw.statusReason || (isSeedOrDemo ? 'Estudiante regular activo' : null),
       attendanceRate:
         raw.attendanceRate !== undefined && raw.attendanceRate !== null && !Number.isNaN(Number(raw.attendanceRate))
           ? Number(raw.attendanceRate)

@@ -456,4 +456,5 @@ module.exports = {
   sendPasswordResetEmail,
   getOutbox,
   clearOutbox,
+  sendViaSmtp,
 };

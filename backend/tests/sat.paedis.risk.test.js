@@ -583,6 +583,7 @@ describe('SAT, PAEDIS, Riesgo Predictivo, Snapshots y Adaptadores — Suite Inte
       host: 'smtp.example.edu',
       user: 'mailer@duoc.cl',
       sendSmtpFn: async () => true,
+      verifySmtpFn: async () => true,
     });
     const sentRes = await smtpOk.sendEmail({
       to: 'docente@profesor.duoc.cl',
@@ -591,7 +592,13 @@ describe('SAT, PAEDIS, Riesgo Predictivo, Snapshots y Adaptadores — Suite Inte
     });
     assert.equal(sentRes.deliveryState, SMTP_DELIVERY_STATES.ENVIADO_SMTP);
     assert.equal(sentRes.dsnVerified, false);
+    assert.equal(sentRes.deliveredToRelay, true);
     assert.notEqual(sentRes.deliveryState, 'ENTREGADO');
+
+    const probeRes = await smtpOk.verifyConnection();
+    assert.equal(probeRes.ok, true);
+    assert.equal(probeRes.deliveryState, SMTP_DELIVERY_STATES.SMTP_PROBE_ONLY);
+    assert.equal(probeRes.deliveredToRelay, false);
 
     const smtpFail = new SmtpAdapter({
       host: 'smtp.example.edu',

@@ -225,6 +225,9 @@ export const DashboardPage = () => {
     setCategoriesError(null);
     api.getModules()
       .then((res) => {
+        if (!res || res.success === false) {
+          throw new Error(res?.message || 'Error en la respuesta del catálogo de trámites');
+        }
         const remoteCategories = res?.data || res?.categories;
         if (Array.isArray(remoteCategories)) {
           setCategories(remoteCategories);
@@ -234,7 +237,7 @@ export const DashboardPage = () => {
       })
       .catch((err) => {
         console.error('[DashboardPage] Error al obtener trámites desde API pública:', err);
-        setCategoriesError('No se pudo conectar con el servidor de contenidos. Por favor reintenta la conexión.');
+        setCategoriesError(err.message || 'No se pudo conectar con el servidor de contenidos. Por favor reintenta la conexión.');
         setCategories([]);
       })
       .finally(() => {

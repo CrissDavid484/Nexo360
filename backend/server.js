@@ -48,20 +48,28 @@ function stripTrailingSlashes(str) {
   return s;
 }
 
-// Configuración CORS para desarrollo local, Render y Cloudflare Pages
-const rawFrontendOrigins = [
+// Configuración CORS restrictiva para desarrollo local, Cloudflare Pages y producción
+const rawConfiguredCorsOrigins = [
+  process.env.CORS_ORIGINS,
   process.env.FRONTEND_URL,
   process.env.FRONTEND_CONTAINER_URL,
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-  'http://localhost:5174',
-  'http://127.0.0.1:5174',
+  'https://nexo360.duoc.cl',
+  'https://nexo360.pages.dev',
+  'https://staging.nexo360.pages.dev',
+  ...(process.env.NODE_ENV !== 'production'
+    ? [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'http://localhost:5174',
+        'http://127.0.0.1:5174',
+      ]
+    : []),
 ]
   .filter(Boolean)
   .flatMap((entry) => entry.split(',').map((u) => stripTrailingSlashes(u)))
   .filter(Boolean);
 
-const allowedOrigins = [...new Set(rawFrontendOrigins)];
+const allowedOriginsSet = new Set(rawConfiguredCorsOrigins);
 
 app.use(
   cors({
@@ -73,39 +81,27 @@ app.use(
 
       const normalizedOrigin = stripTrailingSlashes(origin);
 
-      let isAllowedCloudflareOrDuoc = false;
-      let isDevLocalhost = false;
-      try {
-        const { hostname } = new URL(normalizedOrigin);
-        isAllowedCloudflareOrDuoc =
-          hostname === 'nexo360.pages.dev' ||
-          hostname.endsWith('.nexo360.pages.dev') ||
-          hostname === 'nexo360.duoc.cl' ||
-          hostname.endsWith('.duoc.cl') ||
-          (process.env.ALLOWED_CORS_HOSTS || '')
-            .split(',')
-            .map((h) => h.trim().toLowerCase())
-            .filter(Boolean)
-            .includes(hostname.toLowerCase());
-
-        isDevLocalhost =
-          process.env.NODE_ENV !== 'production' &&
-          (hostname === 'localhost' ||
-            hostname === '127.0.0.1' ||
-            hostname === '::1' ||
-            hostname === '[::1]');
-      } catch {
-        isAllowedCloudflareOrDuoc = false;
-        isDevLocalhost = false;
-      }
-
-      if (
-        allowedOrigins.includes(normalizedOrigin) ||
-        isAllowedCloudflareOrDuoc ||
-        isDevLocalhost
-      ) {
+      if (allowedOriginsSet.has(normalizedOrigin)) {
         return callback(null, true);
       }
+
+      // En desarrollo / testing, permitir orígenes localhost dinámicos
+      if (process.env.NODE_ENV !== 'production') {
+        try {
+          const { hostname } = new URL(normalizedOrigin);
+          if (
+            hostname === 'localhost' ||
+            hostname === '127.0.0.1' ||
+            hostname === '::1' ||
+            hostname === '[::1]'
+          ) {
+            return callback(null, true);
+          }
+        } catch {
+          // Ignorar URL malformada
+        }
+      }
+
       const corsError = new Error('Origen no permitido por la política CORS de Nexo360');
       corsError.status = 403;
       return callback(corsError, false);
@@ -277,6 +273,9 @@ async function startServer() {
     simulatorSnapshotService.startSnapshotScheduler();
   } catch (err) {
     console.error('[MongoDB Error] Fallo al conectar en inicio:', err.message);
+    if (process.env.NODE_ENV === 'production') {
+      throw err;
+    }
   }
 
   return app.listen(PORT, '0.0.0.0', () => {

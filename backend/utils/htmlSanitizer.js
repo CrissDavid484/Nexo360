@@ -30,6 +30,23 @@ const SANITIZE_OPTIONS = {
 };
 
 /**
+ * Valida si una URL editorial utiliza un protocolo seguro o ruta relativa.
+ * Descarta javascript:, data:, vbscript: o esquemas malformados.
+ */
+function isSafeEditorialUrl(url) {
+  if (typeof url !== 'string') return false;
+  const clean = url.trim();
+  if (!clean) return false;
+  if (clean.startsWith('/')) return true;
+  try {
+    const parsed = new URL(clean);
+    return ['https:', 'http:', 'mailto:'].includes(parsed.protocol);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Sanitiza un fragmento HTML editorial en backend.
  * Conserva etiquetas legítimas (p, br, strong, em, h1-h6, ul, ol, li, a, img, table, etc.)
  * y neutraliza cualquier vector de ejecución XSS o inyección de código.
@@ -48,7 +65,7 @@ function sanitizeBackendHtml(html) {
  * Sanitiza un arreglo de artículos editoriales.
  *
  * @param {Array} articles - Arreglo de artículos a normalizar
- * @returns {Array} Artículos con IDs preservados, texto limpio y HTML sanitizado
+ * @returns {Array} Artículos con IDs preservados, texto limpio, estado isWithdrawn y HTML sanitizado
  */
 function sanitizeArticles(articles) {
   if (!Array.isArray(articles)) return [];
@@ -62,32 +79,30 @@ function sanitizeArticles(articles) {
         body: '',
         url: '',
         externalLinks: [],
+        isWithdrawn: false,
       };
     }
 
     const safeId = String(art.id || `art-${Date.now()}-${idx}`).trim();
     const safeTitle = String(art.title || `Artículo ${idx + 1}`).trim();
     const safeSummary = typeof art.summary === 'string' ? art.summary.trim() : '';
-    const safeUrl = typeof art.url === 'string' ? art.url.trim() : '';
+    const safeUrl = isSafeEditorialUrl(art.url) ? String(art.url).trim() : '';
     const safeBody = sanitizeBackendHtml(art.body || '');
 
     const safeExternalLinks = Array.isArray(art.externalLinks)
       ? art.externalLinks
           .map((link) => {
-            if (typeof link === 'string') {
-              const u = link.trim();
-              return { text: u, url: u };
-            }
-            if (link && typeof link === 'object') {
-              const u = String(link.url || '').trim();
-              // Bloquear javascript: en URLs de enlaces externos
-              if (u.toLowerCase().startsWith('javascript:')) return null;
-              return {
-                text: String(link.text || link.title || u).trim(),
-                url: u,
-              };
-            }
-            return null;
+            const rawUrl = typeof link === 'string'
+              ? link.trim()
+              : (link && typeof link === 'object' ? String(link.url || '').trim() : '');
+            if (!isSafeEditorialUrl(rawUrl)) return null;
+            const text = typeof link === 'string'
+              ? rawUrl
+              : String(link.text || link.title || rawUrl).trim();
+            return {
+              text: text || rawUrl,
+              url: rawUrl,
+            };
           })
           .filter(Boolean)
       : [];
@@ -99,6 +114,7 @@ function sanitizeArticles(articles) {
       url: safeUrl,
       body: safeBody,
       externalLinks: safeExternalLinks,
+      isWithdrawn: Boolean(art.isWithdrawn),
     };
   });
 }
@@ -106,4 +122,5 @@ function sanitizeArticles(articles) {
 module.exports = {
   sanitizeBackendHtml,
   sanitizeArticles,
+  isSafeEditorialUrl,
 };

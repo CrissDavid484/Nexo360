@@ -1,7 +1,7 @@
 /**
  * ADAPTADOR DE CORREO INSTITUCIONAL SMTP
  * Envío de notificaciones transaccionales, alertas SAT y credenciales institucionales.
- * Diferencia explícitamente estados de entrega: PREPARADO, ENVIADO_SMTP, MODO_PRUEBA_LOCAL y FALLIDO
+ * Diferencia explícitamente estados de entrega: PREPARADO, ENVIADO_SMTP, MODO_PRUEBA_LOCAL, SMTP_PROBE_ONLY y FALLIDO
  * (nunca declara ENTREGADO sin confirmación DSN).
  */
 
@@ -12,6 +12,7 @@ const SMTP_DELIVERY_STATES = Object.freeze({
   PREPARADO: 'PREPARADO',
   ENVIADO_SMTP: 'ENVIADO_SMTP',
   MODO_PRUEBA_LOCAL: 'MODO_PRUEBA_LOCAL',
+  SMTP_PROBE_ONLY: 'SMTP_PROBE_ONLY',
   FALLIDO: 'FALLIDO',
 });
 
@@ -73,6 +74,7 @@ class SmtpAdapter {
         deliveryState: SMTP_DELIVERY_STATES.FALLIDO,
         status: SMTP_DELIVERY_STATES.FALLIDO,
         dsnVerified: false,
+        deliveredToRelay: false,
         error: 'Destinatario y asunto válidos son obligatorios.',
       };
     }
@@ -95,7 +97,8 @@ class SmtpAdapter {
   }
 
   /**
-   * Envía un correo institucional diferenciando MODO_PRUEBA_LOCAL, ENVIADO_SMTP y FALLIDO.
+   * Envía un correo institucional delegando en el transporte SMTP operativo real.
+   * Diferencia MODO_PRUEBA_LOCAL, ENVIADO_SMTP y FALLIDO.
    */
   async sendEmail({ to, subject, text = '', html = '', metadata = {}, forceLocalPreview = false }) {
     const prepared = this.prepareEmail({ to, subject, text, html, metadata });
@@ -123,11 +126,23 @@ class SmtpAdapter {
           port: this.port,
           secure: this.secure,
           user: this.user,
+          pass: this.pass,
           from: this.from,
           ...prepared.envelope,
         });
       } else {
-        await this._probeAndSendSmtp();
+        const emailService = require('../emailService');
+        await emailService.sendViaSmtp(
+          {
+            host: this.host,
+            port: this.port,
+            secure: this.secure,
+            user: this.user,
+            pass: this.pass,
+            from: this.from,
+          },
+          prepared.envelope
+        );
       }
 
       return {
@@ -153,7 +168,7 @@ class SmtpAdapter {
     }
   }
 
-  _probeAndSendSmtp() {
+  _probeSmtpConnection() {
     return new Promise((resolve, reject) => {
       const socket = this.secure
         ? tls.connect({ host: this.host, port: this.port, servername: this.host })
@@ -181,7 +196,7 @@ class SmtpAdapter {
   }
 
   /**
-   * Diagnóstico de conectividad SMTP.
+   * Diagnóstico de conectividad SMTP (probe de conexión y saludo inicial, sin despacho de correo).
    */
   async verifyConnection() {
     if (!this.isConfigured()) {
@@ -189,6 +204,7 @@ class SmtpAdapter {
         ok: false,
         configured: false,
         deliveryState: SMTP_DELIVERY_STATES.MODO_PRUEBA_LOCAL,
+        deliveredToRelay: false,
         message: 'Servidor SMTP no configurado.',
       };
     }
@@ -197,19 +213,21 @@ class SmtpAdapter {
       if (this._verifySmtpFn) {
         await this._verifySmtpFn();
       } else {
-        await this._probeAndSendSmtp();
+        await this._probeSmtpConnection();
       }
       return {
         ok: true,
         configured: true,
-        deliveryState: SMTP_DELIVERY_STATES.ENVIADO_SMTP,
-        message: 'Conectividad SMTP verificada.',
+        deliveryState: SMTP_DELIVERY_STATES.SMTP_PROBE_ONLY,
+        deliveredToRelay: false,
+        message: 'Conectividad SMTP verificada (prueba de socket y saludo, sin despacho de correo).',
       };
     } catch (err) {
       return {
         ok: false,
         configured: true,
         deliveryState: SMTP_DELIVERY_STATES.FALLIDO,
+        deliveredToRelay: false,
         error: err.message,
       };
     }
