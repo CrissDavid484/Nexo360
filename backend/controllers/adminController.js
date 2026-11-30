@@ -2463,7 +2463,7 @@ exports.updatePaedisCase = async (req, res) => {
             ).lean();
 
             if (Object.keys(userSafeUpdates).length > 0) {
-              const syncResult = await authService.updateProfileFields(cleanEmail, userSafeUpdates, null, { session });
+              const syncResult = await authService.updateProfileFields(cleanEmail, userSafeUpdates, null, { session, skipMemoryUpdate: true });
               if (!syncResult.user || syncResult.success === false) {
                 throw new Error(`Usuario no encontrado en base de datos para sincronizar perfil (${cleanEmail})`);
               }
@@ -2471,6 +2471,10 @@ exports.updatePaedisCase = async (req, res) => {
             }
           });
           usedTransaction = true;
+          // Tras el commit exitoso de la transacción, sincronizar la memoria
+          if (Object.keys(userSafeUpdates).length > 0) {
+            authService.syncMemoryUser(cleanEmail, userSafeUpdates);
+          }
         } catch (txErr) {
           // Si MongoDB es standalone (no réplica), caer en fallback compensatorio
           const isStandalone =

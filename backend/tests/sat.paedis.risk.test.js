@@ -102,6 +102,35 @@ describe('SAT, PAEDIS, Riesgo Predictivo, Snapshots y Adaptadores — Suite Inte
     assert.equal(practica.activityType, 'PRACTICA');
   });
 
+  test('SAT: Tratamiento de datos incompletos (null attendedSessions o sin porcentaje no asumen 0% ni 100%)', () => {
+    // 1. Hay sesiones realizadas pero attendedSessions es null/undefined -> no asume 0%, retorna Sin datos suficientes
+    const incompleteAttendance = satAlertService.calculateCourseSatStatus({
+      courseCode: 'INC101',
+      totalSessions: 10,
+      completedSessions: 10,
+      attendedSessions: null,
+      attendancePercentage: null,
+      minAttendanceRequired: 70,
+    });
+    assert.equal(incompleteAttendance.severity, 'NO_DATA');
+    assert.equal(incompleteAttendance.insufficientData, true);
+    assert.equal(incompleteAttendance.attendancePercentage, null);
+    assert.equal(incompleteAttendance.label, 'Sin datos suficientes');
+
+    // 2. Sin sesiones ni porcentaje -> no asume 100%, retorna Sin datos suficientes
+    const noSessionsNorPct = satAlertService.calculateCourseSatStatus({
+      courseCode: 'INC102',
+      totalSessions: null,
+      completedSessions: null,
+      attendedSessions: null,
+      attendancePercentage: null,
+    });
+    assert.equal(noSessionsNorPct.severity, 'NO_DATA');
+    assert.equal(noSessionsNorPct.insufficientData, true);
+    assert.equal(noSessionsNorPct.attendancePercentage, null);
+    assert.equal(noSessionsNorPct.label, 'Sin datos suficientes');
+  });
+
   test('SAT Simulación: Asistencia futura (12/20 -> 13/21 = 61.9%) y falta futura (12/21 = 57.1%)', () => {
     const baseCourse = {
       courseCode: 'APY4461',

@@ -269,7 +269,12 @@ async function startServer() {
     await academicCalendarService.ensureSeedCalendars();
     await catalogService.migrateCatalogDuocData();
     await authService.syncPaedisRecordsMigration();
-    await helpContentService.ensureSeedProcedures();
+    const helpSeedResult = await helpContentService.ensureSeedProcedures();
+    if (helpSeedResult && helpSeedResult.success === false) {
+      console.warn(
+        `[HelpCenter Advertencia] Inicialización parcial del Centro de Ayuda: ${helpSeedResult.failedProcedures?.length || 0} procedimientos no pudieron sembrarse.`
+      );
+    }
     simulatorSnapshotService.startSnapshotScheduler();
   } catch (err) {
     const { maskMongoUri } = require('./config/db');
@@ -289,7 +294,8 @@ async function startServer() {
 
 if (require.main === module) {
   startServer().catch((err) => {
-    console.error('[Server Fatal]:', err.message);
+    const { maskMongoUri } = require('./config/db');
+    console.error('[Server Fatal]:', maskMongoUri(err.message));
     process.exit(1);
   });
 }

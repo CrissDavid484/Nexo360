@@ -30,8 +30,23 @@ class SicolAdapter {
     return Boolean(this.apiUrl && this.apiKey && this.apiKey.length > 5);
   }
 
+  _getAllowedHostnames() {
+    const list = ['sicol.duoc.cl', 'banner.duoc.cl', 'duoc.cl', 'api.duoc.cl'];
+    try {
+      if (this.apiUrl) {
+        const u = new URL(this.apiUrl);
+        if (u.hostname && !list.includes(u.hostname)) {
+          list.push(u.hostname);
+        }
+      }
+    } catch {
+      // Ignorar URL malformada
+    }
+    return list;
+  }
+
   async _fetchWithRetry(url, options = {}) {
-    return fetchWithRetry(this.fetchImpl, url, options, this.timeoutMs);
+    return fetchWithRetry(this.fetchImpl, url, options, this.timeoutMs, this._getAllowedHostnames());
   }
 
   /**

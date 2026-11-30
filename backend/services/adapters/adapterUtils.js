@@ -81,15 +81,19 @@ function validateSafeHttpUrl(urlString, allowedHostnames = []) {
  * @param {string[]} [allowedHostnames]
  * @returns {Promise<Response>}
  */
-async function fetchWithRetry(fetchFn, url, options = {}, timeoutMs = 8000, allowedHostnames = []) {
+async function fetchWithRetry(fetchFn, url, options = {}, timeoutMs = 8000, allowedHostnames = [], maxRetries = null) {
   let validatedUrl = validateSafeHttpUrl(typeof url === 'string' ? url : url.href, allowedHostnames);
   const initialOrigin = validatedUrl.origin;
   let targetHref = validatedUrl.href;
   const fn = fetchFn || fetch;
   let lastResponse = null;
   const MAX_REDIRECTS = 5;
+  const retries = typeof maxRetries === 'number'
+    ? maxRetries
+    : (typeof options.maxRetries === 'number' ? options.maxRetries : 1);
+  const totalAttempts = retries + 1;
 
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < totalAttempts; attempt++) {
     let currentHref = targetHref;
     let redirectCount = 0;
     let currentOptions = {
@@ -112,17 +116,24 @@ async function fetchWithRetry(fetchFn, url, options = {}, timeoutMs = 8000, allo
       const nextUrl = new URL(location, currentHref);
       const validatedNext = validateSafeHttpUrl(nextUrl.href, allowedHostnames);
 
-      // Si el destino es un origen distinto, nunca reenviar Authorization ni Cookies
+      // Despojar credenciales o bloquear si lleva cuerpo ante redirecciones cross-origin
       if (validatedNext.origin !== initialOrigin) {
-        const strippedHeaders = { ...(currentOptions.headers || {}) };
-        delete strippedHeaders.authorization;
-        delete strippedHeaders.Authorization;
-        delete strippedHeaders.cookie;
-        delete strippedHeaders.Cookie;
-        currentOptions = {
-          ...currentOptions,
-          headers: strippedHeaders,
-        };
+        if (currentOptions.body) {
+          throw new Error(
+            `[AdapterUtils] Bloqueada redirección cross-origin insegura desde ${initialOrigin} hacia ${validatedNext.origin} con cuerpo.`
+          );
+        }
+        if (currentOptions.headers) {
+          const nextHeaders = { ...currentOptions.headers };
+          delete nextHeaders.Authorization;
+          delete nextHeaders.authorization;
+          delete nextHeaders.Cookie;
+          delete nextHeaders.cookie;
+          currentOptions = {
+            ...currentOptions,
+            headers: nextHeaders,
+          };
+        }
       }
 
       currentHref = validatedNext.href;
@@ -134,7 +145,7 @@ async function fetchWithRetry(fetchFn, url, options = {}, timeoutMs = 8000, allo
       throw new Error(`[AdapterUtils] Límite máximo de redirecciones (${MAX_REDIRECTS}) excedido.`);
     }
 
-    if (response.ok || !RETRYABLE_HTTP_STATUSES.has(response.status) || attempt === 1) {
+    if (response.ok || !RETRYABLE_HTTP_STATUSES.has(response.status) || attempt >= retries) {
       return response;
     }
   }

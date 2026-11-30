@@ -56,7 +56,7 @@ const CourseAttendanceSchema = new mongoose.Schema(
     pendingSessions: { type: Number, min: 0, default: null },
     attendedSessions: { type: Number, min: 0, default: null },
     attendancePercentage: { type: Number, min: 0, max: 100, default: null },
-    minAttendanceRequired: { type: Number, min: 0, max: 100, default: 70 },
+    minAttendanceRequired: { type: Number, min: 0, max: 100, default: null },
     activityType: { type: String, enum: ['TEORICA', 'PRACTICA'], default: 'TEORICA' },
     consecutiveAbsences: { type: Number, min: 0, default: 0 },
     lateCount: { type: Number, min: 0, default: 0 },
@@ -220,14 +220,14 @@ const UserProfileSchema = new mongoose.Schema(
     },
     academicStatus: {
       type: String,
-      enum: ['activo', 'desercion', 'titulado'],
-      default: 'activo',
+      enum: ['activo', 'desercion', 'titulado', null],
+      default: null,
     },
     statusReason: {
       type: String,
       trim: true,
       maxlength: 200,
-      default: 'Estudiante regular activo',
+      default: null,
     },
     statusUpdatedAt: {
       type: Date,
@@ -260,7 +260,7 @@ const UserProfileSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: 120,
-      default: 'Ingeniería en Informática',
+      default: null,
     },
     carrera: {
       type: String,
@@ -272,7 +272,7 @@ const UserProfileSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: 80,
-      default: DEFAULT_SEDE,
+      default: null,
     },
     sede: {
       type: String,

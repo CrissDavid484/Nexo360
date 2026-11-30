@@ -134,12 +134,15 @@ export function normalizeInstructions(rawInstructions) {
   const steps = [];
 
   lines.forEach((line, idx) => {
-    const numMatch = line.match(/^(\d+)[.\-)](.*)$/);
+    const prefixMatch = line.match(/^(\d+)[.\-)]\s*/);
     let stepNum = idx + 1;
     let content = line;
-    if (numMatch && numMatch[2].trim()) {
-      stepNum = Number.parseInt(numMatch[1], 10);
-      content = numMatch[2].trim();
+    if (prefixMatch) {
+      const rest = line.slice(prefixMatch[0].length).trim();
+      if (rest) {
+        stepNum = Number.parseInt(prefixMatch[1], 10);
+        content = rest;
+      }
     }
 
     const colonIdx = content.indexOf(':');

@@ -18,8 +18,8 @@ services:
       - ./backend/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
     networks:
       - nexo360-net
-    # Autenticación obligatoria + límite WiredTiger a 256MB para evitar OOM en VPS
-    command: ["mongod", "--auth", "--wiredTigerCacheSizeGB", "0.25"]
+    # Autenticación obligatoria + límite WiredTiger a 256MB + Replica Set rs0 para transacciones
+    command: ["mongod", "--auth", "--wiredTigerCacheSizeGB", "0.25", "--replSet", "rs0", "--bind_ip_all"]
     mem_limit: 512m
     deploy:
       resources:
@@ -30,7 +30,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "mongosh --quiet -u \"$$MONGO_INITDB_ROOT_USERNAME\" -p \"$$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval \"db.adminCommand('ping').ok\"",
+          "mongosh --quiet -u \"$$MONGO_INITDB_ROOT_USERNAME\" -p \"$$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval \"try { rs.status().ok } catch(e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongodb:27017' }] }).ok }\" || mongosh --quiet --eval \"try { rs.status().ok } catch(e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] }).ok }\"",
         ]
       interval: 10s
       timeout: 5s
@@ -50,13 +50,15 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=5000
-      - "MONGODB_URI=mongodb://${MONGO_APP_USER:?Error: MONGO_APP_USER es obligatorio}:${MONGO_APP_PASSWORD:?Error: MONGO_APP_PASSWORD es obligatorio}@mongodb:27017/nexo360?authSource=nexo360"
+      - "MONGODB_URI=mongodb://${MONGO_APP_USER:?Error: MONGO_APP_USER es obligatorio}:${MONGO_APP_PASSWORD:?Error: MONGO_APP_PASSWORD es obligatorio}@mongodb:27017/nexo360?authSource=nexo360&replicaSet=rs0"
       - "JWT_SECRET=${JWT_SECRET:?Error: JWT_SECRET es obligatorio en producción}"
       - "FRONTEND_URL=${FRONTEND_URL:?Error: FRONTEND_URL es obligatorio en producción}"
       - "APP_PUBLIC_URL=${APP_PUBLIC_URL:-${FRONTEND_URL}}"
       - CORS_ORIGINS=${CORS_ORIGINS:-}
       - ENABLE_DEMO_ACCOUNTS=false
       - ALLOW_IN_MEMORY_FALLBACK=false
+      - DUOC_API_MODE=${DUOC_API_MODE:-disabled}
+      - VIVO_DUOC_BASE_URL=${VIVO_DUOC_BASE_URL:-https://api-oci-ext-prd.duoc.cl}
       - AZURE_ENTRA_TENANT_ID=${AZURE_ENTRA_TENANT_ID:-}
       - AZURE_ENTRA_CLIENT_ID=${AZURE_ENTRA_CLIENT_ID:-}
       - AZURE_ENTRA_CLIENT_SECRET=${AZURE_ENTRA_CLIENT_SECRET:-}

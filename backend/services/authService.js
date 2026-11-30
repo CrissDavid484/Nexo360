@@ -366,6 +366,21 @@ class AuthService {
   }
 
   /**
+   * Sincroniza explícitamente la caché en memoria de un usuario.
+   */
+  syncMemoryUser(email, updateFields, incFields = null) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const mem = inMemoryUsers.get(cleanEmail);
+    if (mem && updateFields) {
+      Object.assign(mem, updateFields);
+      if (incFields && typeof incFields.simulatorUsageCount === 'number') {
+        mem.simulatorUsageCount = (mem.simulatorUsageCount || 0) + incFields.simulatorUsageCount;
+      }
+    }
+    return mem || null;
+  }
+
+  /**
    * Actualiza campos de perfil en MongoDB y mantiene sincronizada la caché en memoria.
    */
   async updateProfileFields(email, updateFields, incFields = null, options = {}) {
@@ -379,26 +394,23 @@ class AuthService {
         { returnDocument: 'after', runValidators: true, ...options }
       );
       if (!updatedUser) {
-        return { success: false, persistedInDb: true, user: null, error: 'USER_NOT_FOUND' };
+        return { success: false, persistedInDb: false, user: null, error: 'USER_NOT_FOUND' };
       }
-      // Actualizar la caché de usuarios únicamente tras confirmar persistencia exitosa en MongoDB
-      const mem = inMemoryUsers.get(cleanEmail);
-      if (mem) {
-        Object.assign(mem, updateFields);
-        if (incFields && typeof incFields.simulatorUsageCount === 'number') {
-          mem.simulatorUsageCount = (mem.simulatorUsageCount || 0) + incFields.simulatorUsageCount;
-        }
+      // Actualizar la caché de usuarios únicamente si no se difirió explícitamente (ej. transacciones no commiteadas)
+      const shouldSkipMemory = Boolean(options.skipMemoryUpdate || options.session);
+      if (!shouldSkipMemory) {
+        this.syncMemoryUser(cleanEmail, updateFields, incFields);
       }
       return { success: true, persistedInDb: true, user: updatedUser };
     }
 
+    const shouldSkipMemory = Boolean(options.skipMemoryUpdate);
     const mem = inMemoryUsers.get(cleanEmail);
     if (!mem) {
       return { success: false, persistedInDb: false, user: null, error: 'USER_NOT_FOUND' };
     }
-    Object.assign(mem, updateFields);
-    if (incFields && typeof incFields.simulatorUsageCount === 'number') {
-      mem.simulatorUsageCount = (mem.simulatorUsageCount || 0) + incFields.simulatorUsageCount;
+    if (!shouldSkipMemory) {
+      this.syncMemoryUser(cleanEmail, updateFields, incFields);
     }
 
     return { success: true, persistedInDb: false, user: mem };

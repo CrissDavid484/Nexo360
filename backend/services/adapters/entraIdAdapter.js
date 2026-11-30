@@ -523,8 +523,30 @@ class MicrosoftEntraIdAdapter {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: params.toString(),
+      redirect: 'manual',
       signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(10000) : undefined,
     });
+
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const loc = response.headers?.get ? response.headers.get('location') : null;
+      let isCross = true;
+      if (loc) {
+        try {
+          const u = new URL(loc, this.tokenEndpoint);
+          const initial = new URL(this.tokenEndpoint);
+          if (u.origin === initial.origin) isCross = false;
+        } catch {
+          // URL inválida
+        }
+      }
+      if (isCross) {
+        throw createOidcError(
+          400,
+          'OIDC_REDIRECT_BLOCKED',
+          'Redirección no autorizada en intercambio de token OIDC.'
+        );
+      }
+    }
 
     if (!response.ok) {
       const errText = await response.text();

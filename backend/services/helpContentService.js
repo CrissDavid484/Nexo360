@@ -249,10 +249,10 @@ class HelpContentService {
     }
 
     this.invalidateCache();
-    this._isInitialized = true;
     const finalCount = isDbReady ? await HelpProcedure.countDocuments() : this._inMemoryProcedures.size;
 
     if (failedProcedures.length > 0) {
+      this._isInitialized = false;
       console.warn(`[HelpContentService] Inicialización parcial: ${failedProcedures.length} fallos en semillas.`);
       return {
         success: false,
@@ -261,6 +261,7 @@ class HelpContentService {
       };
     }
 
+    this._isInitialized = true;
     return {
       success: true,
       count: finalCount,
@@ -616,7 +617,9 @@ class HelpContentService {
       requirements: Array.isArray(payload.requirements) ? payload.requirements : [],
       documents: Array.isArray(payload.documents) ? payload.documents : [],
       steps: normalizeSteps(payload.steps),
-      rawInstructions: typeof payload.rawInstructions === 'string' ? payload.rawInstructions.trim() : formatStepsToText(payload.steps),
+      rawInstructions: (typeof payload.rawInstructions === 'string' && payload.rawInstructions.trim().length > 0)
+        ? payload.rawInstructions.trim()
+        : formatStepsToText(payload.steps),
       aliases: Array.isArray(payload.aliases) ? payload.aliases : [],
       officialUrl: (payload.officialUrl && isSafeEditorialUrl(payload.officialUrl)) ? String(payload.officialUrl).trim() : '',
       destinationPortal: payload.destinationPortal || 'Portal Institucional Duoc UC',
@@ -780,7 +783,10 @@ class HelpContentService {
 
     if (normalizedPayload.steps !== undefined) {
       normalizedPayload.steps = normalizeSteps(normalizedPayload.steps);
-      normalizedPayload.rawInstructions = formatStepsToText(normalizedPayload.steps);
+      // Conservar rawInstructions independiente si fue enviado explícitamente; derivar solo si está vacío
+      if (!normalizedPayload.rawInstructions || !String(normalizedPayload.rawInstructions).trim()) {
+        normalizedPayload.rawInstructions = formatStepsToText(normalizedPayload.steps);
+      }
     }
     if (normalizedPayload.articles !== undefined) {
       normalizedPayload.articles = sanitizeArticles(normalizedPayload.articles);

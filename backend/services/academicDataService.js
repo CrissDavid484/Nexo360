@@ -325,9 +325,22 @@ class AcademicDataService {
       normalized.tutorPaedisAsignado = realPaedisRecord.tutorName || realPaedisRecord.tutorEmail || 'Asignado';
       normalized.ajustesAprobados = realPaedisRecord.ajustesRazonables || [];
     } else {
-      normalized.isPaedis = false;
-      normalized.tutorPaedisAsignado = 'No';
-      normalized.ajustesAprobados = [];
+      // Si no hay expediente en BD, no asumir negativamente que no pertenece a PAEDIS si el dashboard o perfil ya lo indica
+      const preexistingPaedis = Boolean(
+        dashboard?.data?.isPaedis ||
+        dashboard?.data?.perfil?.isPaedis ||
+        identityContext?.isPaedis ||
+        identityContext?.role === 'estudiante_paedis'
+      );
+      if (preexistingPaedis) {
+        normalized.isPaedis = true;
+        normalized.tutorPaedisAsignado = dashboard?.data?.tutorPaedisAsignado || 'Asignado';
+        normalized.ajustesAprobados = dashboard?.data?.ajustesAprobados || [];
+      } else {
+        normalized.isPaedis = false;
+        normalized.tutorPaedisAsignado = 'No';
+        normalized.ajustesAprobados = [];
+      }
     }
 
     // Salvaguarda: si no hay sesiones de asistencia verificadas

@@ -95,10 +95,7 @@ function resolveCourseSessionStats(course = {}) {
   const total = completed !== null ? completed : legacyTotal;
   const scheduled = toOptionalNonNegInt(course.scheduledSessions);
   const attendedRaw = toOptionalNonNegInt(course.attendedSessions);
-  const attended =
-    total !== null
-      ? Math.min(total, attendedRaw !== null ? attendedRaw : 0)
-      : attendedRaw;
+  const attended = attendedRaw !== null && total !== null ? Math.min(total, attendedRaw) : attendedRaw;
 
   const explicitPending = toOptionalNonNegInt(course.pendingSessions);
   const pending =
@@ -159,14 +156,16 @@ function calculateCourseSatStatus(course = {}) {
   const recoveryInfo = computeRecoveryInfo(course);
   const officialExceptionAuthorized = Boolean(course.officialExceptionAuthorized);
   const hasExplicitZero = total === 0;
-  const hasNullPctWithoutSessions = total === null && course.attendancePercentage === null;
+  const hasNullPctWithoutSessions = total === null && (course.attendancePercentage === null || course.attendancePercentage === undefined);
+  const hasIncompleteAttendance = total !== null && total > 0 && attended === null && (course.attendancePercentage === null || course.attendancePercentage === undefined);
 
-  if (hasExplicitZero || hasNullPctWithoutSessions) {
+  if (hasExplicitZero || hasNullPctWithoutSessions || hasIncompleteAttendance) {
     return {
       severity: 'NO_DATA',
-      label: 'Sin clases registradas',
+      label: 'Sin datos suficientes',
       badgeColor: 'slate',
       isAlert: false,
+      insufficientData: true,
       attendancePercentage: null,
       minAttendanceRequired: minRequired,
       activityType,
@@ -175,7 +174,9 @@ function calculateCourseSatStatus(course = {}) {
       pendingSessions: pending,
       recoveryPossible: recoveryInfo.recoveryPossible,
       officialExceptionGranted: officialExceptionAuthorized,
-      reasons: ['No existen clases registradas aún (0 sesiones) para evaluar asistencia'],
+      reasons: hasIncompleteAttendance
+        ? ['Sesiones realizadas sin registro de asistencia verificada (datos incompletos)']
+        : ['No existen clases o porcentaje de asistencia suficientes para evaluar el indicador SAT'],
     };
   }
 
@@ -185,7 +186,22 @@ function calculateCourseSatStatus(course = {}) {
   } else if (total !== null && total > 0 && attended !== null) {
     attendancePct = Math.round((attended / total) * 1000) / 10;
   } else {
-    attendancePct = 100;
+    return {
+      severity: 'NO_DATA',
+      label: 'Sin datos suficientes',
+      badgeColor: 'slate',
+      isAlert: false,
+      insufficientData: true,
+      attendancePercentage: null,
+      minAttendanceRequired: minRequired,
+      activityType,
+      scheduledSessions: scheduled,
+      completedSessions: total ?? 0,
+      pendingSessions: pending,
+      recoveryPossible: recoveryInfo.recoveryPossible,
+      officialExceptionGranted: officialExceptionAuthorized,
+      reasons: ['Sin datos suficientes para determinar el porcentaje de asistencia'],
+    };
   }
 
   const consecutiveAbs = Math.max(0, Number.parseInt(course.consecutiveAbsences || 0, 10));

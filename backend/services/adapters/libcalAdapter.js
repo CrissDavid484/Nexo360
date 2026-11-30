@@ -182,9 +182,11 @@ class LibCalAdapter {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ spaceId, email: studentEmail, start: startTime, end: endTime }),
+        maxRetries: 0,
       },
       this.timeoutMs,
-      allowed
+      allowed,
+      0
     );
 
     if (!response.ok) {
