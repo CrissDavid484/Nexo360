@@ -134,11 +134,11 @@ export function normalizeInstructions(rawInstructions) {
   const steps = [];
 
   lines.forEach((line, idx) => {
-    const numMatch = line.match(/^(\d+)[\.\-\)]\s*(.+)$/);
+    const numMatch = line.match(/^(\d+)[.\-)]\s*(\S.*)$/);
     let stepNum = idx + 1;
     let content = line;
     if (numMatch) {
-      stepNum = parseInt(numMatch[1], 10);
+      stepNum = Number.parseInt(numMatch[1], 10);
       content = numMatch[2].trim();
     }
 
@@ -396,7 +396,7 @@ bData.forEach((cat) => {
 
 export function maskMongoUri(uri) {
   if (!uri || typeof uri !== 'string') return '';
-  return uri.replace(/\/\/[^:]+:[^@]+@/, '//***:***@');
+  return uri.replace(/\/\/[^/@:]+:[^/@]+@/, '//***:***@');
 }
 
 if (isDirectRun) {
