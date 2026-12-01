@@ -549,62 +549,65 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
       )}
 
       {/* Header Panel */}
-      <div className="pb-5 border-b border-slate-200">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-              Gestión Editorial de Trámites y Contenidos (CMS)
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-slate-600 font-normal">
-              Control del ciclo de vida editorial (Borrador, Publicado, Archivado), versionamiento y trazabilidad para el Centro de Ayuda institucional.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={fetchProcedures}
-              disabled={isLoading}
-              className="gap-1.5 text-xs font-bold"
-              aria-label="Actualizar catálogo de trámites"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-              Refrescar
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleOpenCreate}
-              className="gap-1.5 text-xs font-bold bg-brand-navy hover:bg-blue-900 text-white"
-            >
-              <Plus className="w-4 h-4" />
-              Nuevo Trámite
-            </Button>
-          </div>
+      <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
+        <div className="space-y-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+            Administración — Centro de Ayuda
+          </span>
+          <h2 className="text-2xl sm:text-[28px] font-extrabold text-[#001B2E] tracking-tight leading-tight">
+            Gestión de trámites y contenidos
+          </h2>
+          <p className="text-sm text-slate-600 font-normal">
+            Control del ciclo de vida editorial (Borrador, Publicado, Archivado), versionamiento y trazabilidad para el Centro de Ayuda institucional.
+          </p>
         </div>
 
-        {/* Filters and Search Bar */}
-        <div className="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchProcedures}
+            disabled={isLoading}
+            className="min-h-[42px] gap-1.5 text-xs font-semibold bg-white border-slate-200"
+            aria-label="Actualizar catálogo de trámites"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            Refrescar
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={handleOpenCreate}
+            className="min-h-[42px] gap-1.5 text-xs font-bold bg-[#001B2E] hover:bg-[#002B49] text-white"
+          >
+            <Plus className="w-4 h-4" />
+            Nuevo Trámite
+          </Button>
+        </div>
+      </div>
+
+      {/* Filters + Procedures Card */}
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar por título, ID o categoría..."
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-neutral-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+              className="w-full min-h-[42px] pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
               aria-label="Filtrar trámites por texto"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-neutral-500" aria-hidden="true" />
-            <span className="text-xs font-bold text-neutral-600">Estado:</span>
+            <Filter className="w-4 h-4 text-slate-500" aria-hidden="true" />
+            <span className="text-xs font-bold text-slate-600">Estado:</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 text-xs rounded-lg border border-neutral-300 bg-white font-bold text-neutral-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 cursor-pointer"
+              className="min-h-[42px] px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 cursor-pointer"
               aria-label="Filtrar por estado editorial"
             >
               <option value="all">Todos los estados</option>
@@ -614,10 +617,9 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
             </select>
           </div>
         </div>
-      </div>
 
       {/* Procedures Table */}
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div className="overflow-hidden">
         {isLoading ? (
           <div className="p-12 flex flex-col items-center justify-center gap-3 text-neutral-500">
             <Loader2 className="w-8 h-8 animate-spin text-brand-navy" />
@@ -763,6 +765,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
             </table>
           </div>
         )}
+      </div>
       </div>
 
       {/* Editor Modal */}

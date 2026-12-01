@@ -196,19 +196,22 @@ export const AuditLog = ({ isAdmin, getVoiceProps, announce }) => {
 
   return (
     <section aria-labelledby="audit-log-title" className="space-y-6 animate-fade-in-up w-full">
-      <div className={`${ADMIN_THEME.cardSurface} flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h2 id="audit-log-title" className={ADMIN_THEME.moduleTitle}>Bitácora de Auditoría</h2>
+          <span className={ADMIN_THEME.pageKicker}>
+            Administración — Seguridad y reportes
+          </span>
+          <h2 id="audit-log-title" className={ADMIN_THEME.moduleTitle}>Auditoría y reportes</h2>
           <p className={ADMIN_THEME.moduleSubtitle}>Trazabilidad completa de acciones administrativas (Ley N° 21.719)</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Button variant="secondary" size="sm" onClick={handleExport} disabled={total === 0} {...getVoiceProps('Exportar bitácora a CSV')} className="min-h-[42px] px-4 py-2">
-            <Download className="w-4 h-4" aria-hidden="true" />
-            <span>Exportar CSV</span>
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => { loadLogs(); announce('Bitácora actualizada.', 'polite'); }} disabled={loading} {...getVoiceProps('Actualizar bitácora')} className="min-h-[42px] px-4 py-2">
+          <Button variant="outline" size="sm" onClick={() => { loadLogs(); announce('Bitácora actualizada.', 'polite'); }} disabled={loading} {...getVoiceProps('Actualizar bitácora')} className="min-h-[42px] px-4 py-2 bg-white border-slate-200">
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>Actualizar</span>
+          </Button>
+          <Button variant="primary" size="sm" onClick={handleExport} disabled={total === 0} {...getVoiceProps('Exportar bitácora a CSV')} className="min-h-[42px] px-4 py-2 bg-[#001B2E] hover:bg-[#002B49] text-white">
+            <Download className="w-4 h-4" aria-hidden="true" />
+            <span>Exportar CSV</span>
           </Button>
         </div>
       </div>

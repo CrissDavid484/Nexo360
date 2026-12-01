@@ -217,7 +217,7 @@ export const BibliotecaView = () => {
   return (
     <section aria-labelledby="biblioteca-view-title" className="space-y-8 w-full max-w-none">
       {/* 1. Banda Hero Estandarizada con Degradado Metalizado Duoc */}
-      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[250px] md:min-h-[236px] flex flex-col justify-between px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
+      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-between px-5 py-6 sm:px-6 lg:px-8 lg:py-7 text-white overflow-hidden">
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
         <div className="nexo-fluid-container relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">

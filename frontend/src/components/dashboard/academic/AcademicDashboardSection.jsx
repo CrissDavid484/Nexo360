@@ -11,7 +11,7 @@ import {
   RefreshCw,
   ShieldAlert,
   HelpCircle,
-  Sparkles,
+  Info,
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { useAcademicDashboard, ACADEMIC_STATUS } from '../../../hooks/useAcademicDashboard';
@@ -28,6 +28,135 @@ const SUB_TABS = [
   { id: 'schedule', label: 'Horario', icon: Calendar },
   { id: 'progress', label: 'Progreso Malla', icon: Compass },
 ];
+
+const REFERENCE_COURSES = [
+  {
+    courseCode: 'DSY2131',
+    courseName: 'Desarrollo de Software (Referencia)',
+    totalSessions: 24,
+    attendedSessions: 21,
+    attendancePercentage: 87.5,
+  },
+  {
+    courseCode: 'ASY4131',
+    courseName: 'Arquitectura de Sistemas (Referencia)',
+    totalSessions: 20,
+    attendedSessions: 15,
+    attendancePercentage: 75,
+  },
+  {
+    courseCode: 'MAT1111',
+    courseName: 'Matemática Aplicada (Referencia)',
+    totalSessions: 18,
+    attendedSessions: 12,
+    attendancePercentage: 66.7,
+  },
+];
+
+const REFERENCE_GRADES = [
+  {
+    carrera: 'Vista de Consulta Institucional (Referencia)',
+    asignaturas: [
+      {
+        codigo: 'DSY2131',
+        nombre: 'Desarrollo de Software (Referencia)',
+        periodo: '2026-1',
+        promedio: 5.8,
+        notaPresentacion: 5.8,
+        parciales: [
+          { nombre: 'Evaluación 1', nota: 5.6, ponderacion: '30%' },
+          { nombre: 'Evaluación 2', nota: 6.0, ponderacion: '35%' },
+          { nombre: 'Examen Transversal', nota: null, ponderacion: '35%' },
+        ],
+        examenes: [],
+      },
+      {
+        codigo: 'ASY4131',
+        nombre: 'Arquitectura de Sistemas (Referencia)',
+        periodo: '2026-1',
+        promedio: 5.1,
+        notaPresentacion: 5.1,
+        parciales: [
+          { nombre: 'Taller Práctico 1', nota: 5.2, ponderacion: '40%' },
+          { nombre: 'Evaluación 2', nota: 5.0, ponderacion: '60%' },
+        ],
+        examenes: [],
+      },
+    ],
+  },
+];
+
+const REFERENCE_SCHEDULE = [
+  {
+    carrera: 'Vista de Consulta Institucional (Referencia)',
+    dias: [
+      {
+        dia: 1,
+        ramos: [
+          {
+            codigo: 'DSY2131',
+            nombre: 'Desarrollo de Software',
+            seccion: '001D',
+            horaInicio: '08:31',
+            horaFin: '09:50',
+            sala: 'AL-304',
+            sede: 'Sede Alameda',
+            docente: 'Equipo Docente Duoc UC',
+          },
+        ],
+      },
+      {
+        dia: 3,
+        ramos: [
+          {
+            codigo: 'ASY4131',
+            nombre: 'Arquitectura de Sistemas',
+            seccion: '003D',
+            horaInicio: '10:01',
+            horaFin: '11:20',
+            sala: 'AL-402',
+            sede: 'Sede Alameda',
+            docente: 'Equipo Docente Duoc UC',
+          },
+        ],
+      },
+      {
+        dia: 5,
+        ramos: [
+          {
+            codigo: 'MAT1111',
+            nombre: 'Matemática Aplicada',
+            seccion: '002D',
+            horaInicio: '11:31',
+            horaFin: '12:50',
+            sala: 'AL-210',
+            sede: 'Sede Alameda',
+            docente: 'Equipo Docente Duoc UC',
+          },
+        ],
+      },
+    ],
+  },
+];
+
+const REFERENCE_PROGRESS = {
+  carrera: 'Vista de Consulta Institucional (Referencia)',
+  codigoCarrera: 'NEXO-REF',
+  creditosTotales: 240,
+  avanceCreditos: {
+    aprobados: 96,
+    inscritos: 24,
+    pendientes: 120,
+    porcentaje: '40%',
+  },
+  asignaturas: {
+    total: 38,
+    aprobadas: 15,
+    reprobadas: 0,
+    inscritas: 3,
+  },
+  avanceEsperado: { alDia: true },
+};
 
 /**
  * AcademicDashboardSection (Bloque B)
@@ -68,19 +197,22 @@ export const AcademicDashboardSection = ({
     reload,
   } = dashboardOverride ? { ...hookResult, ...dashboardOverride, loading: false } : hookResult;
 
-  // Fallback informativo desde el perfil local de MongoDB cuando no hay conexión en vivo con Vivo Duoc
+  // Fallback informativo desde el perfil local cuando no hay conexión en vivo con Vivo Duoc
   const localFallback = useMemo(() => {
     if (data || !currentUser) return null;
     const role = String(currentUser.role || '').toLowerCase();
     const isAdminAccount = role === 'admin' || role === 'administrador' || role === 'coordinador_paedis';
     const campusLabel = currentUser.campus || currentUser.sede || 'Sede Alameda';
     const rawCourses = Array.isArray(currentUser.enrolledCourses) ? currentUser.enrolledCourses : [];
+    const hasPersonalCourses = rawCourses.length > 0;
+    const isReferencePreview = isAdminAccount || !hasPersonalCourses;
 
     return {
       isAdminAccount,
+      isReferencePreview,
       matricula: {
-        carrera: currentUser.career || currentUser.carrera || (isAdminAccount ? 'Gestión Institucional Nexo360' : undefined),
-        codigoCarrera: currentUser.careerCode || currentUser.codigoCarrera || undefined,
+        carrera: currentUser.career || currentUser.carrera || (isAdminAccount ? 'Gestión Institucional Nexo360' : 'Carrera en consulta'),
+        codigoCarrera: currentUser.careerCode || currentUser.codigoCarrera || (isAdminAccount ? 'NEXO-AL' : undefined),
         sede: campusLabel,
         periodo: '2026-1',
         estado: currentUser.academicStatus || (isAdminAccount ? 'Cuenta Administrativa' : 'Registro local Nexo360'),
@@ -88,20 +220,25 @@ export const AcademicDashboardSection = ({
         rut: currentUser.rut || undefined,
       },
       perfilAcademico: {
-        carrera: currentUser.career || currentUser.carrera || (isAdminAccount ? 'Gestión Institucional Nexo360' : undefined),
-        codigoCarrera: currentUser.careerCode || currentUser.codigoCarrera || undefined,
+        ...REFERENCE_PROGRESS,
+        carrera: currentUser.career || currentUser.carrera || (isAdminAccount ? 'Gestión Institucional Nexo360' : REFERENCE_PROGRESS.carrera),
+        codigoCarrera: currentUser.careerCode || currentUser.codigoCarrera || REFERENCE_PROGRESS.codigoCarrera,
       },
       infoPersona: {
         nombreCompleto: currentUser.fullName || currentUser.nombre || null,
         rut: currentUser.rut || undefined,
       },
-      asistencias: rawCourses.map((c) => ({
-        courseCode: c.courseCode || c.codigo || '—',
-        courseName: c.courseName || c.nombre || 'Asignatura inscrita',
-        totalSessions: c.totalSessions ?? null,
-        attendedSessions: c.attendedSessions ?? null,
-        attendancePercentage: c.attendancePercentage ?? null,
-      })),
+      asistencias: hasPersonalCourses
+        ? rawCourses.map((c) => ({
+            courseCode: c.courseCode || c.codigo || '—',
+            courseName: c.courseName || c.nombre || 'Asignatura inscrita',
+            totalSessions: c.totalSessions ?? null,
+            attendedSessions: c.attendedSessions ?? null,
+            attendancePercentage: c.attendancePercentage ?? null,
+          }))
+        : REFERENCE_COURSES,
+      notas: REFERENCE_GRADES,
+      horario: REFERENCE_SCHEDULE,
     };
   }, [data, currentUser]);
 
@@ -109,6 +246,8 @@ export const AcademicDashboardSection = ({
   const effectivePerfilAcademico = data?.perfilAcademico || localFallback?.perfilAcademico || null;
   const effectiveInfoPersona = data?.infoPersona || localFallback?.infoPersona || null;
   const effectiveAsistencias = data?.asistencias || localFallback?.asistencias || [];
+  const effectiveNotas = data?.notas || localFallback?.notas || [];
+  const effectiveHorario = data?.horario || localFallback?.horario || [];
 
   const formatDate = (isoStr) => {
     if (!isoStr) return 'Reciente';
@@ -125,7 +264,7 @@ export const AcademicDashboardSection = ({
 
   const statusHeadline = isSimulated ? (
     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFB800]">
-      <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>Modo Simulación / Demo</span>
     </span>
   ) : !isSimulated && (status === 'complete' || status === 'partial') && source === 'vivo_duoc' ? (
@@ -137,13 +276,13 @@ export const AcademicDashboardSection = ({
     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200">
       <AlertCircle className="w-3.5 h-3.5 text-[#FFB800] shrink-0" aria-hidden="true" />
       <span>
-        {localFallback ? 'Integración No Habilitada • Vista local Nexo360' : 'Integración No Habilitada'}
+        {localFallback ? 'Integración No Habilitada — Vista de consulta Nexo360' : 'Integración No Habilitada'}
       </span>
     </span>
   ) : (
     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200">
       <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-      <span>Sin Conexión Académica</span>
+      <span>{localFallback ? 'Vista de consulta institucional Nexo360' : 'Sin Conexión Académica'}</span>
     </span>
   );
 
@@ -154,14 +293,14 @@ export const AcademicDashboardSection = ({
       className="space-y-6"
     >
       {/* 1. Banda Hero Estandarizada con Degradado Metalizado Duoc */}
-      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[216px] lg:min-h-[228px] flex flex-col justify-center px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
+      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-between px-5 py-6 sm:px-6 lg:px-8 lg:py-7 text-white overflow-hidden">
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-        <div className="relative z-10 space-y-5">
+        <div className="nexo-fluid-container relative z-10 space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div className="space-y-2 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
+            <div className="space-y-2 max-w-3xl min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                <span className="inline-block w-6 h-0.5 bg-[#FFB800] shrink-0" aria-hidden="true" />
                 <span className="font-semibold text-slate-200">
                   Vivo Duoc UC
                 </span>
@@ -174,7 +313,7 @@ export const AcademicDashboardSection = ({
                 )}
               </div>
 
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              <h2 className="nexo-fluid-banner-title font-extrabold tracking-tight text-white leading-tight">
                 Panel Académico Integrado
               </h2>
               <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">
@@ -183,7 +322,7 @@ export const AcademicDashboardSection = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <div className="text-left md:text-right text-xs text-slate-300 hidden sm:block mr-2">
+              <div className="text-left md:text-right text-xs text-slate-300 hidden xl:block mr-2">
                 <span className="block font-medium text-white">
                   Origen:{' '}
                   {source === 'vivo_duoc'
@@ -191,7 +330,7 @@ export const AcademicDashboardSection = ({
                     : source === 'mock_demo'
                     ? 'Simulador Institucional'
                     : localFallback
-                    ? 'Perfil local Nexo360'
+                    ? 'Vista de consulta Nexo360'
                     : 'Sin conexión'}
                 </span>
                 <span className="font-mono text-[11px] text-slate-300">
@@ -203,21 +342,21 @@ export const AcademicDashboardSection = ({
                 type="button"
                 onClick={reload}
                 disabled={loading}
-                className="inline-flex items-center justify-center p-2.5 min-h-[44px] min-w-[44px] rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/15 transition-colors motion-reduce:transition-none disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                className="inline-flex items-center justify-center p-2.5 min-h-[44px] min-w-[44px] rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/15 transition-colors motion-reduce:transition-none disabled:opacity-50 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                 aria-label="Actualizar información académica"
                 title="Actualizar información"
               >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#FFB800]' : ''}`} aria-hidden="true" />
+                <RefreshCw className={`w-4 h-4 shrink-0 ${loading ? 'animate-spin text-[#FFB800]' : ''}`} aria-hidden="true" />
               </button>
 
               {typeof onNavigateToManual === 'function' && (
                 <button
                   type="button"
                   onClick={onNavigateToManual}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-[#FFB800] hover:bg-[#E6A500] text-[#001B2E] transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-[#FFB800] hover:bg-[#E6A500] text-[#001B2E] transition-colors motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                   aria-label="Ver manual y guía de servicios de Experiencia Vivo Duoc"
                 >
-                  <HelpCircle className="w-4 h-4 text-[#001B2E]" aria-hidden="true" />
+                  <HelpCircle className="w-4 h-4 text-[#001B2E] shrink-0" aria-hidden="true" />
                   <span>Guía de Servicios</span>
                 </button>
               )}
@@ -226,11 +365,11 @@ export const AcademicDashboardSection = ({
                 <button
                   type="button"
                   onClick={onNavigateToHelpCenter}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/20 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/20 transition-colors motion-reduce:transition-none cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                   aria-label="Ir al Centro de Ayuda institucional"
                   title="Centro de Ayuda"
                 >
-                  <HelpCircle className="w-4 h-4 text-[#FFB800]" aria-hidden="true" />
+                  <HelpCircle className="w-4 h-4 text-[#FFB800] shrink-0" aria-hidden="true" />
                   <span className="hidden sm:inline">Centro de Ayuda</span>
                 </button>
               )}
@@ -381,13 +520,38 @@ export const AcademicDashboardSection = ({
                     : 'border-transparent text-slate-600 hover:text-[#001B2E] hover:border-slate-300'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isSelected ? 'text-[#002B49]' : 'text-slate-500'}`} aria-hidden="true" />
+                <Icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#002B49]' : 'text-slate-500'}`} aria-hidden="true" />
                 <span>{tab.label}</span>
               </button>
             );
           })}
         </div>
       </div>
+
+      {/* Aviso explícito cuando se muestra vista de consulta institucional (referencia) */}
+      {localFallback?.isReferencePreview && (
+        <div
+          role="status"
+          className="p-4 rounded-xl border border-amber-200 bg-amber-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-slate-800"
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <Info className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="min-w-0">
+              <strong className="font-bold text-[#001B2E]">Vista de consulta institucional (referencia):</strong>{' '}
+              esta sesión no cuenta con matrícula personal activa en Vivo Duoc, por lo que puedes recorrer las 5 pestañas con datos referenciales de Sede Alameda.
+            </div>
+          </div>
+          {typeof onNavigateToManual === 'function' && (
+            <button
+              type="button"
+              onClick={onNavigateToManual}
+              className="min-h-[38px] px-3.5 py-1.5 bg-[#001B2E] hover:bg-[#002B49] text-white font-semibold text-xs rounded-lg shrink-0 cursor-pointer transition-colors"
+            >
+              Manual Vivo Duoc
+            </button>
+          )}
+        </div>
+      )}
 
       {/* 4. Paneles de Contenido (WCAG 2.2 AA Tabpanels) */}
       <div className="space-y-6">
@@ -431,7 +595,7 @@ export const AcademicDashboardSection = ({
           hidden={activeSubTab !== 'grades'}
           className={activeSubTab === 'grades' ? 'animate-fade-in' : 'hidden'}
         >
-          <AcademicGrades notas={data?.notas || []} />
+          <AcademicGrades notas={effectiveNotas} />
         </div>
 
         {/* Panel Horario */}
@@ -442,7 +606,7 @@ export const AcademicDashboardSection = ({
           hidden={activeSubTab !== 'schedule'}
           className={activeSubTab === 'schedule' ? 'animate-fade-in' : 'hidden'}
         >
-          <AcademicSchedule horario={data?.horario || []} />
+          <AcademicSchedule horario={effectiveHorario} />
         </div>
 
         {/* Panel Progreso */}

@@ -230,7 +230,7 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
               Semana 0 (1° Año): {formatCalRange(sem1?.weekZeroStart, sem1?.weekZeroEnd)}
             </p>
             <p className={`${ADMIN_THEME.metaText}`}>
-              Exámenes: {formatCalRange(sem1?.examsStart, sem1?.examsEnd)} · Cierre: {sem1?.closeDate || '-'} · Duración: {sem1?.totalWeeks || 18} semanas
+              Exámenes: {formatCalRange(sem1?.examsStart, sem1?.examsEnd)} — Cierre: {sem1?.closeDate || '-'} — Duración: {sem1?.totalWeeks || 18} semanas
             </p>
           </div>
 
@@ -253,7 +253,7 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
               Exámenes: {formatCalRange(sem2?.examsStart, sem2?.examsEnd)}
             </p>
             <p className={`${ADMIN_THEME.metaText}`}>
-              Cierre: {sem2?.closeDate || '-'} · Duración: {sem2?.totalWeeks || 18} semanas
+              Cierre: {sem2?.closeDate || '-'} — Duración: {sem2?.totalWeeks || 18} semanas
             </p>
           </div>
         </div>
@@ -293,7 +293,7 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
                     Vista Previa Detectada ({pendingFileName})
                   </span>
                   <p className="text-sm font-bold text-neutral-900 mt-0.5">
-                    Año {pdfPreview.calendar.year} · {pdfPreview.calendar.resolution}
+                    Año {pdfPreview.calendar.year} — {pdfPreview.calendar.resolution}
                   </p>
                 </div>
                 <span className="text-xs font-medium text-amber-900">
@@ -609,17 +609,20 @@ function OfertaAcademicaImport({ isAdmin, getVoiceProps, announce }) {
 
   return (
     <section aria-labelledby="oferta-academica-import-heading" className="space-y-6 animate-fade-in-up">
-      <div className={`${ADMIN_THEME.cardSurface} flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
-        <div className="space-y-1.5">
-          <h2 id="oferta-academica-import-heading" className={ADMIN_THEME.moduleTitle}>Gestión de Oferta Académica y Calendario</h2>
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="space-y-1">
+          <span className={ADMIN_THEME.pageKicker}>
+            Gestión académica — Sede Alameda
+          </span>
+          <h2 id="oferta-academica-import-heading" className={ADMIN_THEME.moduleTitle}>Oferta académica y calendario</h2>
           <p className={ADMIN_THEME.moduleSubtitle}>Importa la oferta académica, valida sus secciones antes de guardar, consulta los registros en base de datos y administra el Calendario Académico Duoc UC — Sede Alameda.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Button variant="secondary" size="sm" onClick={loadSummary} disabled={isLoading} {...getVoiceProps('Actualizar resumen del catálogo')} className="min-h-[42px] px-4 py-2">
+          <Button variant="outline" size="sm" onClick={loadSummary} disabled={isLoading} {...getVoiceProps('Actualizar resumen del catálogo')} className="min-h-[42px] px-4 py-2 bg-white border-slate-200">
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>Actualizar</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={handleDownloadTemplate} {...getVoiceProps('Descargar catálogo actual')} className="min-h-[42px] px-4 py-2">
+          <Button variant="primary" size="sm" onClick={handleDownloadTemplate} {...getVoiceProps('Descargar catálogo actual')} className="min-h-[42px] px-4 py-2 bg-[#001B2E] hover:bg-[#002B49] text-white">
             <Download className="w-4 h-4" aria-hidden="true" />
             <span>Descargar catálogo</span>
           </Button>

@@ -4,10 +4,10 @@ import {
   Search,
   ShieldCheck,
   X,
-  Eye,
   Brain,
   ClipboardList,
   Clock,
+  ChevronRight,
 } from 'lucide-react';
 import { api } from '@services/api';
 import { useAuth } from '@context/AuthContext';
@@ -64,8 +64,16 @@ const STAFF_ROLES = new Set([
 
 const isStaffOrAdministrativeRole = (role) => STAFF_ROLES.has((role || '').toLowerCase());
 
-function StudentCard({ student, isSelected, onClick, onExplain, interventionsCount = 0, getVoiceProps }) {
+function getDirectoryInitials(fullName = '') {
+  const parts = String(fullName).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'US';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
+function StudentTableRow({ student, isSelected, onClick, onExplain, interventionsCount = 0, getVoiceProps }) {
   const studentSede = student.campus || student.sede || DEFAULT_CAMPUS;
+  const studentName = student.fullName || student.nombre || 'Usuario';
   const isStaff = isStaffOrAdministrativeRole(student.role);
   const pred = student.prediction || explainPredictiveRisk(student);
   const fallbackTraffic = explainPredictiveRisk(student);
@@ -73,127 +81,175 @@ function StudentCard({ student, isSelected, onClick, onExplain, interventionsCou
   const effectiveKey =
     effectiveTraffic === 'red' ? 'rojo' : effectiveTraffic === 'yellow' ? 'amarillo' : effectiveTraffic === 'neutral' ? 'sin_datos' : 'verde';
   const trafficColor = TRAFFIC_LIGHT_COLOR_MAP[effectiveKey] || (effectiveKey === 'sin_datos' ? 'neutral' : 'green');
+  const hasAttendance = student.attendanceRate !== undefined && student.attendanceRate !== null && Number.isFinite(Number(student.attendanceRate));
+  const attValue = hasAttendance ? Number(student.attendanceRate) : null;
 
-  const cardClasses = `p-4 text-left transition-colors ${
-    isSelected
-      ? 'bg-brand-navy text-white ring-2 ring-inset ring-brand-gold'
-      : 'bg-white hover:bg-slate-50 text-slate-900'
-  }`;
+  const barColor =
+    attValue === null
+      ? 'bg-slate-300'
+      : attValue < 70
+        ? 'bg-rose-600'
+        : attValue < 75
+          ? 'bg-amber-500'
+          : 'bg-emerald-600';
 
   return (
-    <article className={cardClasses}>
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={onClick}
-          {...getVoiceProps(`Ver ficha de ${student.fullName || student.nombre}`)}
-          className="flex-1 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-        >
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className={`font-bold truncate ${isSelected ? 'text-white' : 'text-slate-900'}`}>
-              {student.fullName || student.nombre}
-            </span>
-            {!isStaff && student.isPaedis && (
-              <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded border ${isSelected ? 'border-amber-300 text-amber-200' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
-                PAEDIS
-              </span>
-            )}
-            {isStaff && (
-              <span className={`text-xs font-medium ${isSelected ? 'text-slate-200' : 'text-slate-600'}`}>
-                ({student.roleLabel || student.role})
-              </span>
-            )}
+    <tr
+      className={`transition-colors ${
+        isSelected ? 'bg-slate-100/90' : 'hover:bg-slate-50/70'
+      }`}
+    >
+      <td className={ADMIN_THEME.tableCell}>
+        <div className="flex items-center gap-3 min-w-[200px]">
+          <div
+            className="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 text-[#001B2E] font-bold text-xs flex items-center justify-center shrink-0"
+            aria-hidden="true"
+          >
+            {getDirectoryInitials(studentName)}
           </div>
-          <span className={`text-xs font-medium block truncate mt-0.5 ${isSelected ? 'text-slate-200' : 'text-slate-500'}`}>
-            {studentSede} — {isStaff ? student.email : (student.career || 'Ingeniería en Informática')}
-          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={onClick}
+                {...getVoiceProps(`Ver ficha de ${studentName}`)}
+                className="font-bold text-[#001B2E] text-sm hover:underline text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded"
+              >
+                {student.fullName || student.nombre}
+              </button>
+              {!isStaff && student.isPaedis && (
+                <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-purple-50 text-purple-900 border border-purple-200">
+                  PAEDIS
+                </span>
+              )}
+            </div>
+            <span className="text-xs text-slate-500 block truncate max-w-[260px]">
+              {studentSede} — {isStaff ? student.email : (student.career || 'Ingeniería en Informática')}
+            </span>
+          </div>
         </div>
+      </td>
 
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs shrink-0">
-          {isStaff ? (
-            <>
-              <div>
-                <span className={`block text-[11px] ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>Rol</span>
-                <span className={`font-semibold ${isSelected ? 'text-white' : 'text-slate-900'}`}>
-                  {student.roleLabel || student.role || 'Administrativo'}
+      {isStaff ? (
+        <>
+          <td className={ADMIN_THEME.tableCell}>
+            <span className="text-xs font-semibold text-slate-800">
+              {student.roleLabel || student.role || 'Administrativo'}
+            </span>
+          </td>
+          <td className={ADMIN_THEME.tableCell}>
+            <span className="font-mono text-xs font-medium text-slate-700">
+              {student.rut || '—'}
+            </span>
+          </td>
+          <td className={ADMIN_THEME.tableCell}>
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              {student.academicStatus || 'Activo'}
+            </span>
+          </td>
+        </>
+      ) : (
+        <>
+          <td className={ADMIN_THEME.tableCell}>
+            <div className="flex flex-col items-start gap-1">
+              <span
+                className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${
+                  student.academicStatus === 'desercion'
+                    ? 'bg-rose-50 text-rose-800 border-rose-200'
+                    : student.academicStatus === 'titulado'
+                      ? 'bg-amber-50 text-amber-900 border-amber-200'
+                      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                }`}
+              >
+                {student.academicStatus || 'activo'}
+              </span>
+              {interventionsCount > 0 && (
+                <span className="text-[11px] font-medium text-slate-500">
+                  Bitácora: {interventionsCount}
                 </span>
-              </div>
-              <div>
-                <span className={`block text-[11px] ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>RUT</span>
-                <span className={`font-mono font-semibold ${isSelected ? 'text-white' : 'text-slate-900'}`}>
-                  {student.rut || '—'}
-                </span>
-              </div>
-            </>
-          ) : (
-            <>
-              <div>
-                <span className={`block text-[11px] ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>Asistencia</span>
-                <span className={`font-mono font-bold ${isSelected ? 'text-white' : 'text-slate-900'}`}>
-                  {student.attendanceRate !== undefined && student.attendanceRate !== null ? `${student.attendanceRate}%` : 'Sin datos'}
-                </span>
-              </div>
-              <div>
-                <span className={`block text-[11px] ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>Riesgo</span>
-                <span className={`font-bold ${
-                  isSelected
-                    ? 'text-white'
-                    : trafficColor === 'red'
-                      ? 'text-rose-700'
-                      : trafficColor === 'yellow'
-                        ? 'text-amber-800'
-                        : trafficColor === 'neutral'
-                          ? 'text-slate-600'
+              )}
+            </div>
+          </td>
+          <td className={ADMIN_THEME.tableCell}>
+            {attValue !== null ? (
+              <div className="w-36 space-y-1.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span
+                    className={`text-sm font-extrabold tabular-nums ${
+                      attValue < 70
+                        ? 'text-rose-700'
+                        : attValue < 75
+                          ? 'text-amber-700'
                           : 'text-emerald-700'
-                }`}>
-                  {effectiveTraffic === 'red' ? 'Alto' : effectiveTraffic === 'yellow' ? 'Medio' : effectiveTraffic === 'neutral' ? 'Sin datos' : 'Bajo'}
-                </span>
+                    }`}
+                  >
+                    {attValue}%
+                  </span>
+                  <span className="text-[11px] text-slate-500 font-medium">mín. 70%</span>
+                </div>
+                <div className="relative w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${barColor}`}
+                    style={{ width: `${Math.min(100, Math.max(0, attValue))}%` }}
+                  />
+                  <div
+                    className="absolute top-0 bottom-0 w-0.5 bg-slate-800/70"
+                    style={{ left: '70%' }}
+                    aria-hidden="true"
+                  />
+                </div>
               </div>
-            </>
-          )}
-        </div>
-        </button>
-
-        <div className="flex items-center justify-end gap-3 shrink-0">
-          <div className="flex items-center gap-2 text-xs">
-            <span className={`font-semibold ${
-              isSelected
-                ? 'text-slate-200'
-                : student.academicStatus === 'desercion'
-                  ? 'text-rose-700'
-                  : student.academicStatus === 'titulado'
-                    ? 'text-amber-800'
-                    : 'text-emerald-800'
-            }`}>
-              {student.academicStatus || 'activo'}
-            </span>
-            {interventionsCount > 0 && (
-              <span className={`text-xs font-medium ${isSelected ? 'text-slate-200' : 'text-slate-600'}`}>
-                Bitácora: {interventionsCount}
-              </span>
+            ) : (
+              <span className="text-xs text-slate-500">Sin datos, mín. 70%</span>
             )}
-          </div>
-          {!isStaff ? (
+          </td>
+          <td className={ADMIN_THEME.tableCell}>
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                trafficColor === 'red'
+                  ? 'bg-rose-50 text-rose-800 border-rose-200'
+                  : trafficColor === 'yellow'
+                    ? 'bg-amber-50 text-amber-900 border-amber-200'
+                    : trafficColor === 'neutral'
+                      ? 'bg-slate-100 text-slate-700 border-slate-200'
+                      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              }`}
+            >
+              {effectiveTraffic === 'red' ? 'Alto' : effectiveTraffic === 'yellow' ? 'Medio' : effectiveTraffic === 'neutral' ? 'Sin datos' : 'Bajo'}
+            </span>
+          </td>
+        </>
+      )}
+
+      <td className={`${ADMIN_THEME.tableCell} text-right`}>
+        <div className="inline-flex items-center justify-end gap-2">
+          {!isStaff && (
             <Button
               variant="ghost"
               size="sm"
-              onClick={(e) => { e.stopPropagation(); onExplain(student); }}
-              {...getVoiceProps('Explicabilidad predictiva de ' + (student.fullName || student.nombre))}
-              className={`text-xs ${isSelected ? '!text-brand-gold hover:!bg-white/10' : ''}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onExplain(student);
+              }}
+              {...getVoiceProps('Explicabilidad predictiva de ' + studentName)}
+              className="text-xs text-slate-700 hover:text-[#001B2E]"
             >
               <Brain className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Explicar</span>
             </Button>
-          ) : (
-            <span className={`text-xs font-bold inline-flex items-center gap-1 ${isSelected ? 'text-brand-gold' : 'text-brand-navy'}`}>
-              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-              Ver ficha
-            </span>
           )}
+          <button
+            type="button"
+            onClick={onClick}
+            {...getVoiceProps('Ver ficha de ' + studentName)}
+            className="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#001B2E] font-semibold text-xs inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+          >
+            <span>Ver ficha</span>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+          </button>
         </div>
-      </div>
-    </article>
+      </td>
+    </tr>
   );
 }
 
@@ -461,10 +517,13 @@ export const StudentDirectory = ({
         )}
 
         {/* Header & Segment Selector */}
-        <div className={`${ADMIN_THEME.cardSurface} flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
-          <div className="space-y-1.5">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <span className={ADMIN_THEME.pageKicker}>
+              Directorio de usuarios — Sede {DEFAULT_CAMPUS}
+            </span>
             <h2 id="students-directory-title" className={ADMIN_THEME.moduleTitle}>
-              Usuarios registrados ({filteredStudents.length})
+              Estudiantes y usuarios ({filteredStudents.length})
             </h2>
             <p className={ADMIN_THEME.moduleSubtitle}>
               {userSegment === 'staff'
@@ -476,7 +535,7 @@ export const StudentDirectory = ({
           <div
             role="group"
             aria-label="Tipo de usuarios registrados"
-            className="inline-flex items-center p-1 bg-neutral-100 border border-neutral-200 rounded-lg gap-1 self-start lg:self-auto shrink-0"
+            className="inline-flex items-center p-1 bg-white border border-slate-200 rounded-lg gap-1 self-start lg:self-auto shrink-0"
           >
             <Button
               variant={userSegment === 'students' ? 'primary' : 'ghost'}
@@ -484,7 +543,7 @@ export const StudentDirectory = ({
               onClick={() => { setUserSegment('students'); setSelectedStudentKey(null); }}
               aria-pressed={userSegment === 'students'}
               {...getVoiceProps('Ver estudiantes registrados')}
-              className="min-h-[40px] px-4 rounded-md text-xs font-bold"
+              className="min-h-[38px] px-3.5 rounded-md text-xs font-bold"
             >
               <GraduationCap className="w-4 h-4" aria-hidden="true" />
               <span>Estudiantes ({studentUsers.length})</span>
@@ -495,7 +554,7 @@ export const StudentDirectory = ({
               onClick={() => { setUserSegment('staff'); setSelectedStudentKey(null); }}
               aria-pressed={userSegment === 'staff'}
               {...getVoiceProps('Ver administrativos registrados')}
-              className="min-h-[40px] px-4 rounded-md text-xs font-bold"
+              className="min-h-[38px] px-3.5 rounded-md text-xs font-bold"
             >
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               <span>Administrativos ({staffUsers.length})</span>
@@ -505,11 +564,11 @@ export const StudentDirectory = ({
 
         {/* Bitácora interna de intervenciones persistidas para el estudiante seleccionado */}
         {selectedStudent && !isStaffOrAdministrativeRole(selectedStudent.role) && (
-          <div className="pb-5 border-b border-slate-200 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+          <div className={`${ADMIN_THEME.cardSurface} space-y-3`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <ClipboardList className="w-4 h-4 text-brand-navy" aria-hidden="true" />
-                <h3 className="text-xs sm:text-sm font-bold text-neutral-900">
+                <ClipboardList className="w-4 h-4 text-[#002B49]" aria-hidden="true" />
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900">
                   Bitácora Interna de Intervenciones — {selectedStudent.fullName || selectedStudent.nombre}
                 </h3>
               </div>
@@ -519,9 +578,9 @@ export const StudentDirectory = ({
             </div>
 
             {isLoadingInterventions ? (
-              <p className="text-xs text-neutral-500">Cargando intervenciones registradas...</p>
+              <p className="text-xs text-slate-500">Cargando intervenciones registradas...</p>
             ) : selectedInterventions.length === 0 ? (
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-slate-500">
                 No existen intervenciones registradas en bitácora interna para este estudiante.
               </p>
             ) : (
@@ -533,18 +592,18 @@ export const StudentDirectory = ({
                   >
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <strong className="text-neutral-900">{item.actionTitle}</strong>
+                        <strong className="text-slate-900">{item.actionTitle}</strong>
                         <span className="text-[11px] font-semibold text-slate-700">({item.status || 'REGISTRADA'})</span>
                       </div>
-                      {item.notes && <p className="text-neutral-600">{item.notes}</p>}
+                      {item.notes && <p className="text-slate-600">{item.notes}</p>}
                       {(item.responsibleName || item.responsibleEmail) && (
-                        <p className="text-[11px] text-neutral-500">
+                        <p className="text-[11px] text-slate-500">
                           Responsable asignado: {item.responsibleName || item.responsibleEmail}
                         </p>
                       )}
                     </div>
                     {item.createdAt && (
-                      <span className="text-[11px] text-neutral-500 inline-flex items-center gap-1 shrink-0">
+                      <span className="text-[11px] text-slate-500 inline-flex items-center gap-1 shrink-0">
                         <Clock className="w-3 h-3" aria-hidden="true" />
                         {new Date(item.createdAt).toLocaleDateString('es-CL')}
                       </span>
@@ -556,130 +615,160 @@ export const StudentDirectory = ({
           </div>
         )}
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 pb-4" role="group" aria-label="Filtrar usuarios">
-          {userSegment === 'students' && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className={`${ADMIN_THEME.cardLabel} hidden sm:block`}>Estado:</span>
-              <div className="flex flex-wrap gap-1" role="group" aria-label="Filtrar por estado académico">
-                {STUDENT_STATUS_FILTERS.map((f) => (
-                  <Button
-                    key={f.id}
-                    variant={filterStatus === f.id ? 'primary' : 'outline'}
-                    size="sm"
-                    onClick={() => setFilterStatus(f.id)}
-                    {...getVoiceProps('Filtrar estudiantes por estado: ' + f.label)}
-                    className="min-h-[38px] px-3 py-1.5 text-xs font-semibold"
-                    aria-pressed={filterStatus === f.id}
+        {/* Contenedor blanco de filtros, buscador y tabla */}
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="p-4 sm:p-5 space-y-4 border-b border-slate-200">
+            {/* Search Bar + Selects */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="relative flex-1 min-w-0">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder={userSegment === 'staff' ? 'Buscar administrativo por nombre, correo, rol o sede...' : 'Buscar estudiante por nombre, RUT, correo o sede...'}
+                  aria-label="Buscar usuario por nombre, RUT o sede"
+                  {...getVoiceProps('Buscar usuario por nombre, RUT o sede')}
+                  className={`w-full pl-10 pr-4 ${ADMIN_THEME.controlInput}`}
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <label htmlFor="student-filter-sede" className={`${ADMIN_THEME.cardLabel} hidden sm:block`}>Sede:</label>
+                  <select
+                    id="student-filter-sede"
+                    value={filterSede}
+                    onChange={(e) => setFilterSede(e.target.value)}
+                    {...getVoiceProps('Filtrar usuarios por sede')}
+                    className={`${ADMIN_THEME.controlInput} cursor-pointer`}
+                    aria-label="Filtrar usuarios por sede"
                   >
-                    {f.label}
-                  </Button>
-                ))}
+                    {SEDE_FILTERS.map((f) => (
+                      <option key={f.id} value={f.id}>{f.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {userSegment === 'students' && (
+                  <>
+                    <div className="flex items-center gap-1.5">
+                      <label htmlFor="student-filter-career" className={`${ADMIN_THEME.cardLabel} hidden sm:block`}>Carrera:</label>
+                      <select
+                        id="student-filter-career"
+                        value={filterCareer}
+                        onChange={(e) => setFilterCareer(e.target.value)}
+                        {...getVoiceProps('Filtrar estudiantes por carrera')}
+                        className={`${ADMIN_THEME.controlInput} cursor-pointer`}
+                        aria-label="Filtrar estudiantes por carrera"
+                      >
+                        <option value="all">Todas las carreras</option>
+                        {CARRERA_FILTERS.map((f) => (
+                          <option key={f.id} value={f.id}>{f.label}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <label htmlFor="student-filter-year" className={`${ADMIN_THEME.cardLabel} hidden sm:block`}>Año:</label>
+                      <select
+                        id="student-filter-year"
+                        value={filterYear}
+                        onChange={(e) => setFilterYear(e.target.value)}
+                        {...getVoiceProps('Filtrar estudiantes por año')}
+                        className={`${ADMIN_THEME.controlInput} cursor-pointer`}
+                        aria-label="Filtrar estudiantes por año"
+                      >
+                        {YEAR_FILTERS.map((f) => (
+                          <option key={f.id} value={f.id}>{f.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
-          )}
 
-          <div className="flex items-center gap-1.5">
-            <label htmlFor="student-filter-sede" className={`${ADMIN_THEME.cardLabel} hidden sm:block`}>Sede:</label>
-            <select
-              id="student-filter-sede"
-              value={filterSede}
-              onChange={(e) => setFilterSede(e.target.value)}
-              {...getVoiceProps('Filtrar usuarios por sede')}
-              className={`${ADMIN_THEME.controlInput} cursor-pointer`}
-              aria-label="Filtrar usuarios por sede"
-            >
-              {SEDE_FILTERS.map((f) => (
-                <option key={f.id} value={f.id}>{f.label}</option>
-              ))}
-            </select>
+            {userSegment === 'students' && (
+              <div className="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label="Filtrar por estado académico">
+                <span className={`${ADMIN_THEME.cardLabel} hidden sm:block`}>Estado:</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {STUDENT_STATUS_FILTERS.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setFilterStatus(f.id)}
+                      aria-pressed={filterStatus === f.id}
+                      {...getVoiceProps('Filtrar estudiantes por estado: ' + f.label)}
+                      className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold ${
+                        filterStatus === f.id
+                          ? 'bg-[#001B2E] text-white border-[#001B2E]'
+                          : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          {userSegment === 'students' && (
-            <>
-              <div className="flex items-center gap-1.5">
-                <label htmlFor="student-filter-career" className={`${ADMIN_THEME.cardLabel} hidden sm:block`}>Carrera:</label>
-                <select
-                  id="student-filter-career"
-                  value={filterCareer}
-                  onChange={(e) => setFilterCareer(e.target.value)}
-                  {...getVoiceProps('Filtrar estudiantes por carrera')}
-                  className={`${ADMIN_THEME.controlInput} cursor-pointer`}
-                  aria-label="Filtrar estudiantes por carrera"
-                >
-                  <option value="all">Todas</option>
-                  {CARRERA_FILTERS.map((f) => (
-                    <option key={f.id} value={f.id}>{f.label}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <label htmlFor="student-filter-year" className={`${ADMIN_THEME.cardLabel} hidden sm:block`}>Año:</label>
-                <select
-                  id="student-filter-year"
-                  value={filterYear}
-                  onChange={(e) => setFilterYear(e.target.value)}
-                  {...getVoiceProps('Filtrar estudiantes por año')}
-                  className={`${ADMIN_THEME.controlInput} cursor-pointer`}
-                  aria-label="Filtrar estudiantes por año"
-                >
-                  {YEAR_FILTERS.map((f) => (
-                    <option key={f.id} value={f.id}>{f.label}</option>
-                  ))}
-                </select>
-              </div>
-            </>
+          {/* Tabla ordenada */}
+          {isLoading ? (
+            <div className="p-12 text-center text-slate-500 font-semibold space-y-2">
+              <span className="animate-spin inline-block w-6 h-6 border-2 border-[#002B49] border-t-transparent rounded-full" aria-hidden="true" />
+              <span className="block text-sm">Cargando usuarios registrados...</span>
+            </div>
+          ) : filteredStudents.length === 0 ? (
+            <div className="p-8 text-center text-sm text-slate-600">
+              No se encontraron {userSegment === 'staff' ? 'administrativos' : 'estudiantes'} registrados con los criterios seleccionados.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className={ADMIN_THEME.tableHeaderRow}>
+                    <th scope="col" className={ADMIN_THEME.tableHeaderCell}>
+                      {userSegment === 'staff' ? 'Funcionario' : 'Estudiante'}
+                    </th>
+                    <th scope="col" className={ADMIN_THEME.tableHeaderCell}>
+                      {userSegment === 'staff' ? 'Rol' : 'Estado'}
+                    </th>
+                    <th scope="col" className={ADMIN_THEME.tableHeaderCell}>
+                      {userSegment === 'staff' ? 'RUT' : 'Asistencia'}
+                    </th>
+                    <th scope="col" className={ADMIN_THEME.tableHeaderCell}>
+                      {userSegment === 'staff' ? 'Cuenta' : 'Riesgo'}
+                    </th>
+                    <th scope="col" className={`${ADMIN_THEME.tableHeaderCell} text-right`}>Acción</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {filteredStudents.map((student) => {
+                    const key = student._id || student.id || student.email;
+                    const isSelected = selectedStudentKey === key;
+                    const count = interventionsByStudent[key]?.length ?? student.interventions?.length ?? 0;
+                    return (
+                      <StudentTableRow
+                        key={key}
+                        student={student}
+                        isSelected={isSelected}
+                        interventionsCount={count}
+                        onClick={() => {
+                          setSelectedStudentKey(key);
+                          setModalInitialView('ficha');
+                        }}
+                        onExplain={handleOpenExplainability}
+                        getVoiceProps={getVoiceProps}
+                      />
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
-
-        {/* Search Bar */}
-        <div className="relative">
-          <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-          <input
-            type="search"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder={userSegment === 'staff' ? 'Buscar administrativo por nombre, correo, rol o sede...' : 'Buscar estudiante por nombre, RUT, correo o sede...'}
-            aria-label="Buscar usuario por nombre, RUT o sede"
-            {...getVoiceProps('Buscar usuario por nombre, RUT o sede')}
-            className={`w-full pl-10 pr-4 ${ADMIN_THEME.controlInput}`}
-          />
-        </div>
-
-        {/* Grid */}
-        {isLoading ? (
-          <div className="p-12 text-center text-neutral-400 font-bold space-y-2">
-            <span className="animate-spin inline-block w-6 h-6 border-2 border-brand-navy border-t-transparent rounded-full" aria-hidden="true" />
-            <span>Cargando usuarios registrados...</span>
-          </div>
-        ) : filteredStudents.length === 0 ? (
-          <div className="py-8 text-left text-sm text-slate-600 border-y border-slate-200">
-            No se encontraron {userSegment === 'staff' ? 'administrativos' : 'estudiantes'} registrados con los criterios seleccionados.
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-200 border-y border-slate-200 bg-white">
-            {filteredStudents.map((student) => {
-              const key = student._id || student.id || student.email;
-              const isSelected = selectedStudentKey === key;
-              const count = interventionsByStudent[key]?.length ?? student.interventions?.length ?? 0;
-              return (
-                <StudentCard
-                  key={key}
-                  student={student}
-                  isSelected={isSelected}
-                  interventionsCount={count}
-                  onClick={() => {
-                    setSelectedStudentKey(key);
-                    setModalInitialView('ficha');
-                  }}
-                  onExplain={handleOpenExplainability}
-                  getVoiceProps={getVoiceProps}
-                />
-              );
-            })}
-          </div>
-        )}
 
         {/* Selected User Detail Modal */}
         {selectedStudentKey && (

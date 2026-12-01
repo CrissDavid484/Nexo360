@@ -309,12 +309,12 @@ function buildDocenteConfidentialText(
 
 function PaedisAnalyticsHeader({ analytics, getVoiceProps }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-y border-slate-200 bg-white">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <div
         {...getVoiceProps(
           `Total estudiantes PAEDIS: ${analytics.total}. Cobertura de ajustes: ${analytics.coveragePct} por ciento.`
         )}
-        className="p-5 space-y-2"
+        className={`${ADMIN_THEME.kpiCard} border-l-purple-600`}
       >
         <span className={`${ADMIN_THEME.cardLabel} block`}>
           Estudiantes PAEDIS activos
@@ -335,7 +335,7 @@ function PaedisAnalyticsHeader({ analytics, getVoiceProps }) {
         {...getVoiceProps(
           `Cobertura de ajustes razonables: ${analytics.coveragePct} por ciento. ${analytics.notifiedCount} fichas docentes enviadas o entregadas.`
         )}
-        className="p-5 space-y-2"
+        className={`${ADMIN_THEME.kpiCard} border-l-emerald-600`}
       >
         <span className={`${ADMIN_THEME.cardLabel} block`}>
           Tasa de cobertura de ajustes
@@ -355,7 +355,7 @@ function PaedisAnalyticsHeader({ analytics, getVoiceProps }) {
         {...getVoiceProps(
           `Adopción del simulador: ${analytics.simAdopted} de ${analytics.total} estudiantes lo han utilizado.`
         )}
-        className="p-5 space-y-2 sm:col-span-2 lg:col-span-1"
+        className={`${ADMIN_THEME.kpiCard} border-l-amber-500 sm:col-span-2 lg:col-span-1`}
       >
         <span className={`${ADMIN_THEME.cardLabel} block`}>
           Simulador Toma de Ramos
@@ -1194,10 +1194,10 @@ export const PaedisManagement = ({
   return (
     <section aria-labelledby="paedis-ops-heading" className="space-y-6 w-full max-w-full overflow-x-clip">
       {/* CABECERA */}
-      <div className={`${ADMIN_THEME.cardSurface} flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1">
-          <span className="text-xs font-medium text-slate-600 block">
-            Centro de Operaciones PAEDIS — Gestión en 2 Capas (Ley N° 21.719)
+          <span className={ADMIN_THEME.pageKicker}>
+            Centro de Operaciones PAEDIS — Ley N° 21.719
           </span>
           <h2 id="paedis-ops-heading" className={ADMIN_THEME.moduleTitle}>
             Gestión PAEDIS y Ajustes Razonables ({DEFAULT_CAMPUS})

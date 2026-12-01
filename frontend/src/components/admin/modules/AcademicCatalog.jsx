@@ -588,8 +588,11 @@ export const AcademicCatalog = ({
 
   return (
     <section aria-labelledby="academic-catalog-title" className="space-y-6 animate-fade-in-up">
-      <div className={`${ADMIN_THEME.cardSurface} space-y-1.5`}>
-        <h2 id="academic-catalog-title" className={ADMIN_THEME.moduleTitle}>Administración de Carreras y Sedes Oficiales Duoc UC</h2>
+      <div className="space-y-1">
+        <span className={ADMIN_THEME.pageKicker}>
+          Administración — Catálogo institucional
+        </span>
+        <h2 id="academic-catalog-title" className={ADMIN_THEME.moduleTitle}>Carreras y sedes oficiales Duoc UC</h2>
         <p className={ADMIN_THEME.moduleSubtitle}>Agrega, edita y gestiona carreras y sedes oficiales de Duoc UC. Toda modificación espera confirmación del servidor antes de aplicarse.</p>
       </div>
 

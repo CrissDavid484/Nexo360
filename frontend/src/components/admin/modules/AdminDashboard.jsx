@@ -4,6 +4,10 @@ import {
   CheckCircle2,
   Clock,
   FileDown,
+  Users,
+  HeartHandshake,
+  Activity,
+  AlertTriangle,
 } from 'lucide-react';
 import { Button } from '@components/ui/Button';
 import { ADMIN_THEME } from '@components/admin/adminTheme';
@@ -805,8 +809,10 @@ export const AdminDashboard = ({
       id: 'total-users',
       label: 'Total registrados',
       value: metrics?.totalUsers ?? '...',
-      subtitle: `${metrics?.totalStudents ?? 0} estudiantes — ${metrics?.totalFaculty ?? 0} personal`,
-      valueClass: 'text-slate-900 dark:text-white',
+      subtitle: `${metrics?.totalStudents ?? 0} estudiantes, ${metrics?.totalFaculty ?? 0} personal`,
+      accentBorder: 'border-l-[#002B49]',
+      iconBox: 'bg-slate-100 text-[#002B49]',
+      Icon: Users,
       badgeClass: 'text-xs text-slate-600 dark:text-slate-400',
     },
     {
@@ -814,8 +820,10 @@ export const AdminDashboard = ({
       label: 'Población PAEDIS',
       value: metrics?.paedisCount ?? '...',
       subtitle: `${metrics?.paedisPercentage ?? 0}% de los estudiantes`,
-      valueClass: 'text-slate-900 dark:text-white',
-      badgeClass: 'text-xs text-slate-600 dark:text-slate-400',
+      accentBorder: 'border-l-purple-600',
+      iconBox: 'bg-purple-50 text-purple-700',
+      Icon: HeartHandshake,
+      badgeClass: 'text-xs text-purple-800 dark:text-purple-300 font-medium',
     },
     {
       id: 'sim-usage',
@@ -824,15 +832,19 @@ export const AdminDashboard = ({
       subtitle: metrics?.totalSimulatorInteractions
         ? `${metrics.totalSimulatorInteractions} sesiones registradas`
         : `${metrics?.simulatorUsersCount ?? 0} estudiantes activos`,
-      valueClass: 'text-slate-900 dark:text-white',
-      badgeClass: 'text-xs text-slate-600 dark:text-slate-400',
+      accentBorder: 'border-l-emerald-600',
+      iconBox: 'bg-emerald-50 text-emerald-700',
+      Icon: Activity,
+      badgeClass: 'text-xs text-emerald-800 dark:text-emerald-300 font-medium',
     },
     {
       id: 'alert-dropout',
       label: 'En alerta de deserción',
       value: metrics?.riskSummary?.altoRiesgo ?? '...',
       subtitle: `${metrics?.riskSummary?.medioRiesgo ?? 0} en riesgo moderado`,
-      valueClass: 'text-slate-900 dark:text-white',
+      accentBorder: 'border-l-rose-600',
+      iconBox: 'bg-rose-50 text-rose-700',
+      Icon: AlertTriangle,
       badgeClass: 'text-xs text-rose-700 dark:text-rose-300 font-medium',
     },
   ];
@@ -932,18 +944,21 @@ export const AdminDashboard = ({
   return (
     <section
       aria-labelledby="kpis-heading"
-      className="nexo-dashboard-printable space-y-3.5 animate-fade-in-up"
+      className="nexo-dashboard-printable space-y-6 animate-fade-in-up"
     >
       <style>{PRINT_STYLES}</style>
 
-      <div className={`${ADMIN_THEME.cardSurface} flex flex-wrap items-center justify-between gap-3`}>
-        <div>
-          <h2 id="kpis-heading" className={`${ADMIN_THEME.moduleTitle} dark:text-white`}>
-            Métricas Clave de Uso y Matrícula — Duoc UC Sede Alameda
-          </h2>
-          <span className={`${ADMIN_THEME.moduleSubtitle} dark:text-neutral-300 block`}>
-            Periodo académico {currentYear}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1">
+          <span className={ADMIN_THEME.pageKicker}>
+            Panel general — Sede Alameda
           </span>
+          <h2 id="kpis-heading" className={`${ADMIN_THEME.moduleTitle} dark:text-white`}>
+            Métricas de uso y matrícula
+          </h2>
+          <p className={`${ADMIN_THEME.moduleSubtitle} dark:text-neutral-300`}>
+            Resumen institucional y adopción de herramientas estudiantiles para el periodo {currentYear}.
+          </p>
         </div>
 
         <Button
@@ -952,43 +967,56 @@ export const AdminDashboard = ({
           leftIcon={<FileDown className="w-4 h-4" aria-hidden="true" />}
           onClick={handleExportPdf}
           voiceLabel="Exportar gráficos del panel a PDF"
-          className="no-print min-h-[42px]"
+          className="no-print min-h-[42px] bg-[#001B2E] hover:bg-[#002B49] text-white self-start sm:self-auto shrink-0"
         >
-          Exportar a PDF
+          Exportar reporte
         </Button>
       </div>
 
-      <div className="nexo-print-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-y border-slate-200 bg-white">
-        {executiveKpis.map((kpi) => (
-          <div
-            key={kpi.id}
-            className="p-5 sm:p-6 space-y-1 min-w-0"
-            {...getVoiceProps(`${kpi.label}: ${kpi.value}. ${kpi.subtitle}`)}
-          >
-            <span className={`${ADMIN_THEME.cardLabel} dark:text-neutral-400 block`}>
-              {kpi.label}
-            </span>
-            <span className={`${ADMIN_THEME.kpiValue} block ${kpi.valueClass}`}>
-              {kpi.value}
-            </span>
-            <span className={`${kpi.badgeClass} block`}>
-              {kpi.subtitle}
-            </span>
-          </div>
-        ))}
+      <div className="nexo-print-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {executiveKpis.map((kpi) => {
+          const KpiIcon = kpi.Icon;
+          return (
+            <div
+              key={kpi.id}
+              className={`${ADMIN_THEME.kpiCard} ${kpi.accentBorder}`}
+              {...getVoiceProps(`${kpi.label}: ${kpi.value}. ${kpi.subtitle}`)}
+            >
+              <div className="flex items-start gap-3">
+                <div
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${kpi.iconBox}`}
+                  aria-hidden="true"
+                >
+                  <KpiIcon className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <span className={`${ADMIN_THEME.cardLabel} dark:text-neutral-400 block`}>
+                    {kpi.label}
+                  </span>
+                  <span className={`${ADMIN_THEME.kpiValue} dark:text-white block mt-0.5`}>
+                    {kpi.value}
+                  </span>
+                </div>
+              </div>
+              <span className={`${kpi.badgeClass} block pt-1 border-t border-slate-100`}>
+                {kpi.subtitle}
+              </span>
+            </div>
+          );
+        })}
       </div>
 
       {/* Charts Section */}
-      <section aria-labelledby="charts-heading" className="space-y-6 animate-fade-in-up mt-8 pt-6 border-t border-neutral-200 dark:border-neutral-700">
+      <section aria-labelledby="charts-heading" className="space-y-5 animate-fade-in-up">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="charts-heading" className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
             Visualizaciones de Datos Institucionales
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pb-6 border-b border-slate-200">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* 1. Risk Distribution Donut Chart (Legend on RIGHT + exact % hover tooltip) */}
-          <div className="nexo-print-card space-y-4" {...getVoiceProps('Distribución de riesgo de deserción estudiantil')}>
+          <div className={`nexo-print-card ${ADMIN_THEME.cardSurface} space-y-4`} {...getVoiceProps('Distribución de riesgo de deserción estudiantil')}>
             <div>
               <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
                 Distribución de Riesgo de Deserción
@@ -1029,7 +1057,7 @@ export const AdminDashboard = ({
           </div>
 
           {/* 2. Career Distribution Bar Chart (All Sede Alameda careers + year/PAEDIS hover breakdown) */}
-          <div className="nexo-print-card space-y-4 lg:border-l lg:border-slate-200 lg:pl-8" {...getVoiceProps('Matrícula por carrera Duoc UC Sede Alameda')}>
+          <div className={`nexo-print-card ${ADMIN_THEME.cardSurface} space-y-4`} {...getVoiceProps('Matrícula por carrera Duoc UC Sede Alameda')}>
             <div>
               <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
                 Matrícula por Carrera — Sede Alameda
@@ -1044,161 +1072,163 @@ export const AdminDashboard = ({
         </div>
 
         {/* 3. Selector de Semestre para Adopción en 18 Semanas Académicas */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-neutral-700">
-          <div>
-            <h4 className="text-sm font-bold text-neutral-900 dark:text-white">
-              Adopción Semanal del Simulador (18 Semanas Académicas Duoc UC)
-            </h4>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Distribución por semana lectiva oficial según el Calendario Académico institucional de Sede Alameda
-            </p>
+        <div className={`${ADMIN_THEME.cardSurface} space-y-6`}>
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-neutral-700">
+            <div>
+              <h4 className="text-sm font-bold text-neutral-900 dark:text-white">
+                Adopción Semanal del Simulador (18 Semanas Académicas Duoc UC)
+              </h4>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                Distribución por semana lectiva oficial según el Calendario Académico institucional de Sede Alameda
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5 p-1 bg-slate-50 dark:bg-neutral-900 rounded-lg border border-slate-200 dark:border-neutral-700">
+              <button
+                type="button"
+                onClick={() => setSelectedSemester('semestre1')}
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                  selectedSemester === 'semestre1'
+                    ? 'bg-[#002B49] text-white'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                }`}
+              >
+                1° Semestre (18 sem)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedSemester('semestre2')}
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                  selectedSemester === 'semestre2'
+                    ? 'bg-[#002B49] text-white'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                }`}
+              >
+                2° Semestre (18 sem, actual)
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-neutral-900 rounded-lg border border-slate-200 dark:border-neutral-700">
-            <button
-              type="button"
-              onClick={() => setSelectedSemester('semestre1')}
-              className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                selectedSemester === 'semestre1'
-                  ? 'bg-[#002B49] text-white'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-              }`}
-            >
-              1° Semestre (18 sem)
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedSemester('semestre2')}
-              className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                selectedSemester === 'semestre2'
-                  ? 'bg-[#002B49] text-white'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-              }`}
-            >
-              2° Semestre (18 sem, actual)
-            </button>
-          </div>
-        </div>
 
-        {/* Dos Gráficos Numéricos Distribuidos en 18 Semanas */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pb-6 border-b border-slate-200">
+          {/* Dos Gráficos Numéricos Distribuidos en 18 Semanas */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pb-6 border-b border-slate-200">
+            <div
+              className="nexo-print-card space-y-4"
+              {...getVoiceProps(`Simulador: estudiantes que solo iniciaron y no completaron: ${startedOnlyTotal}`)}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
+                    Simulador: Solo Iniciaron (Sin Completar)
+                  </h3>
+                  <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
+                    Estudiantes que abrieron la simulación de Toma de Ramos sin finalizar el guardado de horario
+                  </p>
+                </div>
+                <span className="text-sm font-black text-amber-800 dark:text-amber-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  {startedOnlyTotal}
+                </span>
+              </div>
+
+              <NumericSeriesChart
+                data={simulatorStartedOnlySeries}
+                color="#d97706"
+                unitLabel="estudiantes"
+                height={210}
+                getVoiceProps={getVoiceProps}
+              />
+
+              <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
+                Conteo numérico a lo largo de las 18 semanas lectivas del {selectedSemester === 'semestre1' ? '1° Semestre' : '2° Semestre'} (valores enteros).
+              </p>
+            </div>
+
+            <div
+              className="nexo-print-card space-y-4 lg:border-l lg:border-slate-200 lg:pl-8"
+              {...getVoiceProps(`Simulador: estudiantes que completaron hasta el final: ${completedTotal}`)}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
+                    Simulador: Completaron hasta el Final
+                  </h3>
+                  <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
+                    Estudiantes que completaron la simulación de Toma de Ramos y guardaron su horario final
+                  </p>
+                </div>
+                <span className="text-sm font-black text-emerald-800 dark:text-emerald-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  {completedTotal}
+                </span>
+              </div>
+
+              <NumericSeriesChart
+                data={simulatorCompletedSeries}
+                color="#059669"
+                unitLabel="estudiantes"
+                height={210}
+                getVoiceProps={getVoiceProps}
+              />
+
+              <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
+                Conteo numérico de finalizaciones en las 18 semanas del {selectedSemester === 'semestre1' ? '1° Semestre' : '2° Semestre'} (valores enteros).
+              </p>
+            </div>
+          </div>
+
+          {/* 4. Evolución Histórica de Adopción del Simulador */}
+          <div
+            className="nexo-print-card pb-6 border-b border-slate-200 space-y-4"
+            {...getVoiceProps('Evolución histórica de adopción del Simulador de Toma de Ramos')}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
+                  Evolución Histórica del Simulador de Toma de Ramos
+                </h3>
+                <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
+                  Comparativa multianual de adopción y tasa de finalización institucional por periodo académico (2024 al presente)
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
+                <TrendingUp className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                Multianual
+              </span>
+            </div>
+
+            <HistoricalAdoptionChart
+              data={historicalAdoptionData}
+              getVoiceProps={getVoiceProps}
+            />
+          </div>
+
+          {/* 5. PAEDIS Population Trend (12 Months Ene..Dic + Dynamic Current Year) */}
           <div
             className="nexo-print-card space-y-4"
-            {...getVoiceProps(`Simulador: estudiantes que solo iniciaron y no completaron: ${startedOnlyTotal}`)}
+            {...getVoiceProps(`Evolución anual de población PAEDIS ${currentYear}`)}
           >
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
-                  Simulador: Solo Iniciaron (Sin Completar)
+                  Evolución Población PAEDIS ({currentYear})
                 </h3>
                 <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
-                  Estudiantes que abrieron la simulación de Toma de Ramos sin finalizar el guardado de horario
+                  Seguimiento mensual completo (Enero a Diciembre {currentYear}) de estudiantes con perfil PAEDIS activo
                 </p>
               </div>
-              <span className="text-sm font-black text-amber-800 dark:text-amber-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                {startedOnlyTotal}
+              <span className="text-xs font-semibold text-indigo-800 dark:text-indigo-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
+                <TrendingUp className="w-4 h-4 text-indigo-600" aria-hidden="true" />
+                Año {currentYear}
               </span>
             </div>
 
-            <NumericSeriesChart
-              data={simulatorStartedOnlySeries}
-              color="#d97706"
-              unitLabel="estudiantes"
-              height={210}
+            <PaedisLineChart
+              data={paedisSeries}
+              year={currentYear}
+              color="#7c3aed"
+              height={230}
               getVoiceProps={getVoiceProps}
             />
-
-            <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
-              Conteo numérico a lo largo de las 18 semanas lectivas del {selectedSemester === 'semestre1' ? '1° Semestre' : '2° Semestre'} (valores enteros).
-            </p>
           </div>
-
-          <div
-            className="nexo-print-card space-y-4 lg:border-l lg:border-slate-200 lg:pl-8"
-            {...getVoiceProps(`Simulador: estudiantes que completaron hasta el final: ${completedTotal}`)}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
-                  Simulador: Completaron hasta el Final
-                </h3>
-                <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
-                  Estudiantes que completaron la simulación de Toma de Ramos y guardaron su horario final
-                </p>
-              </div>
-              <span className="text-sm font-black text-emerald-800 dark:text-emerald-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                {completedTotal}
-              </span>
-            </div>
-
-            <NumericSeriesChart
-              data={simulatorCompletedSeries}
-              color="#059669"
-              unitLabel="estudiantes"
-              height={210}
-              getVoiceProps={getVoiceProps}
-            />
-
-            <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
-              Conteo numérico de finalizaciones en las 18 semanas del {selectedSemester === 'semestre1' ? '1° Semestre' : '2° Semestre'} (valores enteros).
-            </p>
-          </div>
-        </div>
-
-        {/* 4. Evolución Histórica de Adopción del Simulador */}
-        <div
-          className="nexo-print-card pb-6 border-b border-slate-200 space-y-4"
-          {...getVoiceProps('Evolución histórica de adopción del Simulador de Toma de Ramos')}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
-                Evolución Histórica del Simulador de Toma de Ramos
-              </h3>
-              <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
-                Comparativa multianual de adopción y tasa de finalización institucional por periodo académico (2024 al presente)
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
-              <TrendingUp className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-              Multianual
-            </span>
-          </div>
-
-          <HistoricalAdoptionChart
-            data={historicalAdoptionData}
-            getVoiceProps={getVoiceProps}
-          />
-        </div>
-
-        {/* 4. PAEDIS Population Trend (12 Months Ene..Dic + Dynamic Current Year) */}
-        <div
-          className="nexo-print-card space-y-4"
-          {...getVoiceProps(`Evolución anual de población PAEDIS ${currentYear}`)}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
-                Evolución Población PAEDIS ({currentYear})
-              </h3>
-              <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
-                Seguimiento mensual completo (Enero a Diciembre {currentYear}) de estudiantes con perfil PAEDIS activo
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-indigo-800 dark:text-indigo-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
-              <TrendingUp className="w-4 h-4 text-indigo-600" aria-hidden="true" />
-              Año {currentYear}
-            </span>
-          </div>
-
-          <PaedisLineChart
-            data={paedisSeries}
-            year={currentYear}
-            color="#7c3aed"
-            height={230}
-            getVoiceProps={getVoiceProps}
-          />
         </div>
       </section>
     </section>

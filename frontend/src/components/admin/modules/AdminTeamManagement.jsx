@@ -16,7 +16,6 @@ import {
   MapPin,
   Briefcase,
   Key,
-  Eye,
   MoreHorizontal,
   Tag,
   Plus,
@@ -299,200 +298,237 @@ function AdminTeamManagement({
         )}
 
         {/* Header */}
-        <div className={`${ADMIN_THEME.cardSurface} space-y-1`}>
-          <h2 id="team-management-title" className={ADMIN_THEME.moduleTitle}>
-            Equipo y Permisos ({filteredStaff.length})
-          </h2>
-          <p className={ADMIN_THEME.moduleSubtitle}>
-            Personal administrativo, directivo y docente registrado. Cambia roles RBAC, revisa permisos asignados o envía restablecimiento de clave.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <span className={ADMIN_THEME.pageKicker}>
+              Administración — RBAC Nexo360
+            </span>
+            <h2 id="team-management-title" className={ADMIN_THEME.moduleTitle}>
+              Equipo y permisos ({filteredStaff.length})
+            </h2>
+            <p className={ADMIN_THEME.moduleSubtitle}>
+              Personal administrativo, directivo y docente registrado. Cambia roles RBAC, revisa permisos asignados o envía restablecimiento de clave.
+            </p>
+          </div>
         </div>
 
-        {/* Structured Filter Card */}
-        <div className={`${ADMIN_THEME.cardSurface} space-y-4`}>
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-            <div className="md:col-span-8 space-y-1.5">
-              <label htmlFor="team-search-input" className={`block ${ADMIN_THEME.cardLabel}`}>
-                Buscar miembro del equipo
-              </label>
-              <div className="relative">
-                <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                <input
-                  id="team-search-input"
-                  type="search"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Buscar por nombre, email, rol o sede..."
-                  aria-label="Buscar miembro del equipo"
-                  {...getVoiceProps('Buscar miembro del equipo')}
-                  className={`w-full pl-10 pr-4 ${ADMIN_THEME.controlInput}`}
-                />
+        {/* Tabla y filtros en tarjeta blanca */}
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="p-4 sm:p-5 space-y-4 border-b border-slate-200">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div className="md:col-span-8 space-y-1.5">
+                <label htmlFor="team-search-input" className={`block ${ADMIN_THEME.cardLabel}`}>
+                  Buscar miembro del equipo
+                </label>
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                  <input
+                    id="team-search-input"
+                    type="search"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Buscar por nombre, email, rol o sede..."
+                    aria-label="Buscar miembro del equipo"
+                    {...getVoiceProps('Buscar miembro del equipo')}
+                    className={`w-full pl-10 pr-4 ${ADMIN_THEME.controlInput}`}
+                  />
+                </div>
+              </div>
+
+              <div className="md:col-span-4 space-y-1.5">
+                <label htmlFor="team-sede-select" className={`block ${ADMIN_THEME.cardLabel}`}>
+                  Sede
+                </label>
+                <select
+                  id="team-sede-select"
+                  value={filterSede}
+                  onChange={(e) => setFilterSede(e.target.value)}
+                  {...getVoiceProps('Filtrar equipo por sede')}
+                  className={`w-full cursor-pointer ${ADMIN_THEME.controlInput}`}
+                  aria-label="Filtrar equipo por sede"
+                >
+                  <option value="all">Todas las sedes</option>
+                  {SEDES_DUOC.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
               </div>
             </div>
 
-            <div className="md:col-span-4 space-y-1.5">
-              <label htmlFor="team-sede-select" className={`block ${ADMIN_THEME.cardLabel}`}>
-                Sede
-              </label>
-              <select
-                id="team-sede-select"
-                value={filterSede}
-                onChange={(e) => setFilterSede(e.target.value)}
-                {...getVoiceProps('Filtrar equipo por sede')}
-                className={`w-full cursor-pointer ${ADMIN_THEME.controlInput}`}
-                aria-label="Filtrar equipo por sede"
-              >
-                <option value="all">Todas las sedes</option>
-                {SEDES_DUOC.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
+            <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-2.5" role="group" aria-label="Filtrar equipo por rol">
+              <span className={`${ADMIN_THEME.cardLabel} shrink-0`}>Rol:</span>
+              <div className="flex flex-wrap gap-1.5">
+                {['all', 'admin', 'coordinador_paedis', 'profesor', 'administrativo', 'director', 'subdirector'].map((f) => {
+                  const label = f === 'all' ? 'Todos' : (ROLE_OPTIONS.find((r) => r.value === f)?.label || f);
+                  const isActive = filterRole === f;
+                  return (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setFilterRole(f)}
+                      {...getVoiceProps('Filtrar equipo por rol: ' + label)}
+                      className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold ${
+                        isActive
+                          ? 'bg-[#001B2E] text-white border-[#001B2E]'
+                          : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
+                      }`}
+                      aria-pressed={isActive}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-neutral-100 flex flex-col sm:flex-row sm:items-center gap-2.5" role="group" aria-label="Filtrar equipo por rol">
-            <span className={`${ADMIN_THEME.cardLabel} shrink-0`}>Rol:</span>
-            <div className="flex flex-wrap gap-1.5">
-              {['all', 'admin', 'coordinador_paedis', 'profesor', 'administrativo', 'director', 'subdirector'].map((f) => {
-                const label = f === 'all' ? 'Todos' : (ROLE_OPTIONS.find((r) => r.value === f)?.label || f);
-                return (
-                  <Button
-                    key={f}
-                    variant={filterRole === f ? 'primary' : 'outline'}
-                    size="sm"
-                    onClick={() => setFilterRole(f)}
-                    {...getVoiceProps('Filtrar equipo por rol: ' + label)}
-                    className="min-h-[38px] px-3 py-1.5 text-xs font-semibold"
-                    aria-pressed={filterRole === f}
-                  >
-                    {label}
-                  </Button>
-                );
-              })}
+          {/* Tabla ordenada del equipo */}
+          {isLoading ? (
+            <div className="p-12 text-center text-slate-500 font-semibold space-y-2">
+              <span className="animate-spin inline-block w-6 h-6 border-2 border-[#002B49] border-t-transparent rounded-full" aria-hidden="true" />
+              <span className="block text-sm">Cargando equipo...</span>
             </div>
-          </div>
-        </div>
+          ) : filteredStaff.length === 0 ? (
+            <div className="p-8 text-center text-sm text-slate-600">
+              No se encontró personal con los criterios seleccionados.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className={ADMIN_THEME.tableHeaderRow}>
+                    <th scope="col" className={ADMIN_THEME.tableHeaderCell}>Miembro del equipo</th>
+                    <th scope="col" className={ADMIN_THEME.tableHeaderCell}>Rol</th>
+                    <th scope="col" className={ADMIN_THEME.tableHeaderCell}>Sede</th>
+                    <th scope="col" className={ADMIN_THEME.tableHeaderCell}>Permisos</th>
+                    <th scope="col" className={`${ADMIN_THEME.tableHeaderCell} text-right`}>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {filteredStaff.map((staff) => {
+                    const key = staff._id || staff.id || staff.email;
+                    const isSelected = selectedUserKey === key;
+                    const roleMeta = getRoleMeta(staff.role);
+                    const staffSede = staff.campus || staff.sede || DEFAULT_CAMPUS;
+                    const staffName = staff.fullName || staff.nombre || 'Funcionario';
+                    const initials = staffName
+                      .trim()
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((p) => p[0] || '')
+                      .join('')
+                      .toUpperCase() || 'FN';
+                    const activeBadges =
+                      Array.isArray(staff.badges) && staff.badges.length > 0
+                        ? staff.badges
+                        : (roleMeta.badges || []);
+                    const activePermissions =
+                      Array.isArray(staff.permissions) && staff.permissions.length > 0
+                        ? staff.permissions
+                        : (roleMeta.permissions || []);
 
-        {/* Staff List */}
-        {isLoading ? (
-          <div className="p-12 text-center text-neutral-400 font-bold space-y-2">
-            <span className="animate-spin inline-block w-6 h-6 border-2 border-brand-navy border-t-transparent rounded-full" aria-hidden="true" />
-            <span>Cargando equipo...</span>
-          </div>
-        ) : filteredStaff.length === 0 ? (
-          <div className="py-8 text-left text-sm text-slate-600 border-y border-slate-200">
-            No se encontró personal con los criterios seleccionados.
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-200 border-y border-slate-200 bg-white">
-            {filteredStaff.map((staff) => {
-              const key = staff._id || staff.id || staff.email;
-              const isSelected = selectedUserKey === key;
-              const roleMeta = getRoleMeta(staff.role);
-              const staffSede = staff.campus || staff.sede || DEFAULT_CAMPUS;
-              const activeBadges =
-                Array.isArray(staff.badges) && staff.badges.length > 0
-                  ? staff.badges
-                  : (roleMeta.badges || []);
-              const activePermissions =
-                Array.isArray(staff.permissions) && staff.permissions.length > 0
-                  ? staff.permissions
-                  : (roleMeta.permissions || []);
-
-              return (
-                <div
-                  key={key}
-                  className={`p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors ${isSelected ? 'bg-slate-50 ring-2 ring-inset ring-brand-navy' : 'hover:bg-slate-50'}`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedUserKey(key)}
-                    aria-pressed={isSelected}
-                    aria-label={`Seleccionar ficha de ${staff.fullName || staff.nombre}, ${roleMeta.label}`}
-                    {...getVoiceProps(`Ver ficha de ${staff.fullName || staff.nombre}, ${roleMeta.label}`)}
-                    className="flex-1 min-w-0 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-left rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-                  >
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-slate-900">
-                          {staff.fullName || staff.nombre}
-                        </span>
-                        <span className="text-xs font-semibold text-slate-700">
-                          ({roleMeta.label})
-                        </span>
-                      </div>
-                      <span className="text-xs font-medium block truncate text-slate-500">
-                        {staffSede} — {staff.email}
-                      </span>
-                      {activeBadges.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-600" aria-label="Tarjetas asignadas">
-                          {activeBadges.map((badge) => (
-                            <span
-                              key={badge}
-                              className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700"
+                    return (
+                      <tr
+                        key={key}
+                        className={`transition-colors ${isSelected ? 'bg-slate-100/80' : 'hover:bg-slate-50/70'}`}
+                      >
+                        <td className={ADMIN_THEME.tableCell}>
+                          <div className="flex items-start gap-3 min-w-[220px]">
+                            <div
+                              className="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 text-[#001B2E] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5"
+                              aria-hidden="true"
                             >
-                              {badge}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                              {initials}
+                            </div>
+                            <div className="min-w-0 space-y-1">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedUserKey(key)}
+                                aria-pressed={isSelected}
+                                aria-label={`Seleccionar ficha de ${staffName}, ${roleMeta.label}`}
+                                {...getVoiceProps(`Ver ficha de ${staffName}, ${roleMeta.label}`)}
+                                className="font-bold text-[#001B2E] text-sm hover:underline text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded block truncate"
+                              >
+                                {staffName}
+                              </button>
+                              <span className="text-xs text-slate-500 block truncate max-w-[260px]">
+                                {staff.email}
+                              </span>
+                              {activeBadges.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-1 pt-0.5" aria-label="Etiquetas asignadas">
+                                  {activeBadges.map((badge) => (
+                                    <span
+                                      key={badge}
+                                      className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200"
+                                    >
+                                      {badge}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </td>
 
-                    <div className="flex flex-wrap items-center gap-4 lg:gap-6 text-xs shrink-0">
-                      <div>
-                        <span className="text-[11px] text-slate-500 block">Sede</span>
-                        <span className="font-semibold text-slate-900">{staffSede}</span>
-                      </div>
-                      <div>
-                        <span className="text-[11px] text-slate-500 block">Permisos</span>
-                        <span className="font-mono font-medium text-slate-700">{activePermissions.length}</span>
-                      </div>
-                      <div>
-                        <span className="text-[11px] text-slate-500 block">Estado</span>
-                        <span className="font-semibold text-emerald-800">Activo</span>
-                      </div>
-                    </div>
-                  </button>
+                        <td className={ADMIN_THEME.tableCell}>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200 whitespace-nowrap">
+                            {roleMeta.label}
+                          </span>
+                        </td>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => handleOpenRoleModal(staff)}
-                      {...getVoiceProps('Gestionar permisos y badges de ' + (staff.fullName || staff.nombre))}
-                      className="text-xs gap-1.5"
-                    >
-                      <ShieldCheck className="w-3.5 h-3.5 text-brand-navy" aria-hidden="true" />
-                      <span>Permisos y Roles</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleSendPasswordReset(staff)}
-                      {...getVoiceProps('Enviar reset de contraseña a ' + (staff.fullName || staff.nombre))}
-                      className="text-xs"
-                      title="Enviar reset de contraseña"
-                      aria-label={`Enviar restablecimiento de contraseña a ${staff.fullName || staff.nombre}`}
-                    >
-                      <Key className="w-3.5 h-3.5" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setDetailStaff(staff)}
-                      {...getVoiceProps('Ver detalles de ' + (staff.fullName || staff.nombre))}
-                      className="text-xs"
-                      title="Ver detalles y permisos"
-                      aria-label={`Ver detalles y permisos de ${staff.fullName || staff.nombre}`}
-                    >
-                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                        <td className={ADMIN_THEME.tableCell}>
+                          <span className="text-xs font-semibold text-slate-700">{staffSede}</span>
+                        </td>
+
+                        <td className={ADMIN_THEME.tableCell}>
+                          <span className="font-mono text-xs font-semibold text-slate-800">
+                            {activePermissions.length} activos
+                          </span>
+                        </td>
+
+                        <td className={`${ADMIN_THEME.tableCell} text-right`}>
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => handleOpenRoleModal(staff)}
+                              {...getVoiceProps('Gestionar permisos y badges de ' + staffName)}
+                              className="text-xs gap-1.5 whitespace-nowrap"
+                            >
+                              <ShieldCheck className="w-3.5 h-3.5 text-[#002B49]" aria-hidden="true" />
+                              <span>Permisos</span>
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleSendPasswordReset(staff)}
+                              {...getVoiceProps('Enviar reset de contraseña a ' + staffName)}
+                              className="text-xs"
+                              title="Enviar reset de contraseña"
+                              aria-label={`Enviar restablecimiento de contraseña a ${staffName}`}
+                            >
+                              <Key className="w-3.5 h-3.5" aria-hidden="true" />
+                            </Button>
+                            <button
+                              type="button"
+                              onClick={() => setDetailStaff(staff)}
+                              {...getVoiceProps('Ver detalles de ' + staffName)}
+                              className="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#001B2E] font-semibold text-xs inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+                              aria-label={`Ver ficha y permisos de ${staffName}`}
+                            >
+                              <span>Ver ficha</span>
+                              <ChevronRight className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Staff Permissions Detail Modal */}

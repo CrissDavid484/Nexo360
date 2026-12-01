@@ -20,7 +20,7 @@ import { DEFAULT_CAMPUS } from '../../utils/studentUtils';
 import { YouTubeTutorialPlayer } from '../common/YouTubeTutorialPlayer';
 
 /**
- * Experiencia Vivo Duoc • Manual Interactivo de Instrucciones y Servicios Oficiales (Duoc UC - Sede Alameda)
+ * Experiencia Vivo Duoc — Manual Interactivo de Instrucciones y Servicios Oficiales (Duoc UC - Sede Alameda)
  * Cumple estrictamente con WCAG 2.2 AAA:
  * - Contraste de color superior a 7:1 en todos los textos legibles.
  * - Elementos de foco visible con 4px de grosor y desplazamiento.
@@ -169,15 +169,15 @@ export const VivoDuocSummaryView = () => {
   return (
     <section aria-labelledby="vivoduoc-view-title" className="space-y-8 w-full max-w-none">
       {/* 1. Banda Hero Estandarizada con Degradado Metalizado Duoc */}
-      <header className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[250px] md:min-h-[236px] flex flex-col justify-between px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
+      <header className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-between px-5 py-6 sm:px-6 lg:px-8 lg:py-7 text-white overflow-hidden">
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
         <div className="nexo-fluid-container relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-3xl min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
+              <span className="inline-block w-6 h-0.5 bg-[#FFB800] shrink-0" aria-hidden="true" />
               <span className="text-xs font-semibold text-slate-200">
-                Experiencia Vivo Duoc — {DEFAULT_CAMPUS} • Guía formativa
+                Experiencia Vivo Duoc — {DEFAULT_CAMPUS}, Guía formativa
               </span>
             </div>
             <h2
@@ -253,21 +253,21 @@ export const VivoDuocSummaryView = () => {
                         : 'bg-neutral-0 hover:bg-neutral-50 text-slate-800 border-neutral-200/90 hover:border-slate-300'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                           isSelected ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-neutral-100 text-brand-navy'
                         }`}
                         aria-hidden="true"
                       >
-                        <IconComponent className="w-5 h-5" />
+                        <IconComponent className="w-5 h-5 shrink-0" />
                       </div>
-                      <div>
-                        <span className="text-xs sm:text-sm font-bold block leading-tight">
+                      <div className="min-w-0">
+                        <span className="text-xs sm:text-sm font-bold block leading-tight truncate">
                           {srv.title}
                         </span>
                         <span
-                          className={`text-[11px] font-medium block mt-0.5 ${
+                          className={`text-[11px] font-medium block mt-0.5 truncate ${
                             isSelected ? 'text-amber-300' : 'text-neutral-500'
                           }`}
                         >
@@ -291,9 +291,9 @@ export const VivoDuocSummaryView = () => {
           {/* Panel de Detalle Explicativo (col-span-7) */}
           <article className="lg:col-span-7 bg-neutral-0 rounded-2xl border border-neutral-200 p-6 sm:p-8 space-y-6 shadow-xs">
             <header className="border-b border-slate-100 pb-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase text-amber-800 tracking-wide">
-                  Ficha Técnica Institucional • {DEFAULT_CAMPUS}
+                  Ficha Técnica Institucional — {DEFAULT_CAMPUS}
                 </span>
                 <span className="px-2.5 py-0.5 bg-neutral-50 text-neutral-700 border border-neutral-200 rounded-full font-semibold text-xs">
                   {activeService.badge}
@@ -423,7 +423,7 @@ export const VivoDuocSummaryView = () => {
           <Award className="w-8 h-8 text-brand-gold shrink-0" aria-hidden="true" />
           <div>
             <p className="font-black text-sm text-white">
-              7 AÑOS ACREDITADO • NIVEL DE EXCELENCIA
+              7 AÑOS ACREDITADO — NIVEL DE EXCELENCIA
             </p>
             <p className="text-xs text-slate-200 font-medium">
               Comisión Nacional de Acreditación (CNA-Chile) hasta Octubre de 2031.

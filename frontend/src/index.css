@@ -2001,5 +2001,20 @@ html.reduced-motion::view-transition-group(nexo-guide-title) {
   }
 }
 
+/* Protección contra deformación de íconos y adaptabilidad fluida desde pantallas de 12 pulgadas (1024px–1366px) */
+button svg,
+a svg,
+[role="tab"] svg,
+[role="menuitem"] svg {
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) and (max-width: 1366px) {
+  :root {
+    --nexo-container-px: 1.5rem;
+    --nexo-banner-title: clamp(1.5rem, 2.3vw, 2rem);
+  }
+}
+
 
 
