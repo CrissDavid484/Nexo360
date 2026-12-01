@@ -80,7 +80,11 @@ export const AcademicWeekBadge = ({ compact = false, className = '' }) => {
       : 'text-neutral-600';
 
   const iconClass = isWeekZero ? 'text-amber-700' : isExamsOrRecess ? 'text-indigo-700' : 'text-brand-navy';
-  const cleanLabel = (status.label || '').replace(/\s*•\s*/g, ', ');
+  const cleanLabel = (status.label || '')
+    .split('•')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(', ');
   const titleText = [cleanLabel, status.detail, status.upperYearNote, status.calendarResolution]
     .filter(Boolean)
     .join(' — ');

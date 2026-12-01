@@ -164,7 +164,7 @@ console.log('\n--- 2. Grades Logic & Zero vs Null Differentiation ---');
 
 function formatGradeHelper(val) {
   if (val === 0 || val === '0' || val === 0.0) return '0.0';
-  const num = val != null && val !== '' ? Number(val) : NaN;
+  const num = val != null && val !== '' ? Number(val) : Number.NaN;
   return Number.isNaN(num) ? '—' : num.toFixed(1);
 }
 

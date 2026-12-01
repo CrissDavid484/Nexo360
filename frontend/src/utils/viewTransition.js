@@ -43,8 +43,9 @@ export function runViewTransition(
     const transition = document.startViewTransition(() => {
       flushSync(updateFn);
     });
-    if (transition?.finished && typeof transition.finished.finally === 'function') {
-      transition.finished.finally(cleanup);
+    const finished = transition ? transition.finished : null;
+    if (finished !== null && finished !== undefined && typeof finished.then === 'function') {
+      void Promise.resolve(finished).then(cleanup, cleanup);
     } else {
       cleanup();
     }

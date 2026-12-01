@@ -180,14 +180,14 @@ export const ModuleModal = ({
         /* =========================================================
            VISTA 1: GUÍA COMPLETA (LEER GUÍA SIN SALIR DE NEXO360)
            ========================================================= */
-        <div className="flex-1 min-h-0 p-4 sm:p-8 space-y-6 overflow-y-auto animate-fade-in">
+        <div className="flex-1 min-h-0 px-4 py-5 sm:p-8 space-y-5 sm:space-y-6 overflow-y-auto animate-fade-in">
           {/* Barra superior de navegación interna */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <button
               type="button"
               onClick={() => setActiveArticle(null)}
               {...getVoiceProps(`Volver a ${activeTramite ? activeTramite.title : 'artículos'}`)}
-              className="min-h-[38px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#002B49] hover:text-[#001D33] rounded-lg px-2 -ml-2 hover:bg-slate-100 transition-colors"
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#002B49] hover:text-[#001D33] rounded-lg px-2.5 -ml-2 hover:bg-slate-100 transition-colors"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Volver a {activeTramite ? activeTramite.title : 'artículos'}</span>
@@ -199,7 +199,7 @@ export const ModuleModal = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 {...getVoiceProps(activeTramite.actionLabel || 'Ir al portal del trámite')}
-                className="min-h-[36px] px-3.5 py-1.5 bg-[#002B49] hover:bg-[#001D33] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+                className="min-h-[44px] px-4 py-2 bg-[#002B49] hover:bg-[#001D33] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors shadow-2xs"
               >
                 <span>{activeTramite.actionLabel || 'Ir al portal del trámite'}</span>
                 <span className="sr-only"> (abre en nueva pestaña)</span>

@@ -56,7 +56,7 @@ export const ModuleCard = ({
           cardVoiceProps.onFocus(event);
         }
       }}
-      className="group relative w-full h-full min-w-0 flex flex-col justify-between rounded-2xl bg-[#F7F8FA]/60 hover:bg-white p-6 text-left border border-slate-200/90 border-t-2 border-t-transparent hover:border-slate-300 hover:border-t-[#FFB800] focus-within:border-t-[#FFB800] hover:shadow-[0_14px_32px_-14px_rgba(0,27,46,0.14)] transition-all duration-200 motion-reduce:transition-none overflow-hidden"
+      className="group relative w-full h-full min-w-0 flex flex-col justify-between rounded-2xl bg-[#F7F8FA]/60 hover:bg-white p-5 sm:p-6 text-left border border-slate-200/90 border-t-2 border-t-transparent hover:border-slate-300 hover:border-t-[#FFB800] focus-within:border-t-[#FFB800] hover:shadow-[0_14px_32px_-14px_rgba(0,27,46,0.14)] transition-all duration-200 motion-reduce:transition-none overflow-hidden"
     >
       <div className="w-full">
         {/* Cabecera limpia: Ícono institucional azul marino y contador monospace */}
@@ -106,7 +106,7 @@ export const ModuleCard = ({
                   }
                   aria-label={`Ver ${sub.title} en ${category.title}`}
                   {...getVoiceProps(`${sub.title}, en ${category.title}`)}
-                  className="w-full min-h-[42px] py-2.5 px-2.5 -mx-1 rounded-lg text-left text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#001B2E] hover:bg-slate-100/80 flex items-center justify-between gap-2 transition-colors duration-180 motion-reduce:transition-none group/row cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                  className="w-full min-h-[44px] py-2.5 px-2.5 -mx-1 rounded-lg text-left text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#001B2E] hover:bg-slate-100/80 flex items-center justify-between gap-2 transition-colors duration-180 motion-reduce:transition-none group/row cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                 >
                   <span className="truncate">{sub.title}</span>
                   <ChevronRight

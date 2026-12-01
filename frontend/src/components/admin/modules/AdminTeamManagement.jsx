@@ -402,56 +402,63 @@ function AdminTeamManagement({
               return (
                 <div
                   key={key}
-                  onClick={() => setSelectedUserKey(key)}
-                  className={`p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 cursor-pointer transition-colors ${isSelected ? 'bg-slate-50 ring-2 ring-inset ring-brand-navy' : 'hover:bg-slate-50'}`}
-                  {...getVoiceProps(`Ver ficha de ${staff.fullName || staff.nombre}, ${roleMeta.label}`)}
+                  className={`p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors ${isSelected ? 'bg-slate-50 ring-2 ring-inset ring-brand-navy' : 'hover:bg-slate-50'}`}
                 >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-slate-900">
-                        {staff.fullName || staff.nombre}
-                      </span>
-                      <span className="text-xs font-semibold text-slate-700">
-                        ({roleMeta.label})
-                      </span>
-                    </div>
-                    <span className="text-xs font-medium block truncate text-slate-500">
-                      {staffSede} — {staff.email}
-                    </span>
-                    {activeBadges.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-600" aria-label="Tarjetas asignadas">
-                        {activeBadges.map((badge) => (
-                          <span
-                            key={badge}
-                            className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700"
-                          >
-                            {badge}
-                          </span>
-                        ))}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedUserKey(key)}
+                    aria-pressed={isSelected}
+                    aria-label={`Seleccionar ficha de ${staff.fullName || staff.nombre}, ${roleMeta.label}`}
+                    {...getVoiceProps(`Ver ficha de ${staff.fullName || staff.nombre}, ${roleMeta.label}`)}
+                    className="flex-1 min-w-0 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-left rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-slate-900">
+                          {staff.fullName || staff.nombre}
+                        </span>
+                        <span className="text-xs font-semibold text-slate-700">
+                          ({roleMeta.label})
+                        </span>
                       </div>
-                    )}
-                  </div>
+                      <span className="text-xs font-medium block truncate text-slate-500">
+                        {staffSede} — {staff.email}
+                      </span>
+                      {activeBadges.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-600" aria-label="Tarjetas asignadas">
+                          {activeBadges.map((badge) => (
+                            <span
+                              key={badge}
+                              className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700"
+                            >
+                              {badge}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
 
-                  <div className="flex flex-wrap items-center gap-4 lg:gap-6 text-xs shrink-0">
-                    <div>
-                      <span className="text-[11px] text-slate-500 block">Sede</span>
-                      <span className="font-semibold text-slate-900">{staffSede}</span>
+                    <div className="flex flex-wrap items-center gap-4 lg:gap-6 text-xs shrink-0">
+                      <div>
+                        <span className="text-[11px] text-slate-500 block">Sede</span>
+                        <span className="font-semibold text-slate-900">{staffSede}</span>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-slate-500 block">Permisos</span>
+                        <span className="font-mono font-medium text-slate-700">{activePermissions.length}</span>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-slate-500 block">Estado</span>
+                        <span className="font-semibold text-emerald-800">Activo</span>
+                      </div>
                     </div>
-                    <div>
-                      <span className="text-[11px] text-slate-500 block">Permisos</span>
-                      <span className="font-mono font-medium text-slate-700">{activePermissions.length}</span>
-                    </div>
-                    <div>
-                      <span className="text-[11px] text-slate-500 block">Estado</span>
-                      <span className="font-semibold text-emerald-800">Activo</span>
-                    </div>
-                  </div>
+                  </button>
 
                   <div className="flex items-center gap-2 shrink-0">
                     <Button
                       variant="secondary"
                       size="sm"
-                      onClick={(e) => { e.stopPropagation(); handleOpenRoleModal(staff); }}
+                      onClick={() => handleOpenRoleModal(staff)}
                       {...getVoiceProps('Gestionar permisos y badges de ' + (staff.fullName || staff.nombre))}
                       className="text-xs gap-1.5"
                     >
@@ -461,20 +468,22 @@ function AdminTeamManagement({
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={(e) => { e.stopPropagation(); handleSendPasswordReset(staff); }}
+                      onClick={() => handleSendPasswordReset(staff)}
                       {...getVoiceProps('Enviar reset de contraseña a ' + (staff.fullName || staff.nombre))}
                       className="text-xs"
                       title="Enviar reset de contraseña"
+                      aria-label={`Enviar restablecimiento de contraseña a ${staff.fullName || staff.nombre}`}
                     >
                       <Key className="w-3.5 h-3.5" aria-hidden="true" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={(e) => { e.stopPropagation(); setDetailStaff(staff); }}
+                      onClick={() => setDetailStaff(staff)}
                       {...getVoiceProps('Ver detalles de ' + (staff.fullName || staff.nombre))}
                       className="text-xs"
                       title="Ver detalles y permisos"
+                      aria-label={`Ver detalles y permisos de ${staff.fullName || staff.nombre}`}
                     >
                       <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                     </Button>

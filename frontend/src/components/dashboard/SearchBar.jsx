@@ -102,7 +102,7 @@ export const SearchBar = ({
           {...getVoiceProps(
             `Buscador de trámites Sede Alameda${searchTerm ? `, texto actual: ${searchTerm}` : ', escribe para buscar'}`
           )}
-          className="nexo-search-input w-full min-h-[60px] px-3.5 sm:px-4 py-4 border-0 outline-none ring-0 bg-transparent text-slate-900 text-sm sm:text-base lg:text-lg font-medium placeholder:text-slate-500 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden [&::-ms-clear]:hidden [&::-ms-reveal]:hidden"
+          className="nexo-search-input w-full min-h-[54px] sm:min-h-[60px] px-3 sm:px-4 py-3.5 sm:py-4 border-0 outline-none ring-0 bg-transparent text-slate-900 text-sm sm:text-base lg:text-lg font-medium placeholder:text-xs sm:placeholder:text-base placeholder:text-slate-500 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden [&::-ms-clear]:hidden [&::-ms-reveal]:hidden"
         />
 
         {searchTerm ? (
@@ -127,7 +127,7 @@ export const SearchBar = ({
       </div>
 
       {/* Sugerencias rápidas estilizadas para Hero azul marino */}
-      <div className="nexo-dock mt-4 flex flex-wrap items-center gap-1.5">
+      <div className="nexo-dock mt-4 flex flex-wrap items-center gap-2">
         <span
           {...getVoiceProps('Temas frecuentes')}
           className="text-xs font-semibold text-slate-200 mr-1.5"
@@ -145,7 +145,7 @@ export const SearchBar = ({
               {...getVoiceProps(
                 `Tema frecuente: ${chip.label}${isActive ? ', filtro activo' : ''}`
               )}
-              className={`nexo-dock-item min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all duration-180 motion-reduce:transition-none active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800] ${
+              className={`nexo-dock-item min-h-[40px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg border transition-all duration-180 motion-reduce:transition-none active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800] ${
                 isActive
                   ? 'bg-[#FFB800] text-[#001B2E] border-[#FFB800] font-bold shadow-xs'
                   : 'bg-white/10 text-white border-white/15 hover:bg-[#FFB800] hover:text-[#001B2E] hover:border-[#FFB800]'

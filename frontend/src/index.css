@@ -23,7 +23,6 @@
   --neutral-100: #F1F5F9;
   --neutral-200: #E2E8F0;
   --neutral-300: #CBD5E1;
-  --neutral-300: #CBD5E1;
   --neutral-400: #94A3B8;
   --neutral-500: #64748B;
   --neutral-600: #475569;
@@ -216,6 +215,14 @@ body {
 
 .nexo-fluid-section-title {
   font-size: var(--nexo-section-title);
+}
+
+@media (max-width: 639px) {
+  :root {
+    --nexo-container-px: 1rem;
+    --nexo-section-py: 1.75rem;
+    --nexo-section-gap: 1.25rem;
+  }
 }
 
 /* Desactivar botón nativo de cancelar y limpiar en inputs de búsqueda (Edge, Chrome, Safari) para evitar dobles 'X' */

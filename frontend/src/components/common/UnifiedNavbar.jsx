@@ -607,7 +607,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
         {/* 2. MODO MÓVIL Y TABLET (< 1024px / < lg): Barra + Dropdown */}
         {/* ========================================================= */}
         <div className="lg:hidden relative">
-          <div className="min-h-[56px] sm:min-h-[62px] py-1.5 flex items-center justify-between gap-2.5 flex-wrap">
+          <div className="min-h-[56px] sm:min-h-[62px] py-2 flex items-center justify-between gap-2 flex-nowrap">
             {/* Marca Institucional Oficial (Logo 03) */}
             <button
               type="button"
@@ -683,7 +683,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
           </div>
 
           {/* Franja superior compacta con Semana Académica fuera del menú móvil */}
-          <div className="py-1.5 border-t border-slate-200/80 flex items-center justify-center">
+          <div className="py-2 px-2 border-t border-slate-200/80 flex items-center justify-center">
             <AcademicWeekBadge compact className="max-w-full" />
           </div>
 

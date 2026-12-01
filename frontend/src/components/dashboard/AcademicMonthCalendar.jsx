@@ -334,7 +334,11 @@ export const AcademicMonthCalendar = ({ className = '' }) => {
               </h2>
               <p className="text-[11px] text-neutral-500 leading-relaxed truncate">
                 {academicWeekInfo?.label
-                  ? academicWeekInfo.label.replace(/\s*•\s*/g, ' — ')
+                  ? academicWeekInfo.label
+                      .split('•')
+                      .map((part) => part.trim())
+                      .filter(Boolean)
+                      .join(' — ')
                   : 'Sede Alameda — Fechas oficiales'}
               </p>
             </div>
