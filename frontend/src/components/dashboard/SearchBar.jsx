@@ -98,11 +98,11 @@ export const SearchBar = ({
               handleClear();
             }
           }}
-          placeholder="Por ejemplo: inasistencia, tarjeta estudiantil o gratuidad"
+          placeholder="Busca un trámite, certificado o ayuda..."
           {...getVoiceProps(
             `Buscador de trámites Sede Alameda${searchTerm ? `, texto actual: ${searchTerm}` : ', escribe para buscar'}`
           )}
-          className="w-full min-h-[60px] px-3.5 sm:px-4 py-4 bg-transparent text-slate-900 text-base sm:text-lg font-medium placeholder:text-slate-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden [&::-ms-clear]:hidden [&::-ms-reveal]:hidden"
+          className="nexo-search-input w-full min-h-[60px] px-3.5 sm:px-4 py-4 border-0 outline-none ring-0 bg-transparent text-slate-900 text-sm sm:text-base lg:text-lg font-medium placeholder:text-slate-500 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden [&::-ms-clear]:hidden [&::-ms-reveal]:hidden"
         />
 
         {searchTerm ? (

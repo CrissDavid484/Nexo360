@@ -217,11 +217,11 @@ export const BibliotecaView = () => {
   return (
     <section aria-labelledby="biblioteca-view-title" className="space-y-8 w-full max-w-none">
       {/* 1. Banda Hero Estandarizada con Degradado Metalizado Duoc */}
-      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[216px] lg:min-h-[228px] flex flex-col justify-center px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
+      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[250px] md:min-h-[236px] flex flex-col justify-between px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-3xl">
+        <div className="nexo-fluid-container relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-3xl min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
               <p className="text-xs font-semibold text-slate-200">
@@ -232,7 +232,7 @@ export const BibliotecaView = () => {
             <h2
               id="biblioteca-view-title"
               {...getVoiceProps(`Reserva de salas de estudio y lentes VR en Duoc UC ${DEFAULT_CAMPUS}`)}
-              className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight"
+              className="nexo-fluid-banner-title font-extrabold tracking-tight text-white leading-tight"
             >
               Reserva de salas de estudio y lentes VR
             </h2>
@@ -294,6 +294,7 @@ export const BibliotecaView = () => {
         </div>
       </div>
 
+      <div className="nexo-fluid-container min-w-0 space-y-8">
       {/* 2. Video Tutorial Oficial + 4 Pasos Clave */}
       <article
         aria-labelledby="biblioteca-tutorial-heading"
@@ -1160,6 +1161,7 @@ export const BibliotecaView = () => {
           </a>
         </div>
       </footer>
+      </div>
     </section>
   );
 };

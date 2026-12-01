@@ -164,12 +164,12 @@ export const AdminLayout = ({ onExit }) => {
   const studentUsers = useMemo(() => students.filter((s) => !isStaffOrAdministrativeRole(s.role)), [students]);
 
   return (
-    <div className="space-y-6 animate-fade-in pb-12 w-full max-w-full overflow-x-clip pt-2 sm:pt-4">
+    <div className="nexo-fluid-container min-w-0 space-y-6 animate-fade-in pb-12 w-full max-w-full overflow-x-clip pt-2 sm:pt-4">
       {/* Cabecera Institucional con Degradado Metalizado Duoc */}
-      <section aria-labelledby="admin-panel-title" className="duoc-banner-metallic relative min-h-[216px] lg:min-h-[228px] flex flex-col justify-center text-white rounded-xl px-6 py-7 lg:px-8 lg:py-8 shadow-none overflow-hidden">
+      <section aria-labelledby="admin-panel-title" className="duoc-banner-metallic relative min-h-[250px] md:min-h-[236px] flex flex-col justify-between text-white rounded-xl px-6 py-7 lg:px-8 lg:py-8 shadow-none overflow-hidden">
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-4xl">
+          <div className="space-y-2.5 max-w-4xl min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
               <span className="text-xs font-semibold text-slate-200">
@@ -177,7 +177,7 @@ export const AdminLayout = ({ onExit }) => {
               </span>
               <AcademicWeekBadge className="!bg-white/10 !text-white !border-white/20 [&_svg]:!text-[#FFB800] [&_span]:!text-white" />
             </div>
-            <h1 id="admin-panel-title" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Panel de Control y Analítica Predictiva</h1>
+            <h1 id="admin-panel-title" className="nexo-fluid-banner-title font-extrabold tracking-tight text-white leading-tight">Panel de Control y Analítica Predictiva</h1>
             <p className="text-xs sm:text-sm text-slate-200 font-normal leading-relaxed">Supervisión de métricas de retención en Duoc UC - Sede Alameda, modelo predictivo de deserción por asistencia reglamentaria (menos de 70% RI) y gestión institucional conforme a la Ley N° 21.719 de Protección de Datos.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -196,8 +196,8 @@ export const AdminLayout = ({ onExit }) => {
       {/* Feedback Alert */}
       {statusFeedback && <div role="status" aria-live="polite" {...getVoiceProps(statusFeedback.text)} className={`p-4 rounded-xl border flex items-center justify-between gap-3 text-xs sm:text-sm font-bold transition-all ${statusFeedback.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}`}><div className="flex items-center gap-2.5">{statusFeedback.type === 'success' ? <span className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true">✓</span> : <span className="w-5 h-5 text-rose-700 shrink-0" aria-hidden="true">⚠</span>}<span>{statusFeedback.text}</span>{statusFeedback.previewUrl && <a href={statusFeedback.previewUrl} className="underline font-black text-brand-navy hover:text-blue-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 rounded px-1">Abrir enlace de activación (dev)</a>}{statusFeedback.previewToken && <code className="px-2 py-0.5 rounded-lg bg-white border border-emerald-300 text-[11px] font-mono text-brand-navy">Token dev: {statusFeedback.previewToken}</code>}</div><button type="button" onClick={() => setStatusFeedback(null)} {...getVoiceProps('Cerrar notificación')} className="text-neutral-500 hover:text-neutral-900 p-1 rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400" aria-label="Cerrar notificación"><X className="w-4 h-4" /></button></div>}
 
-      {/* Sub-tabs Navigation: barra horizontal plana con indicador inferior */}
-      <nav aria-label="Secciones del Panel de Administración" className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto w-full flex-nowrap">
+      {/* Sub-tabs Navigation: barra adaptativa con wrap limpio en pantallas estrechas o divididas */}
+      <nav aria-label="Secciones del Panel de Administración" className="flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-slate-200 w-full">
         {visibleTabs.map((tab) => {
           const TabIcon = tab.icon;
           const isActive = adminSubTab === tab.id;

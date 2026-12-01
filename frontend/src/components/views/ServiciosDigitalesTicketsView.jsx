@@ -40,11 +40,11 @@ export const ServiciosDigitalesTicketsView = () => {
   return (
     <section aria-labelledby="tickets-view-title" className="space-y-8 w-full max-w-full">
       {/* 1. Banda Hero Estandarizada con Degradado Metalizado Duoc */}
-      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[216px] lg:min-h-[228px] flex flex-col justify-center px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
+      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[250px] md:min-h-[236px] flex flex-col justify-between px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-3xl">
+        <div className="nexo-fluid-container relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2.5 max-w-3xl min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
               <p className="text-xs font-semibold text-slate-200">
@@ -54,7 +54,7 @@ export const ServiciosDigitalesTicketsView = () => {
             <h2
               id="tickets-view-title"
               {...getVoiceProps(`Soporte técnico y tickets digitales, Duoc UC ${DEFAULT_CAMPUS}`)}
-              className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight"
+              className="nexo-fluid-banner-title font-extrabold tracking-tight text-white leading-tight"
             >
               Soporte técnico y tickets digitales
             </h2>
@@ -92,7 +92,7 @@ export const ServiciosDigitalesTicketsView = () => {
       </div>
 
       {/* 2. Áreas de soporte en franja plana con divisores */}
-      <article className="space-y-4">
+      <article className="nexo-fluid-container space-y-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#002B49] text-[#FFB800] flex items-center justify-center shrink-0" aria-hidden="true">
             <LifeBuoy className="w-5 h-5" aria-hidden="true" />
@@ -117,7 +117,7 @@ export const ServiciosDigitalesTicketsView = () => {
               <div
                 key={item.titulo}
                 {...getVoiceProps(`${item.titulo}. ${item.desc}`)}
-                className="p-5 sm:p-6 flex flex-col justify-between hover:bg-[#F7F8FA] transition-colors motion-reduce:transition-none"
+                className="h-full min-w-0 p-5 sm:p-6 flex flex-col justify-between hover:bg-[#F7F8FA] transition-colors motion-reduce:transition-none"
               >
                 <div>
                   <div className="w-9 h-9 rounded-lg bg-[#F7F8FA] border border-slate-200/80 text-[#002B49] flex items-center justify-center mb-3" aria-hidden="true">

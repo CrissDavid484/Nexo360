@@ -90,6 +90,15 @@
   --transition-fast: 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
   --transition-default: 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
   --transition-slow: 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Escala fluida adaptativa (clamp con rem para respetar escalado de accesibilidad) */
+  --nexo-container-max: 1600px;
+  --nexo-container-px: clamp(1rem, 2.5vw, 2.5rem);
+  --nexo-section-py: clamp(2.25rem, 4vw, 3.75rem);
+  --nexo-section-gap: clamp(1.75rem, 3vw, 3rem);
+  --nexo-hero-title: clamp(1.75rem, 2.4vw + 0.9rem, 2.75rem);
+  --nexo-banner-title: clamp(1.5rem, 1.8vw + 0.85rem, 2.25rem);
+  --nexo-section-title: clamp(1.125rem, 0.9vw + 0.85rem, 1.5rem);
 }
 
 /* Alto Contraste — sobreecritura de variables */
@@ -169,11 +178,44 @@ html.high-contrast *::-webkit-scrollbar-thumb {
 }
 
 /* 2. Reglas de Presentación Visual Ergonómica (Baja sobrecarga sensorial) */
+html,
+body,
+#root {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   background-color: #F7F8FA;
   color: #0F172A;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.nexo-fluid-container {
+  width: 100%;
+  max-width: var(--nexo-container-max);
+  margin-inline: auto;
+}
+
+.nexo-fluid-px {
+  padding-inline: var(--nexo-container-px);
+}
+
+.nexo-fluid-section-py {
+  padding-block: var(--nexo-section-py);
+}
+
+.nexo-fluid-hero-title {
+  font-size: var(--nexo-hero-title);
+}
+
+.nexo-fluid-banner-title {
+  font-size: var(--nexo-banner-title);
+}
+
+.nexo-fluid-section-title {
+  font-size: var(--nexo-section-title);
 }
 
 /* Desactivar botón nativo de cancelar y limpiar en inputs de búsqueda (Edge, Chrome, Safari) para evitar dobles 'X' */
@@ -631,16 +673,38 @@ html.high-contrast .nexo-spotlight-beam input {
 
 html.high-contrast .bg-\[\#001B2E\] svg,
 html.high-contrast .bg-\[\#001B2E\] .text-\[\#FFB800\],
-html.high-contrast .text-\[\#FFB800\] {
-  color: #FFB81C !important;
+html.high-contrast .text-\[\#FFB800\],
+html.high-contrast .nexo-category-icon,
+html.high-contrast .nexo-category-icon svg {
+  color: #FFB800 !important;
+}
+
+html.high-contrast a:not([class*="bg-"]),
+html.high-contrast .nexo-text-link,
+html.high-contrast .nexo-text-link-on-dark {
+  color: #FFB800 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 4px !important;
 }
 
 html.high-contrast .text-\[\#001B2E\] {
   color: #FFFFFF !important;
 }
 
-/* Campos de búsqueda y formularios en Alto Contraste (excluyendo el checkbox oculto de theme-switch) */
-html.high-contrast input:not(.theme-switch__checkbox):not(.sr-only),
+.nexo-search-input,
+.nexo-search-input:focus,
+.nexo-search-input:focus-visible,
+html.high-contrast .nexo-search-input,
+html.high-contrast .nexo-search-input:focus,
+html.high-contrast .nexo-search-input:focus-visible {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+
+/* Campos de búsqueda y formularios en Alto Contraste (excluyendo el checkbox oculto de theme-switch y .nexo-search-input) */
+html.high-contrast input:not(.theme-switch__checkbox):not(.sr-only):not(.nexo-search-input),
 html.high-contrast select,
 html.high-contrast textarea {
   background-color: #070B12 !important;
@@ -654,7 +718,7 @@ html.high-contrast textarea::placeholder {
   opacity: 1 !important;
 }
 
-html.high-contrast input:not(.theme-switch__checkbox):not(.sr-only):focus,
+html.high-contrast input:not(.theme-switch__checkbox):not(.sr-only):not(.nexo-search-input):focus,
 html.high-contrast select:focus,
 html.high-contrast textarea:focus {
   background-color: #05080F !important;
@@ -753,7 +817,9 @@ html.high-contrast .nexo-article-prose td {
 }
 
 html.high-contrast .nexo-article-prose a {
-  color: #FFB81C !important;
+  color: #FFB800 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 4px !important;
 }
 
 html.high-contrast .nexo-article-prose th {
@@ -1851,6 +1917,19 @@ html.nexo-vt-shared::view-transition-group(nexo-guide-title) {
   animation: nexoModalBodyEnter 210ms ease-out both;
 }
 
+.nexo-mobile-drawer {
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nexo-mobile-drawer-panel {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (hover: hover) and (pointer: fine) {
   html:not(.reduced-motion) .nexo-dock .nexo-dock-item {
     transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1882,6 +1961,8 @@ html.nexo-vt-shared::view-transition-group(nexo-guide-title) {
 
 html.reduced-motion .nexo-view-crossfade,
 html.reduced-motion .nexo-modal-body-enter,
+html.reduced-motion .nexo-mobile-drawer,
+html.reduced-motion .nexo-mobile-drawer-panel,
 html.reduced-motion .duoc-banner-metallic,
 html.reduced-motion .nexo-dock .nexo-dock-item,
 html.reduced-motion::view-transition-old(root),
@@ -1900,6 +1981,8 @@ html.reduced-motion::view-transition-group(nexo-guide-title) {
 
   .nexo-view-crossfade,
   .nexo-modal-body-enter,
+  .nexo-mobile-drawer,
+  .nexo-mobile-drawer-panel,
   .duoc-banner-metallic,
   .nexo-dock .nexo-dock-item,
   ::view-transition-old(root),

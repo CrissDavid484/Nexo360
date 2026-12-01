@@ -265,7 +265,7 @@ export const ModuleModal = ({
                   [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ul]:my-3
                   [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_ol]:my-3
                   [&_li]:leading-relaxed
-                  [&_a]:text-[#002B49] [&_a]:underline [&_a]:font-semibold hover:[&_a]:text-[#FFB81C]
+                  [&_a]:text-[#002B49] hover:[&_a]:text-[#004473] dark:[&_a]:text-sky-300 dark:hover:[&_a]:text-sky-200 [&_a]:underline [&_a]:underline-offset-4 [&_a]:font-medium
                   [&_table]:w-full [&_table]:my-3 [&_table]:border [&_table]:border-slate-200 [&_table]:rounded-lg
                   [&_th]:bg-slate-100 [&_th]:p-2.5 [&_th]:text-left [&_th]:font-bold [&_th]:border-b [&_th]:border-slate-200
                   [&_td]:p-2.5 [&_td]:border-b [&_td]:border-slate-100

@@ -1014,18 +1014,18 @@ export const TomaRamosSimulator = ({ onExit }) => {
       className="space-y-8 pb-10 w-full max-w-full"
     >
       {/* Banda Hero Estandarizada con Degradado Metalizado Duoc */}
-      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[216px] lg:min-h-[228px] flex flex-col justify-center px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
+      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[250px] md:min-h-[236px] flex flex-col justify-between px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-3xl">
+        <div className="nexo-fluid-container relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-3xl min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
               <p className="text-xs font-semibold text-slate-200">
                 Vida académica — Sede Alameda
               </p>
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            <h1 className="nexo-fluid-banner-title font-extrabold tracking-tight text-white leading-tight">
               Inscripción y modificación de asignaturas (Toma de Ramos)
             </h1>
             <p className="text-xs sm:text-sm text-slate-200 max-w-3xl leading-relaxed">
@@ -1072,7 +1072,7 @@ export const TomaRamosSimulator = ({ onExit }) => {
       {/* 1. SECCIÓN SUPERIOR: VIDEO A LA IZQUIERDA + INSTRUCCIONES DERECHA */}
       <div
         ref={topGuideRef}
-        className="bg-white rounded-xl border border-slate-200 overflow-hidden"
+        className="nexo-fluid-container bg-white rounded-xl border border-slate-200 overflow-hidden"
       >
         <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 space-y-3">
@@ -1111,7 +1111,7 @@ export const TomaRamosSimulator = ({ onExit }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 {...getVoiceProps('Ver video tutorial en YouTube')}
-                className="text-xs font-semibold text-[#002B49] hover:underline inline-flex items-center gap-1"
+                className="nexo-text-link text-xs font-medium text-[#002B49] hover:text-[#004473] dark:text-sky-300 dark:hover:text-sky-200 underline underline-offset-4 inline-flex items-center gap-1 transition-colors"
               >
                 <span>Ver en YouTube</span>
                 <span className="sr-only"> (abre en nueva pestaña)</span>
@@ -1190,8 +1190,112 @@ export const TomaRamosSimulator = ({ onExit }) => {
         </div>
       </div>
 
+      {/* 1.5 GUÍA RÁPIDA EN 3 PASOS + ESTADO DE PRÁCTICA */}
+      <div className="nexo-fluid-container bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 bg-[#F7F8FA] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm sm:text-base font-bold text-[#001B2E]">
+              Cómo usar el simulador en 3 pasos
+            </h2>
+            <p className="text-xs text-slate-600">
+              Sigue este orden para practicar tu inscripción de asignaturas con claridad.
+            </p>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border self-start sm:self-auto ${
+              topeHorarioError
+                ? 'bg-rose-50 text-rose-800 border-rose-300'
+                : 'bg-emerald-50 text-emerald-800 border-emerald-300'
+            }`}
+          >
+            {topeHorarioError ? (
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>{topeHorarioError ? 'Tope detectado' : 'Sin tope horario'}</span>
+          </span>
+        </div>
+
+        <ol className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+          {[
+            {
+              num: 1,
+              title: '1. Revisa tus ramos y jornada',
+              desc: 'Confirma tu carrera, jornada diurna o vespertina y asignaturas habilitadas antes de elegir secciones.',
+              active: step === 'valida',
+              done: step !== 'valida',
+            },
+            {
+              num: 2,
+              title: '2. Selecciona secciones sin tope de horario',
+              desc: 'Haz clic en la primera columna de cada ramo y elige una sección con cupos libres y sin choques.',
+              active: step === 'inscripcion',
+              done: step === 'estados' || step === 'confirmado' || step === 'boletin',
+            },
+            {
+              num: 3,
+              title: '3. Revisa tu horario y guarda la práctica',
+              desc: 'Avanza con "Siguiente ▶", confirma en "Inscribir" y verifica tu horario semanal y boletín.',
+              active: step === 'estados' || step === 'confirmado' || step === 'boletin',
+              done: isGrabado || step === 'boletin',
+            },
+          ].map((item) => (
+            <li
+              key={item.num}
+              className={`h-full min-w-0 p-4 sm:p-5 flex flex-col justify-between space-y-1 transition-colors ${
+                item.active ? 'bg-amber-50/60' : 'bg-white'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs sm:text-sm font-bold text-[#001B2E]">
+                  {item.title}
+                </span>
+                {item.done ? (
+                  <span className="text-[11px] font-semibold text-emerald-800">Listo</span>
+                ) : item.active ? (
+                  <span className="text-[11px] font-semibold text-[#002B49]">Paso actual</span>
+                ) : null}
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="px-5 py-3 border-t border-slate-200 bg-slate-50/70 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <span className="text-slate-500 block">Asignaturas disponibles</span>
+            <strong className="text-slate-900 font-bold tabular-nums">
+              {asignaturasParaTomar.length} ramos
+            </strong>
+          </div>
+          <div>
+            <span className="text-slate-500 block">Horario semanal</span>
+            <strong className="text-slate-900 font-bold tabular-nums">
+              {allCurrentCourses.length} inscritos/seleccionados
+            </strong>
+          </div>
+          <div>
+            <span className="text-slate-500 block">Resumen de créditos</span>
+            <strong className="text-slate-900 font-bold tabular-nums">
+              {totalCreditosInscritos + totalCreditosSeleccionados} créditos totales
+            </strong>
+          </div>
+          <div>
+            <span className="text-slate-500 block">Validación horaria</span>
+            <strong
+              className={`font-bold ${
+                topeHorarioError ? 'text-rose-700' : 'text-emerald-800'
+              }`}
+            >
+              {topeHorarioError ? 'Tope detectado' : 'Sin tope horario'}
+            </strong>
+          </div>
+        </div>
+      </div>
+
       {/* 2. CONTENEDOR DEL SIMULADOR SAP SICOL + HOJA DE RUTA LATERAL */}
-      <div className="flex flex-col lg:flex-row items-start gap-4">
+      <div className="nexo-fluid-container flex flex-col lg:flex-row items-start gap-4">
         <div
           ref={simulatorContainerRef}
           role="region"
@@ -1659,6 +1763,12 @@ export const TomaRamosSimulator = ({ onExit }) => {
                       <div className="lg:col-span-6 space-y-2">
                         {leftPanelView === 'lista' && (
                           <div className="space-y-2">
+                            <div className="flex items-center justify-between px-1 text-[11px] font-bold text-[#1B365D]">
+                              <span>Asignaturas disponibles ({asignaturasParaTomar.length})</span>
+                              <span className="text-slate-600 font-medium">
+                                Créditos: {totalCreditosInscritos + totalCreditosSeleccionados}
+                              </span>
+                            </div>
                             <div className="bg-white border border-[#91B1CC]">
                               <div className="overflow-x-auto max-h-[390px]">
                                 <table className="w-full text-left border-collapse min-w-[500px]">
@@ -1942,16 +2052,27 @@ export const TomaRamosSimulator = ({ onExit }) => {
                       {/* PANEL DERECHO */}
                       <div className="lg:col-span-6 space-y-4 pt-2">
                         <div className="border border-[#7DA2C5] bg-[#EBF2F8] p-2 relative">
-                          <div
-                            className="inline-flex items-center gap-1.5 bg-gradient-to-b from-[#AFC7DD] to-[#95B2CE] border-t border-l border-r border-[#4C749A] text-[#1B365D] font-bold text-xs py-0.5 -mt-5 -ml-2 mb-1"
-                            style={{
-                              clipPath: 'polygon(12px 0%, 100% 0%, 100% 100%, 0% 100%)',
-                              paddingLeft: '16px',
-                              paddingRight: '14px',
-                            }}
-                          >
-                            <SapHorarioTabIcon className="w-3.5 h-3.5 shrink-0" />
-                            <span>Horario</span>
+                          <div className="flex items-center justify-between gap-2">
+                            <div
+                              className="inline-flex items-center gap-1.5 bg-gradient-to-b from-[#AFC7DD] to-[#95B2CE] border-t border-l border-r border-[#4C749A] text-[#1B365D] font-bold text-xs py-0.5 -mt-5 -ml-2 mb-1"
+                              style={{
+                                clipPath: 'polygon(12px 0%, 100% 0%, 100% 100%, 0% 100%)',
+                                paddingLeft: '16px',
+                                paddingRight: '14px',
+                              }}
+                            >
+                              <SapHorarioTabIcon className="w-3.5 h-3.5 shrink-0" />
+                              <span>Horario semanal</span>
+                            </div>
+                            <span
+                              className={`text-[11px] font-bold px-2 py-0.5 rounded border mb-1 ${
+                                topeHorarioError
+                                  ? 'bg-rose-50 text-rose-800 border-rose-300'
+                                  : 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                              }`}
+                            >
+                              {topeHorarioError ? 'Tope detectado' : 'Sin tope horario'}
+                            </span>
                           </div>
 
                           <div className="bg-white border border-[#90AFC9] overflow-x-auto max-h-[245px]">

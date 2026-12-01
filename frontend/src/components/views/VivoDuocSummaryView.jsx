@@ -169,11 +169,11 @@ export const VivoDuocSummaryView = () => {
   return (
     <section aria-labelledby="vivoduoc-view-title" className="space-y-8 w-full max-w-none">
       {/* 1. Banda Hero Estandarizada con Degradado Metalizado Duoc */}
-      <header className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[216px] lg:min-h-[228px] flex flex-col justify-center px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
+      <header className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[250px] md:min-h-[236px] flex flex-col justify-between px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-3xl">
+        <div className="nexo-fluid-container relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2.5 max-w-3xl min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
               <span className="text-xs font-semibold text-slate-200">
@@ -183,7 +183,7 @@ export const VivoDuocSummaryView = () => {
             <h2
               id="vivoduoc-view-title"
               {...getVoiceProps(`Guía y Manual de Botones de Experiencia Vivo para Duoc UC ${DEFAULT_CAMPUS}`)}
-              className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight"
+              className="nexo-fluid-banner-title font-extrabold tracking-tight text-white leading-tight"
             >
               Guía y Manual de Botones de Experiencia Vivo
             </h2>
@@ -209,7 +209,7 @@ export const VivoDuocSummaryView = () => {
       </header>
 
       {/* 2. Manual Interactivo de Botones y Servicios */}
-      <section aria-labelledby="manual-servicios-heading" className="space-y-4">
+      <section aria-labelledby="manual-servicios-heading" className="nexo-fluid-container space-y-4">
         <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
           <div>
             <h3

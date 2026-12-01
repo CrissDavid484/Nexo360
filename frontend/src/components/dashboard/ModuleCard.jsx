@@ -56,13 +56,13 @@ export const ModuleCard = ({
           cardVoiceProps.onFocus(event);
         }
       }}
-      className="group relative w-full flex flex-col justify-between rounded-2xl bg-[#F7F8FA]/60 hover:bg-white p-6 text-left border border-slate-200/90 border-t-2 border-t-transparent hover:border-slate-300 hover:border-t-[#FFB800] focus-within:border-t-[#FFB800] hover:shadow-[0_14px_32px_-14px_rgba(0,27,46,0.14)] transition-all duration-200 motion-reduce:transition-none overflow-hidden"
+      className="group relative w-full h-full min-w-0 flex flex-col justify-between rounded-2xl bg-[#F7F8FA]/60 hover:bg-white p-6 text-left border border-slate-200/90 border-t-2 border-t-transparent hover:border-slate-300 hover:border-t-[#FFB800] focus-within:border-t-[#FFB800] hover:shadow-[0_14px_32px_-14px_rgba(0,27,46,0.14)] transition-all duration-200 motion-reduce:transition-none overflow-hidden"
     >
       <div className="w-full">
         {/* Cabecera limpia: Ícono institucional azul marino y contador monospace */}
         <div className="flex items-center justify-between gap-3 mb-4">
           <div
-            className="w-10 h-10 rounded-xl bg-[#002B49] text-[#FFB800] group-hover:bg-[#001B2E] flex items-center justify-center shrink-0 transition-colors duration-200 motion-reduce:transition-none shadow-xs"
+            className="nexo-category-icon w-10 h-10 rounded-xl bg-[#002B49] text-[#FFB800] group-hover:bg-[#001B2E] flex items-center justify-center shrink-0 transition-colors duration-200 motion-reduce:transition-none shadow-xs"
             aria-hidden="true"
           >
             <IconComponent className="w-5 h-5" aria-hidden="true" />
@@ -121,7 +121,7 @@ export const ModuleCard = ({
       </div>
 
       {/* Pie de tarjeta con botón de alto contraste */}
-      <div className="w-full pt-4 border-t border-slate-200/70 flex items-center justify-between gap-2">
+      <div className="w-full mt-auto pt-4 border-t border-slate-200/70 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => onSelect(category)}

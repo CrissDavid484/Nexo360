@@ -391,9 +391,9 @@ export const DashboardPage = () => {
             >
               <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+              <div className="nexo-fluid-container relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                 {/* Columna izquierda: Identidad editorial, H1 protagonista, Spotlight Search y accesos directos (7 columnas) */}
-                <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
+                <div className="lg:col-span-7 min-w-0 flex flex-col justify-between space-y-6">
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5 mb-3">
                       <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
@@ -408,7 +408,7 @@ export const DashboardPage = () => {
                     <h1
                       id="main-summary-heading"
                       {...getVoiceProps(`Bienvenido a Nexo360, ${userName}. Duoc UC ${userCampus}, Portal de Orientación Estudiantil`)}
-                      className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-white leading-[1.08] text-left"
+                      className="nexo-fluid-hero-title font-extrabold tracking-tight text-white leading-[1.08] text-left"
                     >
                       Bienvenido a Nexo360, {userName}
                     </h1>
@@ -480,8 +480,8 @@ export const DashboardPage = () => {
                   </nav>
                 </div>
 
-                {/* Columna derecha: Calendario Académico 2026 elevado en blanco (5 columnas) */}
-                <div className="lg:col-span-5 flex flex-col justify-start">
+                {/* Columna derecha: Calendario Académico elevado en blanco (5 columnas) */}
+                <div className="lg:col-span-5 min-w-0 flex flex-col justify-start">
                   <div className="rounded-2xl bg-white text-slate-900 p-1.5 border border-white/10 shadow-2xl shadow-black/25">
                     <AcademicMonthCalendar />
                   </div>
@@ -490,7 +490,7 @@ export const DashboardPage = () => {
             </section>
 
             {/* BANDA 2: RESULTADOS DE BÚSQUEDA + GUÍAS DESTACADAS + CONSULTAS RÁPIDAS (#F7F8FA) */}
-            <div className="py-12 lg:py-14 space-y-12">
+            <div className="nexo-fluid-container nexo-fluid-section-py space-y-12">
 
             {/* RESULTADOS DIRECTOS DE BÚSQUEDA */}
             {searchTerm.trim() !== '' && (
@@ -734,7 +734,7 @@ export const DashboardPage = () => {
                   <h2
                     id="promoted-articles-heading"
                     {...getVoiceProps('Guías destacadas basadas en el Centro de Ayuda de Duoc UC.')}
-                    className="text-lg sm:text-xl font-bold text-[#001B2E] tracking-tight text-left"
+                    className="nexo-fluid-section-title font-bold text-[#001B2E] tracking-tight text-left"
                   >
                     Guías destacadas
                   </h2>
@@ -748,7 +748,7 @@ export const DashboardPage = () => {
                   rel="noopener noreferrer"
                   aria-label="Ver portal oficial del Centro de Ayuda centroayuda.duoc.cl (abre en nueva pestaña)"
                   {...getVoiceProps('Ver portal de ayuda oficial')}
-                  className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#002B49] dark:text-sky-300 underline underline-offset-4 hover:text-[#001B2E] dark:hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+                  className="nexo-text-link hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#002B49] hover:text-[#004473] dark:text-sky-300 dark:hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
                 >
                   <span>centroayuda.duoc.cl</span>
                   <span className="sr-only"> (abre en nueva pestaña)</span>
@@ -757,7 +757,7 @@ export const DashboardPage = () => {
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {PROMOTED_ARTICLES[0] && (
-                  <article className="lg:col-span-6 bg-[#001B2E] text-white rounded-2xl p-6 sm:p-8 border border-[#002B49] flex flex-col justify-between gap-6 shadow-[0_14px_32px_-14px_rgba(0,27,46,0.35)]">
+                  <article className="lg:col-span-6 min-w-0 h-full bg-[#001B2E] text-white rounded-2xl p-6 sm:p-8 border border-[#002B49] flex flex-col justify-between gap-6 shadow-[0_14px_32px_-14px_rgba(0,27,46,0.35)]">
                     <div className="space-y-3">
                       <span className="inline-block font-mono text-[11px] font-bold tracking-wider text-[#FFB800]">
                         01 · {PROMOTED_ARTICLES[0].badge}
@@ -770,7 +770,7 @@ export const DashboardPage = () => {
                       </p>
                     </div>
 
-                    <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                    <div className="mt-auto pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
                       <button
                         type="button"
                         onClick={() => handleOpenPromotedArticle(PROMOTED_ARTICLES[0])}
@@ -786,7 +786,7 @@ export const DashboardPage = () => {
                         rel="noopener noreferrer"
                         aria-label={`Ir al portal oficial de ${PROMOTED_ARTICLES[0].title} (abre en nueva pestaña)`}
                         {...getVoiceProps(`Ir al artículo oficial: ${PROMOTED_ARTICLES[0].title}`)}
-                        className="text-xs font-medium text-slate-200 hover:text-[#FFB800] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm inline-flex items-center gap-1 transition-colors"
+                        className="nexo-text-link-on-dark text-xs font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm inline-flex items-center gap-1 transition-colors"
                       >
                         <span>Ir al portal oficial</span>
                         <span className="sr-only"> (abre en nueva pestaña)</span>
@@ -795,7 +795,7 @@ export const DashboardPage = () => {
                   </article>
                 )}
 
-                <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl divide-y divide-slate-200/80 flex flex-col justify-between">
+                <div className="lg:col-span-6 min-w-0 h-full bg-white border border-slate-200/90 rounded-2xl divide-y divide-slate-200/80 flex flex-col justify-between">
                   {PROMOTED_ARTICLES.slice(1).map((promoted, idx) => (
                     <article
                       key={promoted.id}
@@ -813,7 +813,7 @@ export const DashboardPage = () => {
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                      <div className="mt-auto pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => handleOpenPromotedArticle(promoted)}
@@ -829,7 +829,7 @@ export const DashboardPage = () => {
                           rel="noopener noreferrer"
                           aria-label={`Ir al portal oficial de ${promoted.title} (abre en nueva pestaña)`}
                           {...getVoiceProps(`Ir al artículo oficial: ${promoted.title}`)}
-                          className="text-xs font-medium text-[#002B49] dark:text-sky-300 underline underline-offset-4 hover:text-[#001B2E] dark:hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm inline-flex items-center gap-1 transition-colors"
+                          className="nexo-text-link text-xs font-medium text-[#002B49] hover:text-[#004473] dark:text-sky-300 dark:hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm inline-flex items-center gap-1 transition-colors"
                         >
                           <span>Ir al portal oficial</span>
                           <span className="sr-only"> (abre en nueva pestaña)</span>
@@ -847,7 +847,7 @@ export const DashboardPage = () => {
                 <h2
                   id="intent-shortcuts-heading"
                   {...getVoiceProps('Consultas rápidas. Elige una situación para ver directamente los requisitos y pasos a seguir.')}
-                  className="text-lg sm:text-xl font-bold text-[#001B2E] tracking-tight"
+                  className="nexo-fluid-section-title font-bold text-[#001B2E] tracking-tight"
                 >
                   Consultas rápidas
                 </h2>
@@ -856,7 +856,7 @@ export const DashboardPage = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 bg-white border border-slate-200/90 rounded-2xl overflow-hidden">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 bg-white border border-slate-200/90 rounded-2xl overflow-hidden">
                 {INTENT_SHORTCUTS.map((shortcut, idx) => {
                   const IconComp = INTENT_ICON_MAP[shortcut.iconName] || Compass;
                   const itemNumber = String(idx + 1).padStart(2, '0');
@@ -867,7 +867,7 @@ export const DashboardPage = () => {
                       onClick={() => handleSelectIntentShortcut(shortcut)}
                       aria-haspopup="dialog"
                       {...getVoiceProps(`${shortcut.question}. ${shortcut.subtitle}`)}
-                      className="relative p-5 sm:p-6 border-b border-r border-slate-200/80 hover:bg-[#F7F8FA] transition-colors motion-reduce:transition-none text-left flex flex-col justify-between group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                      className="relative h-full min-w-0 p-5 sm:p-6 border-b border-r border-slate-200/80 hover:bg-[#F7F8FA] transition-colors motion-reduce:transition-none text-left flex flex-col justify-between group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                     >
                       {/* Barra lateral izquierda dorada en hover/focus */}
                       <span
@@ -908,15 +908,16 @@ export const DashboardPage = () => {
             {/* BANDA 3: CATEGORÍAS DE AYUDA (FONDO BLANCO PURO DE ANCHO COMPLETO) */}
             <section
               aria-labelledby="modules-grid-heading"
-              className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 py-14 bg-white border-y border-slate-200/80 space-y-8"
+              className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 nexo-fluid-section-py bg-white border-y border-slate-200/80"
             >
+              <div className="nexo-fluid-container space-y-8">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2.5">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <h2
                       id="modules-grid-heading"
                       {...getVoiceProps('Categorías de ayuda. Explora por área o selecciona directamente uno de los trámites de cada tarjeta.')}
-                      className="text-lg sm:text-xl font-bold text-[#001B2E] tracking-tight"
+                      className="nexo-fluid-section-title font-bold text-[#001B2E] tracking-tight"
                     >
                       Categorías de ayuda
                     </h2>
@@ -1018,7 +1019,7 @@ export const DashboardPage = () => {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
                   {searchAnalysis.categories.map((category) => (
                     <ModuleCard
                       key={category.id}
@@ -1065,22 +1066,23 @@ export const DashboardPage = () => {
                   <span className="sr-only"> (abre en nueva pestaña)</span>
                 </a>
               </div>
+              </div>
             </section>
 
             {/* BANDA 4: PREGUNTAS FRECUENTES (FONDO #F1F5F9 EN 2 COLUMNAS DESKTOP) */}
             <section
               aria-labelledby="faqs-heading"
-              className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 py-14 bg-[#F1F5F9]"
+              className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 nexo-fluid-section-py bg-[#F1F5F9]"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="nexo-fluid-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 {/* Columna izquierda fija en desktop: título, descripción y CTA a centroayuda.duoc.cl */}
-                <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+                <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-24 space-y-4">
                   <div>
                     <span className="inline-block w-8 h-1 bg-[#FFB800] mb-3 rounded-full" aria-hidden="true" />
                     <h2
                       id="faqs-heading"
                       {...getVoiceProps('Preguntas frecuentes. Respuestas rápidas a las dudas más habituales del semestre.')}
-                      className="text-xl sm:text-2xl font-extrabold text-[#001B2E] tracking-tight"
+                      className="nexo-fluid-section-title font-extrabold text-[#001B2E] tracking-tight"
                     >
                       Preguntas frecuentes
                     </h2>
@@ -1102,7 +1104,7 @@ export const DashboardPage = () => {
                 </div>
 
                 {/* Columna derecha: acordeón limpio en tarjeta blanca con divisores */}
-                <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-200/80 px-5 sm:px-7 py-2 shadow-xs">
+                <div className="lg:col-span-8 min-w-0 bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-200/80 px-5 sm:px-7 py-2 shadow-xs">
                   {OFFICIAL_DUOC_FAQS.map((faq, idx) => {
                     const isOpen = faqExpanded === idx;
                     const buttonId = `faq-btn-${idx}`;
@@ -1415,7 +1417,7 @@ export const DashboardPage = () => {
           activeTab === 'centro-ayuda' ? 'mt-0' : 'mt-14'
         }`}
       >
-        <div className="w-full max-w-none grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        <div className="nexo-fluid-container grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
           {/* Col 1: Nexo360 — Sede Alameda + Ley N° 21.719 + base en www.duoc.cl */}
           <div className="space-y-2.5">
             <span className="font-bold text-white text-sm tracking-tight block">
@@ -1432,7 +1434,7 @@ export const DashboardPage = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Sitio web oficial www.duoc.cl (abre en nueva pestaña)"
-                className="font-semibold text-[#FFB800] underline underline-offset-4 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+                className="nexo-text-link-on-dark font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
               >
                 www.duoc.cl
                 <span className="sr-only"> (abre en nueva pestaña)</span>
@@ -1450,7 +1452,7 @@ export const DashboardPage = () => {
               <a
                 href="mailto:ayuda.alameda@duoc.cl"
                 {...getVoiceProps('Enviar correo a ayuda.alameda@duoc.cl')}
-                className="font-mono font-medium text-white underline underline-offset-4 hover:text-[#FFB800] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+                className="nexo-text-link-on-dark font-mono font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
               >
                 ayuda.alameda@duoc.cl
               </a>
@@ -1459,7 +1461,7 @@ export const DashboardPage = () => {
               Mesa de Servicios:{' '}
               <a
                 href="tel:+56233844555"
-                className="font-mono font-medium text-white underline underline-offset-4 hover:text-[#FFB800] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+                className="nexo-text-link-on-dark font-mono font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
               >
                 +56 2 3384 4555
               </a>
@@ -1471,7 +1473,7 @@ export const DashboardPage = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp institucional Duoc UC (abre en nueva pestaña)"
-                className="font-mono font-medium text-white underline underline-offset-4 hover:text-[#FFB800] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+                className="nexo-text-link-on-dark font-mono font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
               >
                 +56 2 3239 4230
                 <span className="sr-only"> (abre en nueva pestaña)</span>
