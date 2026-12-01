@@ -171,7 +171,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
   };
 
   const displayName = getStudentDisplayName(user);
-  const displayCampus = `Duoc UC · ${DEFAULT_CAMPUS}`;
+  const displayCampus = `Duoc UC — ${DEFAULT_CAMPUS}`;
 
   const userRole = (user?.role || '').toLowerCase();
   const isAdmin = userRole === 'admin' || userRole === 'administrador';

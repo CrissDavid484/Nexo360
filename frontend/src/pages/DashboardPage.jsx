@@ -36,9 +36,7 @@ import {
   FileText,
   Layers,
   Package,
-  GraduationCap,
   Globe,
-  X,
   Phone,
   Mail,
 } from 'lucide-react';
@@ -59,14 +57,6 @@ const PerfilView = lazyLoad(
 const VivoDuocSummaryView = lazyLoad(
   () => import('../components/views/VivoDuocSummaryView'),
   'VivoDuocSummaryView'
-);
-const AcademicDashboardSection = lazyLoad(
-  () => import('../components/dashboard/academic/AcademicDashboardSection'),
-  'AcademicDashboardSection'
-);
-const SatAttendanceSimulator = lazyLoad(
-  () => import('../components/admin/SatAttendanceSimulator'),
-  'SatAttendanceSimulator'
 );
 const TomaRamosSimulator = lazyLoad(
   () => import('../components/simulation/TomaRamosSimulator'),
@@ -221,8 +211,6 @@ export const DashboardPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [purposeFilter, setPurposeFilter] = useState('all');
   const [faqExpanded, setFaqExpanded] = useState(null);
-  const [vivoViewMode, setVivoViewMode] = useState('academic');
-  const [satSimulatorTarget, setSatSimulatorTarget] = useState(null);
 
   // Estado dinámico de categorías y sincronización con API pública de Centro de Ayuda (sin fallback silencioso)
   const [categories, setCategories] = useState([]);
@@ -276,7 +264,7 @@ export const DashboardPage = () => {
       'centro-ayuda': 'Centro de Ayuda y Preguntas Frecuentes | Nexo360 - Duoc UC Alameda',
       'toma-ramos': 'Simulador de Toma de Ramos | Nexo360 - Duoc UC Alameda',
       'biblioteca': 'Biblioteca Alameda | Nexo360 - Duoc UC Alameda',
-      'vivo-duoc': 'Experiencia Vivo Duoc | Nexo360 - Duoc UC Alameda',
+      'vivo-duoc': 'Experiencia Vivo — Manual y Guía de Servicios | Nexo360 - Duoc UC Alameda',
       'tickets': 'Servicios Digitales | Nexo360 - Duoc UC Alameda',
       'perfil': 'Mi Perfil Institucional PAEDIS | Nexo360 - Duoc UC Alameda',
       'admin-panel':
@@ -1247,71 +1235,8 @@ export const DashboardPage = () => {
           )}
 
           {activeTab === 'vivo-duoc' && (
-            <div className="flex flex-col">
-              {/* Barra horizontal plana de subvistas Experiencia Vivo */}
-              <div className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 bg-white border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-1" role="tablist" aria-label="Modo de visualización Experiencia Vivo">
-                  <button
-                    type="button"
-                    role="tab"
-                    id="tab-vivo-academic"
-                    aria-selected={vivoViewMode === 'academic'}
-                    aria-controls="panel-vivo-academic"
-                    onClick={() => setVivoViewMode('academic')}
-                    className={`min-h-[44px] min-w-[44px] px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 -mb-px flex items-center gap-2 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800] ${
-                      vivoViewMode === 'academic'
-                        ? 'border-[#002B49] text-[#001B2E] font-bold'
-                        : 'border-transparent text-slate-600 hover:text-[#001B2E] hover:border-slate-300'
-                    }`}
-                  >
-                    <GraduationCap
-                      className={`w-4 h-4 ${vivoViewMode === 'academic' ? 'text-[#002B49]' : 'text-slate-500'}`}
-                      aria-hidden="true"
-                    />
-                    <span>Mi Panel Académico</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    id="tab-vivo-manual"
-                    aria-selected={vivoViewMode === 'manual'}
-                    aria-controls="panel-vivo-manual"
-                    onClick={() => setVivoViewMode('manual')}
-                    className={`min-h-[44px] min-w-[44px] px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 -mb-px flex items-center gap-2 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800] ${
-                      vivoViewMode === 'manual'
-                        ? 'border-[#002B49] text-[#001B2E] font-bold'
-                        : 'border-transparent text-slate-600 hover:text-[#001B2E] hover:border-slate-300'
-                    }`}
-                  >
-                    <BookOpen
-                      className={`w-4 h-4 ${vivoViewMode === 'manual' ? 'text-[#002B49]' : 'text-slate-500'}`}
-                      aria-hidden="true"
-                    />
-                    <span>Manual y Guía de Servicios</span>
-                  </button>
-                </div>
-
-                <span className="text-xs text-slate-500 py-2 hidden md:inline">
-                  {vivoViewMode === 'academic'
-                    ? 'Datos oficiales y analítica en tiempo real'
-                    : 'Instrucciones y accesos directos al portal'}
-                </span>
-              </div>
-
-              {vivoViewMode === 'academic' ? (
-                <div id="panel-vivo-academic" role="tabpanel" aria-labelledby="tab-vivo-academic">
-                  <AcademicDashboardSection
-                    onNavigateToSat={(courseCode, courseName, courseData = {}) => setSatSimulatorTarget({ courseCode, courseName, ...courseData })}
-                    onNavigateToManual={() => setVivoViewMode('manual')}
-                    onNavigateToHelpCenter={() => handleTabChange('centro-ayuda')}
-                  />
-                </div>
-              ) : (
-                <div id="panel-vivo-manual" role="tabpanel" aria-labelledby="tab-vivo-manual">
-                  <VivoDuocSummaryView />
-                </div>
-              )}
+            <div>
+              <VivoDuocSummaryView />
             </div>
           )}
 
@@ -1365,50 +1290,6 @@ export const DashboardPage = () => {
             );
           }}
         />
-      )}
-
-      {/* Modal de Simulación SAT para Estudiantes */}
-      {satSimulatorTarget && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="sat-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
-        >
-          <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
-              <div>
-                <h2 id="sat-modal-title" className="text-xl font-bold text-[#002B49]">
-                  Simulador de Asistencia SAT
-                </h2>
-                <p className="text-xs text-slate-500">
-                  {satSimulatorTarget.courseName || satSimulatorTarget.courseCode || 'Proyección de Asistencia'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSatSimulatorTarget(null)}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-                aria-label="Cerrar simulador"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <Suspense fallback={<div className="p-8 text-center text-slate-500">Cargando simulador...</div>}>
-              <SatAttendanceSimulator
-                course={{
-                  courseCode: satSimulatorTarget.courseCode,
-                  courseName: satSimulatorTarget.courseName,
-                  totalSessions: satSimulatorTarget.totalSessions,
-                  attendedSessions: satSimulatorTarget.attendedSessions,
-                  minAttendanceRequired: satSimulatorTarget.minAttendanceRequired || 70,
-                }}
-                student={user}
-              />
-            </Suspense>
-          </div>
-        </div>
       )}
 
       {/* BANDA 5: PIE DE PÁGINA INSTITUCIONAL DUOC UC - SEDE ALAMEDA */}

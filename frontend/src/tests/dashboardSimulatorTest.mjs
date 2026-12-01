@@ -43,8 +43,8 @@ assert.ok(
   'DashboardPage must have dynamic student greeting'
 );
 assert.ok(
-  dashboardContent.includes('GraduationCap'),
-  'DashboardPage must properly import and use GraduationCap'
+  dashboardContent.includes('VivoDuocSummaryView'),
+  'DashboardPage must render VivoDuocSummaryView directly for Experiencia Vivo'
 );
 console.log('✓ Test 3: Dashboard greeting and simulator access control modal verified');
 
