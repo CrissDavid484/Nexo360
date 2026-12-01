@@ -266,11 +266,16 @@ function buildMimeMessage({ from, to, subject, text, html }) {
 function parseAuthMechanisms(ehloRaw = '') {
   const mechanisms = new Set();
   for (const line of String(ehloRaw || '').split(/\r?\n/)) {
-    const match = /^\d{3}[-\s]AUTH[\s=]+(.+)$/i.exec(line.trim());
-    if (match) {
-      for (const mech of match[1].trim().split(/\s+/)) {
-        if (mech) mechanisms.add(mech.toUpperCase());
-      }
+    const trimmed = line.trim();
+    if (!/^\d{3}[-\s]AUTH[\s=]/i.test(trimmed)) continue;
+    let start = 8;
+    while (start < trimmed.length && (trimmed[start] === '=' || /\s/.test(trimmed[start]))) {
+      start += 1;
+    }
+    const payload = trimmed.slice(start);
+    if (!payload) continue;
+    for (const mech of payload.split(/\s+/)) {
+      if (mech) mechanisms.add(mech.toUpperCase());
     }
   }
   return mechanisms;

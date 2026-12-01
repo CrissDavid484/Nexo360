@@ -37,7 +37,7 @@ function withEnv(overrides, fn) {
     });
 }
 
-function createLoopbackSmtpServer({ authMethods = 'PLAIN LOGIN' } = {}) {
+function createLoopbackSmtpServer({ authMethods = 'PLAIN LOGIN', authLine = '' } = {}) {
   const receivedCommands = [];
   let receivedData = '';
   let loginStep = 0;
@@ -81,7 +81,8 @@ function createLoopbackSmtpServer({ authMethods = 'PLAIN LOGIN' } = {}) {
 
         const upper = line.toUpperCase();
         if (upper.startsWith('EHLO ')) {
-          socket.write(`250-localhost\r\n250 AUTH ${authMethods}\r\n`);
+          const ehloAuth = authLine || `250 AUTH ${authMethods}`;
+          socket.write(`250-localhost\r\n${ehloAuth}\r\n`);
         } else if (upper.startsWith('AUTH PLAIN ')) {
           socket.write('235 2.7.0 Authentication successful\r\n');
         } else if (upper === 'AUTH LOGIN') {
@@ -480,6 +481,33 @@ test('sendWelcomeEmail incluye contraseña inicial temporal vía SMTP y la enmas
         assert.equal(outboxItem.textPreview.includes(activationToken), false);
       }
     );
+  } finally {
+    await mockSmtp.close();
+  }
+});
+
+test('SmtpAdapter parsea AUTH =LOGIN en formato con signo igual sin backtracking', async () => {
+  const mockSmtp = await createLoopbackSmtpServer({ authLine: '250 AUTH =LOGIN' });
+
+  try {
+    const adapter = new SmtpAdapter({
+      host: '127.0.0.1',
+      port: mockSmtp.port,
+      secure: false,
+      user: 'eqlogin@smtp-brevo.com',
+      pass: 'eq_secret_pass',
+      from: 'Nexo360 <nexo360.soporte@gmail.com>',
+    });
+
+    const sendRes = await adapter.sendEmail({
+      to: 'estudiante@duocuc.cl',
+      subject: 'Prueba AUTH =LOGIN',
+      text: 'Cuerpo texto',
+      html: '<p>Cuerpo html</p>',
+    });
+    assert.equal(sendRes.success, true);
+    assert.equal(sendRes.deliveryState, SMTP_DELIVERY_STATES.ENVIADO_SMTP);
+    assert.ok(mockSmtp.getCommands().includes('AUTH LOGIN'));
   } finally {
     await mockSmtp.close();
   }

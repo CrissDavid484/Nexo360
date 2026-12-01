@@ -308,7 +308,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                     <div
                       role="menu"
                       aria-label="Submenú de simulaciones prácticas"
-                      className="nexo-glass-panel absolute left-0 mt-2 w-80 rounded-2xl border border-[#CBE0F2] p-2 z-50 animate-fade-in space-y-1"
+                      className="bg-white absolute left-0 mt-2 w-80 rounded-2xl border border-[#BFD5EA] shadow-[0_18px_38px_-10px_rgba(0,43,73,0.22)] p-2 z-50 animate-fade-in space-y-1"
                     >
                       <div className="px-3 py-1.5 border-b border-[#DCE8F4]">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
