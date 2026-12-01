@@ -1035,7 +1035,7 @@ export const TomaRamosSimulator = ({ onExit }) => {
             <div
               role="note"
               aria-label="Aviso legal de simulación formativa"
-              className="mt-2 p-3.5 rounded-xl border border-white/15 bg-white/10 text-slate-100 text-xs sm:text-sm font-medium flex items-start gap-2.5"
+              className="nexo-glass-on-dark mt-2 p-3.5 rounded-xl border text-slate-100 text-xs sm:text-sm font-medium flex items-start gap-2.5"
             >
               <Info className="w-4 h-4 text-[#FFB800] shrink-0 mt-0.5" aria-hidden="true" />
               <span>
@@ -1060,7 +1060,7 @@ export const TomaRamosSimulator = ({ onExit }) => {
               target="_blank"
               rel="noopener noreferrer"
               {...getVoiceProps('Ir a Toma de Ramos Oficial en nueva pestaña')}
-              className="min-h-[44px] px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl font-bold text-xs sm:text-sm border border-white/20 flex items-center gap-2 transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+              className="nexo-glass-on-dark min-h-[44px] px-5 py-2.5 hover:bg-white/15 text-white rounded-xl font-bold text-xs sm:text-sm border flex items-center gap-2 transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
             >
               <span>Ir a Toma de Ramos Oficial</span>
               <span className="sr-only"> (abre en nueva pestaña)</span>
@@ -1072,7 +1072,7 @@ export const TomaRamosSimulator = ({ onExit }) => {
       {/* 1. SECCIÓN SUPERIOR: VIDEO A LA IZQUIERDA + INSTRUCCIONES DERECHA */}
       <div
         ref={topGuideRef}
-        className="nexo-fluid-container bg-white rounded-xl border border-slate-200 overflow-hidden"
+        className="nexo-fluid-container bg-white rounded-xl border border-[#D5E2EE] shadow-[0_2px_10px_-4px_rgba(0,43,73,0.06)] overflow-hidden"
       >
         <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 space-y-3">
@@ -1191,8 +1191,8 @@ export const TomaRamosSimulator = ({ onExit }) => {
       </div>
 
       {/* 1.5 GUÍA RÁPIDA EN 3 PASOS + ESTADO DE PRÁCTICA */}
-      <div className="nexo-fluid-container bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 bg-[#F7F8FA] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="nexo-fluid-container bg-white rounded-xl border border-[#D5E2EE] shadow-[0_2px_10px_-4px_rgba(0,43,73,0.06)] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#D5E2EE] bg-[#F2F7FC] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-sm sm:text-base font-bold text-[#001B2E]">
               Cómo usar el simulador en 3 pasos

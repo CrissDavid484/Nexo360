@@ -964,6 +964,7 @@ async function dispatchWelcomeAndLogs({
   roleLabel,
   activationToken,
   activationUrl,
+  initialPassword,
 }) {
   let emailResult = { delivered: false, deliveryMode: 'fallback', devPreview: null };
   try {
@@ -973,9 +974,22 @@ async function dispatchWelcomeAndLogs({
       activationUrl,
       activationToken,
       roleLabel,
+      initialPassword,
     });
-  } catch {
-    console.warn('[AdminController] No se pudo enviar el correo de bienvenida.');
+    if (emailResult.delivered) {
+      console.log(
+        `[AdminController] Correo de bienvenida procesado para ${email} (modo=${emailResult.deliveryMode}).`
+      );
+    } else {
+      console.error(
+        `[AdminController] Correo de bienvenida no entregado para ${email} (modo=${emailResult.deliveryMode}).`
+      );
+    }
+  } catch (err) {
+    console.error(
+      '[AdminController] No se pudo enviar el correo de bienvenida:',
+      err?.message || err
+    );
   }
 
   await logAdminAction(reqUser, {
@@ -1033,6 +1047,7 @@ exports.createStudent = async (req, res) => {
     }
 
     let hashedPassword;
+    let initialPassword = null;
     let mustChangePassword;
     let isActivated;
     let activationToken = null;
@@ -1054,23 +1069,20 @@ exports.createStudent = async (req, res) => {
         body.mustChangePassword !== undefined ? Boolean(body.mustChangePassword) : true;
       isActivated = true;
     } else {
-      // Prioridad P0: Sustituir generateInitialPassword por token criptográfico de activación de un solo uso
+      // Prioridad P0: Sustituir generateInitialPassword por contraseña temporal aleatoria enviada por correo + token de activación
       // Se mantiene generateInitialPassword disponible para compatibilidad interna y verificación de contratos.
       activationToken = crypto.randomBytes(32).toString('hex');
       activationTokenHash = crypto.createHash('sha256').update(activationToken).digest('hex');
       activationTokenExpiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000); // 48 horas
 
-      const unusablePassword = crypto.randomBytes(32).toString('hex');
+      initialPassword = authService.generateRandomTempPassword();
       const salt = await bcrypt.genSalt(10);
-      hashedPassword = await bcrypt.hash(unusablePassword, salt);
+      hashedPassword = await bcrypt.hash(initialPassword, salt);
       mustChangePassword = true;
-      isActivated = false;
+      isActivated = true;
     }
 
-    let frontendBase = process.env.FRONTEND_URL || 'http://localhost:5173';
-    if (process.env.NODE_ENV === 'production' && !frontendBase.startsWith('https://')) {
-      frontendBase = frontendBase.replace(/^http:\/\//i, 'https://');
-    }
+    const frontendBase = emailService.getAppPublicUrl();
     const activationUrl = activationToken
       ? `${frontendBase}/activar-cuenta?token=${activationToken}`
       : null;
@@ -1149,6 +1161,7 @@ exports.createStudent = async (req, res) => {
       roleLabel: newUserData.roleLabel,
       activationToken,
       activationUrl,
+      initialPassword,
     });
 
     return res.status(201).json({
@@ -1159,11 +1172,12 @@ exports.createStudent = async (req, res) => {
       ...(activationToken
         ? {
             activation: {
-              token: activationToken,
-              activationUrl,
+              ...(process.env.NODE_ENV !== 'production'
+                ? { token: activationToken, activationUrl }
+                : {}),
               expiresAt: activationTokenExpiresAt,
               message:
-                'Cuenta creada pendiente de activación. El titular debe definir su contraseña mediante el enlace de activación.',
+                'Cuenta creada. Se envió la contraseña inicial temporal y el enlace de activación al correo del titular.',
             },
           }
         : {}),

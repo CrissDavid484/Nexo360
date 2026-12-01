@@ -644,14 +644,14 @@ export const ModuleModal = ({
       aria-modal="true"
       aria-labelledby="modal-title"
       aria-describedby="modal-description"
-      className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-start sm:items-center justify-center p-3 pb-20 sm:p-6 sm:pb-4"
+      className="nexo-glass-backdrop fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-3 pb-20 sm:p-6 sm:pb-4"
     >
       <div
         ref={modalRef}
-        className="relative w-full max-w-4xl bg-white rounded-2xl shadow-xl border border-slate-300 overflow-hidden flex flex-col max-h-[calc(100dvh-7.5rem)] sm:max-h-[92vh] my-0 sm:my-auto"
+        className="nexo-glass-modal relative w-full max-w-4xl rounded-2xl border overflow-hidden flex flex-col max-h-[calc(100dvh-7.5rem)] sm:max-h-[92vh] my-0 sm:my-auto"
       >
         {/* Cabecera institucional limpia y calmada */}
-        <header className="bg-white text-slate-900 px-4 py-3 sm:px-8 sm:py-5 flex items-start justify-between border-b border-slate-200 shrink-0">
+        <header className="nexo-glass-header text-slate-900 px-4 py-3 sm:px-8 sm:py-5 flex items-start justify-between border-b shrink-0">
           <div className="pr-2 min-w-0 flex-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#002B49] block mb-1 truncate sm:whitespace-normal">
               {eyebrow}
@@ -678,19 +678,19 @@ export const ModuleModal = ({
             onClick={onClose}
             aria-label="Cerrar ventana"
             {...getVoiceProps('Cerrar ventana')}
-            className="min-h-[40px] min-w-[40px] p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors ml-3 sm:ml-4 shrink-0 flex items-center justify-center"
+            className="min-h-[40px] min-w-[40px] p-2 text-slate-500 hover:text-[#001B2E] hover:bg-[#EAF2FA] rounded-xl transition-colors ml-3 sm:ml-4 shrink-0 flex items-center justify-center"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </header>
 
         {/* CUERPO DEL MODAL */}
-        <div className={`flex-1 min-h-0 flex flex-col overflow-hidden ${!reducedMotion ? 'nexo-modal-body-enter' : ''}`}>
+        <div className={`bg-white flex-1 min-h-0 flex flex-col overflow-hidden ${!reducedMotion ? 'nexo-modal-body-enter' : ''}`}>
           {renderModalBody()}
         </div>
 
         {/* Pie del Modal */}
-        <footer className="bg-slate-50 px-4 py-2.5 sm:px-8 sm:py-3.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-xs text-slate-500 shrink-0">
+        <footer className="nexo-glass-footer px-4 py-2.5 sm:px-8 sm:py-3.5 border-t flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-xs text-slate-600 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <Info className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
             <span className="truncate sm:whitespace-normal">Centro de Ayuda — Duoc UC - Sede Alameda</span>

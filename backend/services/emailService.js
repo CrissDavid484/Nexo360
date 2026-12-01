@@ -1,8 +1,14 @@
-const net = require('node:net');
-const tls = require('node:tls');
+const {
+  SmtpAdapter,
+  SMTP_DELIVERY_STATES,
+  sendViaSmtp,
+  stripHeaderNewlines,
+  DEFAULT_FROM_ADDRESS,
+} = require('./adapters/smtpAdapter');
 
 const MAX_OUTBOX_ITEMS = 50;
-const SMTP_TIMEOUT_MS = 5000;
+const WEBHOOK_TIMEOUT_MS = 10000;
+const SUPPORT_EMAIL = 'nexo360.soporte@gmail.com';
 const outbox = [];
 
 /**
@@ -15,13 +21,6 @@ function escapeHtml(value = '') {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-/**
- * Elimina saltos de línea para prevenir inyección de cabeceras SMTP (CRLF).
- */
-function stripHeaderNewlines(value = '') {
-  return String(value || '').replace(/[\r\n]+/g, ' ').trim();
 }
 
 /**
@@ -43,6 +42,9 @@ function getAppPublicUrl() {
   while (clean.endsWith('/')) {
     clean = clean.slice(0, -1);
   }
+  if (process.env.NODE_ENV === 'production' && !clean.startsWith('https://')) {
+    clean = clean.replace(/^http:\/\//i, 'https://');
+  }
   return clean;
 }
 
@@ -57,8 +59,14 @@ function buildResetUrl(email, resetToken) {
 }
 
 function maskSecretInPreview(text = '', secret = '') {
-  if (!secret) return text;
-  return String(text || '').split(String(secret)).join('***');
+  const secrets = Array.isArray(secret) ? secret : [secret];
+  let result = String(text || '');
+  for (const item of secrets) {
+    if (item) {
+      result = result.split(String(item)).join('***');
+    }
+  }
+  return result;
 }
 
 function recordOutboxEntry({
@@ -99,195 +107,83 @@ function buildSmtpConfig() {
   const user = String(process.env.SMTP_USER || '').trim();
   const pass = String(process.env.SMTP_PASS || '');
   const from = stripHeaderNewlines(
-    process.env.SMTP_FROM || 'Nexo360 Duoc UC <no-reply@nexo360.duoc.cl>'
+    process.env.MAIL_FROM || process.env.SMTP_FROM || DEFAULT_FROM_ADDRESS
   );
   return { host, port, secure, user, pass, from };
 }
 
-function extractAddressOnly(mailbox = '') {
-  const str = String(mailbox || '');
-  const start = str.indexOf('<');
-  const end = str.indexOf('>', start);
-  const addr = start !== -1 && end > start ? str.slice(start + 1, end) : str;
-  return stripHeaderNewlines(addr);
-}
+function renderInstitutionalEmailHtml({
+  title,
+  greeting,
+  paragraphs = [],
+  ctaLabel = '',
+  ctaUrl = '',
+  codeLabel = '',
+  codeValue = '',
+  footerNote = '',
+}) {
+  const safeTitle = escapeHtml(title);
+  const safeGreeting = escapeHtml(greeting);
+  const validCtaUrl = /^https?:\/\//i.test(String(ctaUrl || '').trim())
+    ? String(ctaUrl).trim()
+    : '';
+  const safeCtaUrl = escapeHtml(validCtaUrl);
+  const safeCtaLabel = escapeHtml(ctaLabel);
+  const safeCodeLabel = escapeHtml(codeLabel);
+  const safeCodeValue = escapeHtml(codeValue);
+  const safeFooter = escapeHtml(footerNote);
 
-function popSmtpReply(state) {
-  const lines = state.buffer.split('\r\n');
-  const completeLines = lines.slice(0, -1);
-  const lastCompleteIdx = completeLines.findLastIndex((line) => /^\d{3} /.test(line));
-  if (lastCompleteIdx === -1) return null;
+  const paragraphsHtml = paragraphs
+    .filter(Boolean)
+    .map(
+      (p) =>
+        `<p style="margin: 0 0 14px 0; color: #1e293b; font-size: 15px; line-height: 1.6;">${escapeHtml(p)}</p>`
+    )
+    .join('\n          ');
 
-  const replyLines = completeLines.slice(0, lastCompleteIdx + 1);
-  state.buffer = lines.slice(lastCompleteIdx + 1).join('\r\n');
-  const lastLine = replyLines[replyLines.length - 1];
-  return { code: Number(lastLine.slice(0, 3)), raw: replyLines.join('\n') };
-}
+  const ctaHtml =
+    validCtaUrl && safeCtaLabel
+      ? `
+          <div style="margin: 22px 0;">
+            <a href="${safeCtaUrl}" style="display: inline-block; background-color: #002B49; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 22px; border-radius: 8px;">${safeCtaLabel}</a>
+          </div>
+          <p style="margin: 0 0 16px 0; font-size: 12px; color: #64748b; line-height: 1.5; word-break: break-all;">Si el botón no abre, copia este enlace en tu navegador:<br /><a href="${safeCtaUrl}" style="color: #0055a5;">${safeCtaUrl}</a></p>`
+      : '';
 
-function createSmtpReader(socket) {
-  const state = { buffer: '', waiters: [] };
+  const codeHtml = safeCodeValue
+    ? `
+          <div style="margin: 18px 0; padding: 14px 16px; background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;">
+            <p style="margin: 0 0 6px 0; font-size: 12px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.04em;">${safeCodeLabel || 'Código de recuperación'}</p>
+            <p style="margin: 0; font-family: Consolas, Monaco, monospace; font-size: 14px; font-weight: 700; color: #002B49; word-break: break-all;">${safeCodeValue}</p>
+          </div>`
+    : '';
 
-  socket.on('data', (chunk) => {
-    state.buffer += chunk.toString('utf8');
-    while (state.waiters.length > 0) {
-      const reply = popSmtpReply(state);
-      if (!reply) break;
-      const waiter = state.waiters.shift();
-      waiter.resolve(reply);
-    }
-  });
-
-  return () =>
-    new Promise((resolve, reject) => {
-      const immediate = popSmtpReply(state);
-      if (immediate) {
-        resolve(immediate);
-        return;
-      }
-
-      const onError = () => {
-        socket.off('error', onError);
-        reject(new Error('SMTP connection closed'));
-      };
-      socket.once('error', onError);
-      state.waiters.push({
-        resolve: (res) => {
-          socket.off('error', onError);
-          resolve(res);
-        },
-      });
-    });
-}
-
-function writeSmtpCommand(socket, command, nextReply, expectedCodes) {
-  return new Promise((resolve, reject) => {
-    socket.write(`${command}\r\n`, 'utf8', () => {
-      nextReply()
-        .then((reply) => {
-          if (!expectedCodes.includes(reply.code)) {
-            reject(new Error('Unexpected SMTP status'));
-            return;
-          }
-          resolve(reply);
-        })
-        .catch(reject);
-    });
-  });
-}
-
-function connectSmtpSocket(config) {
-  return new Promise((resolve, reject) => {
-    const socket = config.secure
-      ? tls.connect({ host: config.host, port: config.port, servername: config.host })
-      : net.createConnection({ host: config.host, port: config.port });
-    const eventName = config.secure ? 'secureConnect' : 'connect';
-    socket.once(eventName, () => resolve(socket));
-    socket.setTimeout(SMTP_TIMEOUT_MS, () => {
-      socket.destroy(new Error('SMTP timeout'));
-    });
-    socket.once('error', reject);
-  });
-}
-
-function upgradeToStartTls(socket, host) {
-  return new Promise((resolve, reject) => {
-    const tlsSocket = tls.connect({ socket, servername: host });
-    tlsSocket.once('secureConnect', () => resolve(tlsSocket));
-    tlsSocket.setTimeout(SMTP_TIMEOUT_MS, () => {
-      tlsSocket.destroy(new Error('SMTP TLS timeout'));
-    });
-    tlsSocket.once('error', reject);
-  });
-}
-
-function buildMimeMessage({ from, to, subject, text, html }) {
-  const boundary = `nexo360_${Date.now().toString(36)}`;
-  const safeFrom = stripHeaderNewlines(from);
-  const safeTo = stripHeaderNewlines(to);
-  const safeSubject = stripHeaderNewlines(subject);
-  const dotStuff = (body) =>
-    String(body || '')
-      .replace(/\r?\n/g, '\r\n')
-      .replace(/^\./gm, '..');
-
-  return [
-    `From: ${safeFrom}`,
-    `To: ${safeTo}`,
-    `Subject: ${safeSubject}`,
-    'MIME-Version: 1.0',
-    `Content-Type: multipart/alternative; boundary="${boundary}"`,
-    '',
-    `--${boundary}`,
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: 8bit',
-    '',
-    dotStuff(text),
-    '',
-    `--${boundary}`,
-    'Content-Type: text/html; charset=UTF-8',
-    'Content-Transfer-Encoding: 8bit',
-    '',
-    dotStuff(html),
-    '',
-    `--${boundary}--`,
-  ].join('\r\n');
-}
-
-async function negotiateStartTls(socket, config, nextReply, ehloRaw) {
-  const isProd = process.env.NODE_ENV === 'production';
-  const requireTls = isProd || config.requireTls;
-  if (config.secure) {
-    return { activeSocket: socket, activeNextReply: nextReply };
-  }
-  if (!ehloRaw.toUpperCase().includes('STARTTLS')) {
-    if (requireTls) {
-      throw new Error('El servidor SMTP no soporta STARTTLS, pero el cifrado TLS es obligatorio en producción.');
-    }
-    return { activeSocket: socket, activeNextReply: nextReply };
-  }
-  await writeSmtpCommand(socket, 'STARTTLS', nextReply, [220]);
-  const tlsSocket = await upgradeToStartTls(socket, config.host);
-  const tlsReader = createSmtpReader(tlsSocket);
-  await writeSmtpCommand(tlsSocket, 'EHLO nexo360.local', tlsReader, [250]);
-  return { activeSocket: tlsSocket, activeNextReply: tlsReader };
-}
-
-async function sendViaSmtp(config, mail) {
-  let socket = await connectSmtpSocket(config);
-  try {
-    const initialReader = createSmtpReader(socket);
-    const greeting = await initialReader();
-    if (greeting.code !== 220) throw new Error('SMTP greeting rejected');
-
-    const ehlo = await writeSmtpCommand(socket, 'EHLO nexo360.local', initialReader, [250]);
-    const { activeSocket, activeNextReply } = await negotiateStartTls(
-      socket,
-      config,
-      initialReader,
-      ehlo.raw
-    );
-    socket = activeSocket;
-
-    if (config.user && config.pass) {
-      const isEncrypted = Boolean(config.secure || (socket instanceof tls.TLSSocket && socket.encrypted));
-      if (!isEncrypted && (process.env.NODE_ENV === 'production' || config.requireTls)) {
-        throw new Error('La autenticación SMTP requiere obligatoriamente una conexión cifrada (TLS o STARTTLS).');
-      }
-      const token = Buffer.from(`\0${config.user}\0${config.pass}`, 'utf8').toString('base64');
-      await writeSmtpCommand(socket, `AUTH PLAIN ${token}`, activeNextReply, [235]);
-    }
-
-    const fromAddr = extractAddressOnly(config.from);
-    const toAddr = extractAddressOnly(mail.to);
-    await writeSmtpCommand(socket, `MAIL FROM:<${fromAddr}>`, activeNextReply, [250]);
-    await writeSmtpCommand(socket, `RCPT TO:<${toAddr}>`, activeNextReply, [250, 251]);
-    await writeSmtpCommand(socket, 'DATA', activeNextReply, [354]);
-    const payload = buildMimeMessage({ from: config.from, ...mail });
-    await writeSmtpCommand(socket, `${payload}\r\n.`, activeNextReply, [250]);
-    await writeSmtpCommand(socket, 'QUIT', activeNextReply, [221, 250]).catch(() => {});
-  } finally {
-    if (!socket.destroyed) socket.destroy();
-  }
+  return `
+<!DOCTYPE html>
+<html lang="es">
+  <body style="margin: 0; padding: 24px 12px; background-color: #EEF2F6; font-family: Arial, Helvetica, sans-serif; color: #1e293b;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden;">
+      <tr>
+        <td style="background-color: #002B49; padding: 20px 28px; border-bottom: 4px solid #FFB81C;">
+          <p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 700; color: #FFB81C; letter-spacing: 0.04em;">NEXO360, DUOC UC SEDE ALAMEDA</p>
+          <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #ffffff; line-height: 1.3;">${safeTitle}</h1>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 26px 28px;">
+          <p style="margin: 0 0 14px 0; color: #0f172a; font-size: 15px; font-weight: 700;">${safeGreeting}</p>
+          ${paragraphsHtml}${ctaHtml}${codeHtml}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 16px 28px; background-color: #f8fafc; border-top: 1px solid #e2e8f0;">
+          <p style="margin: 0; font-size: 12px; color: #64748b; line-height: 1.5;">${safeFooter}</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+  `.trim();
 }
 
 async function sendViaWebhook(webhookUrl, mail) {
@@ -295,7 +191,7 @@ async function sendViaWebhook(webhookUrl, mail) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(mail),
-    signal: AbortSignal.timeout(SMTP_TIMEOUT_MS),
+    signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
   });
   if (!response.ok) {
     throw new Error('Webhook delivery rejected');
@@ -303,12 +199,45 @@ async function sendViaWebhook(webhookUrl, mail) {
 }
 
 async function tryExternalDelivery(smtpConfig, webhookUrl, mail) {
+  if (process.env.NODE_ENV === 'test' && process.env.ENABLE_SMTP_IN_TESTS !== 'true') {
+    return 'fallback';
+  }
+
   if (smtpConfig.host) {
+    if (smtpConfig.user && !smtpConfig.pass) {
+      console.error('[EmailService] SMTP_USER configurado sin SMTP_PASS; usando respaldo local hasta configurar la clave.');
+      return 'fallback';
+    }
+
+    if (smtpConfig.user) {
+      const adapter = new SmtpAdapter({
+        host: smtpConfig.host,
+        port: smtpConfig.port,
+        secure: smtpConfig.secure,
+        user: smtpConfig.user,
+        pass: smtpConfig.pass,
+        from: smtpConfig.from,
+      });
+      const res = await adapter.sendEmail({
+        to: mail.to,
+        subject: mail.subject,
+        text: mail.text,
+        html: mail.html,
+      });
+      if (res.deliveryState === SMTP_DELIVERY_STATES.ENVIADO_SMTP) {
+        console.log(`[EmailService] Correo enviado vía SMTP a ${maskEmail(mail.to)} (${smtpConfig.host}:${smtpConfig.port}).`);
+        return 'smtp';
+      }
+      console.error(`[EmailService] Entrega SMTP fallida a ${maskEmail(mail.to)} (${res.error || 'error desconocido'}); aplicando respaldo local.`);
+      return 'fallback';
+    }
+
     try {
       await sendViaSmtp(smtpConfig, mail);
+      console.log(`[EmailService] Correo enviado vía SMTP a ${maskEmail(mail.to)} (${smtpConfig.host}:${smtpConfig.port}).`);
       return 'smtp';
-    } catch {
-      console.warn('[EmailService] Entrega SMTP no disponible; aplicando respaldo local.');
+    } catch (err) {
+      console.error(`[EmailService] Entrega SMTP fallida a ${maskEmail(mail.to)} (${err?.message || 'error desconocido'}); aplicando respaldo local.`);
       return 'fallback';
     }
   }
@@ -316,9 +245,10 @@ async function tryExternalDelivery(smtpConfig, webhookUrl, mail) {
   if (webhookUrl) {
     try {
       await sendViaWebhook(webhookUrl, { from: smtpConfig.from, ...mail });
+      console.log(`[EmailService] Correo enviado vía webhook a ${maskEmail(mail.to)}.`);
       return 'smtp';
-    } catch {
-      console.warn('[EmailService] Webhook de correo no disponible; aplicando respaldo local.');
+    } catch (err) {
+      console.error(`[EmailService] Webhook de correo no disponible para ${maskEmail(mail.to)} (${err?.message || 'error desconocido'}); aplicando respaldo local.`);
       return 'fallback';
     }
   }
@@ -370,47 +300,118 @@ async function dispatchEmail({ to, subject, text, html, resetToken, resetUrl, se
 }
 
 /**
- * Envía el correo de bienvenida institucional con enlace de activación seguro (sin contraseñas predecibles).
+ * Envía el correo de bienvenida institucional: invitación a activar cuenta o confirmación tras activarla.
  */
-async function sendWelcomeEmail({ to, fullName, activationUrl, activationToken, resetToken, roleLabel, initialPassword }) {
-  const targetUrl = activationUrl || (resetToken ? buildResetUrl(to, resetToken) : '');
-  const safeName = escapeHtml(fullName || 'Usuario Duoc UC');
-  const safeRole = escapeHtml(roleLabel || 'Miembro Institucional');
-  const safeUrl = escapeHtml(targetUrl);
-  const subject = 'Bienvenido/a a Nexo360 Duoc UC — Activación de cuenta';
+async function sendWelcomeEmail({
+  to,
+  fullName,
+  activationUrl,
+  activationToken,
+  resetToken,
+  roleLabel,
+  initialPassword,
+  activated = false,
+}) {
+  const cleanTo = stripHeaderNewlines(to).toLowerCase();
+  const displayName = String(fullName || 'Usuario Duoc UC').trim();
+  const displayRole = String(roleLabel || 'Miembro Institucional').trim();
+  const targetUrl = activationUrl || (resetToken ? buildResetUrl(cleanTo, resetToken) : '');
+  const isActivatedConfirmation = activated || !targetUrl;
+
+  if (isActivatedConfirmation) {
+    const loginUrl = `${getAppPublicUrl()}/login`;
+    const includeInitialPassword = !activated && Boolean(initialPassword);
+    const subject = 'Bienvenido/a a Nexo360: tu cuenta ya está activa';
+    const title = 'Tu cuenta ya está activa';
+    const paragraphs = [
+      `Tu cuenta en Nexo360 (Duoc UC, Sede Alameda) ya quedó activa con el perfil ${displayRole} para el correo ${cleanTo}.`,
+      includeInitialPassword
+        ? 'Ya puedes entrar a la plataforma con tu contraseña inicial temporal y actualizarla por una contraseña personal al iniciar sesión.'
+        : 'Ya puedes entrar a la plataforma con la contraseña que definiste para acceder a tus servicios y módulos asignados.',
+      `Si tú no activaste esta cuenta, avísanos de inmediato escribiendo a ${SUPPORT_EMAIL}.`,
+    ];
+    const footerNote = 'Este correo se envió automáticamente desde Nexo360, Duoc UC Sede Alameda.';
+
+    const text = [
+      title,
+      '',
+      `Hola ${displayName},`,
+      '',
+      ...paragraphs,
+      ...(includeInitialPassword ? ['', `Contraseña inicial temporal: ${initialPassword}`] : []),
+      '',
+      `Entrar a Nexo360: ${loginUrl}`,
+      '',
+      footerNote,
+    ].join('\n');
+
+    const html = renderInstitutionalEmailHtml({
+      title,
+      greeting: `Hola ${displayName},`,
+      paragraphs,
+      ctaLabel: 'Entrar a Nexo360',
+      ctaUrl: loginUrl,
+      codeLabel: includeInitialPassword ? 'Contraseña inicial temporal' : '',
+      codeValue: includeInitialPassword ? initialPassword : '',
+      footerNote,
+    });
+
+    return dispatchEmail({
+      to: cleanTo,
+      subject,
+      text,
+      html,
+      resetToken: undefined,
+      resetUrl: loginUrl,
+      secretToMask: initialPassword || '',
+    });
+  }
+
+  const subject = 'Bienvenido/a a Nexo360: activa tu cuenta';
+  const title = 'Activa tu cuenta en Nexo360';
+  const paragraphs = [
+    `Creamos tu cuenta en Nexo360 (Duoc UC, Sede Alameda) con el perfil ${displayRole}. Tu correo de acceso es ${cleanTo}.`,
+    initialPassword
+      ? 'Ya puedes iniciar sesión con tu contraseña inicial temporal y cambiarla al entrar, o definir tu contraseña personal desde el enlace de activación (vigente por 48 horas).'
+      : 'Antes de iniciar sesión, debes activar tu cuenta y crear tu contraseña personal. El enlace de activación dura 48 horas.',
+    `Si el enlace venció o tienes algún problema para entrar, escríbenos a ${SUPPORT_EMAIL}.`,
+  ];
+  const footerNote =
+    'Este correo se envió automáticamente desde Nexo360, Duoc UC Sede Alameda. Tus datos personales se resguardan bajo la Ley N° 21.719 de Protección de Datos Personales.';
 
   const text = [
-    `Hola ${fullName || 'Usuario Duoc UC'},`,
+    title,
     '',
-    `Tu cuenta institucional en Nexo360 ha sido creada con el perfil: ${roleLabel || 'Miembro Institucional'}.`,
-    `Correo de acceso: ${to}`,
+    `Hola ${displayName},`,
     '',
-    'Para completar el registro y activar tu acceso conforme a la Ley N° 21.719, por favor define tu contraseña personal mediante el siguiente enlace seguro (vigente por 48 horas):',
-    targetUrl,
+    ...paragraphs,
+    ...(initialPassword ? ['', `Contraseña inicial temporal: ${initialPassword}`] : []),
+    '',
+    `Activar cuenta y crear contraseña: ${targetUrl}`,
+    '',
+    footerNote,
   ].join('\n');
 
-  const html = `
-    <div style="font-family: Arial, sans-serif; color: #1e293b; line-height: 1.6;">
-      <h2 style="color: #002855;">Bienvenido/a a Nexo360 — Duoc UC</h2>
-      <p>Hola <strong>${safeName}</strong>,</p>
-      <p>Tu cuenta institucional ha sido registrada con el rol: <strong>${safeRole}</strong>.</p>
-      <ul>
-        <li><strong>Correo institucional:</strong> ${escapeHtml(to)}</li>
-      </ul>
-      <p>Por seguridad y para proteger tus datos personales, debes activar tu cuenta y definir tu propia contraseña institucional en el siguiente enlace seguro (vigente por 48 horas):</p>
-      <p><a href="${safeUrl}" style="color: #0055a5; font-weight: bold;">Activar mi cuenta y definir contraseña en Nexo360</a></p>
-      <p style="font-size: 12px; color: #64748b;">Tratamiento de datos protegido conforme a la Ley N° 21.719 de Protección de Datos Personales.</p>
-    </div>
-  `.trim();
+  const html = renderInstitutionalEmailHtml({
+    title,
+    greeting: `Hola ${displayName},`,
+    paragraphs,
+    ctaLabel: 'Activar cuenta y crear contraseña',
+    ctaUrl: targetUrl,
+    codeLabel: initialPassword ? 'Contraseña inicial temporal' : '',
+    codeValue: initialPassword || '',
+    footerNote,
+  });
 
+  const tokenSecret = activationToken || resetToken || '';
   return dispatchEmail({
-    to,
+    to: cleanTo,
     subject,
     text,
     html,
     resetToken: activationToken || resetToken,
     resetUrl: targetUrl,
-    secretToMask: initialPassword || '',
+    secretToMask: [tokenSecret, initialPassword].filter(Boolean),
   });
 }
 
@@ -418,40 +419,50 @@ async function sendWelcomeEmail({ to, fullName, activationUrl, activationToken, 
  * Envía un correo de recuperación de contraseña con token criptográfico de un solo uso.
  */
 async function sendPasswordResetEmail({ to, fullName, resetToken }) {
-  const resetUrl = buildResetUrl(to, resetToken);
-  const safeName = escapeHtml(fullName || 'Usuario Duoc UC');
-  const safeToken = escapeHtml(resetToken || '');
-  const safeUrl = escapeHtml(resetUrl);
-  const subject = 'Recuperación de contraseña — Nexo360 Duoc UC';
+  const cleanTo = stripHeaderNewlines(to).toLowerCase();
+  const displayName = String(fullName || 'Usuario Duoc UC').trim();
+  const resetUrl = buildResetUrl(cleanTo, resetToken);
+  const subject = 'Recupera tu contraseña en Nexo360';
+  const title = 'Recupera tu contraseña en Nexo360';
+  const paragraphs = [
+    `Recibimos una solicitud para cambiar la contraseña de tu cuenta (${cleanTo}) en Nexo360.`,
+    'El siguiente enlace y el código de un solo uso vencen en 30 minutos.',
+    `Si no pediste este cambio, ignora este mensaje. Tu contraseña actual seguirá funcionando y, si tienes dudas, puedes escribir a ${SUPPORT_EMAIL}.`,
+  ];
+  const footerNote = 'Este correo se envió automáticamente desde Nexo360, Duoc UC Sede Alameda.';
 
   const text = [
-    `Hola ${fullName || 'Usuario Duoc UC'},`,
+    title,
     '',
-    'Recibimos una solicitud para restablecer tu contraseña en Nexo360.',
-    `Código de recuperación (válido por 30 minutos): ${resetToken}`,
-    `Enlace directo: ${resetUrl}`,
+    `Hola ${displayName},`,
     '',
-    'Si no realizaste esta solicitud, puedes ignorar este mensaje.',
+    ...paragraphs,
+    '',
+    `Restablecer contraseña: ${resetUrl}`,
+    `Código de recuperación: ${resetToken}`,
+    '',
+    footerNote,
   ].join('\n');
 
-  const html = `
-    <div style="font-family: Arial, sans-serif; color: #1e293b; line-height: 1.6;">
-      <h2 style="color: #002855;">Recuperación de contraseña — Nexo360</h2>
-      <p>Hola <strong>${safeName}</strong>,</p>
-      <p>Usa el siguiente código de verificación (vigente por 30 minutos) o ingresa mediante el enlace directo:</p>
-      <p><strong>Código:</strong> <code>${safeToken}</code></p>
-      <p><a href="${safeUrl}" style="color: #0055a5; font-weight: bold;">Restablecer contraseña en Nexo360</a></p>
-      <p style="font-size: 12px; color: #64748b;">Si no solicitaste este cambio, ignora este correo.</p>
-    </div>
-  `.trim();
+  const html = renderInstitutionalEmailHtml({
+    title,
+    greeting: `Hola ${displayName},`,
+    paragraphs,
+    ctaLabel: 'Restablecer contraseña',
+    ctaUrl: resetUrl,
+    codeLabel: 'Código de recuperación',
+    codeValue: resetToken,
+    footerNote,
+  });
 
   return dispatchEmail({
-    to,
+    to: cleanTo,
     subject,
     text,
     html,
     resetToken,
     resetUrl,
+    secretToMask: resetToken || '',
   });
 }
 
@@ -469,4 +480,7 @@ module.exports = {
   getOutbox,
   clearOutbox,
   sendViaSmtp,
+  buildSmtpConfig,
+  getAppPublicUrl,
+  buildResetUrl,
 };

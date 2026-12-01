@@ -457,7 +457,7 @@ class AuthService {
   async requestPasswordReset(email) {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const userDoc = await this.findRegisteredUser(cleanEmail, false);
-    if (!userDoc) {
+    if (!userDoc || isUserBlockedOrInactive(userDoc) || userDoc.isActivated === false) {
       return { delivered: false, deliveryMode: 'none', devPreview: null };
     }
 
@@ -506,6 +506,15 @@ class AuthService {
     }
 
     const userDoc = await this.findRegisteredUser(cleanEmail, true);
+    if (userDoc && isUserBlockedOrInactive(userDoc)) {
+      throw createAuthError(403, 'Acceso denegado: Esta cuenta institucional se encuentra deshabilitada o suspendida.');
+    }
+    if (userDoc && userDoc.isActivated === false) {
+      throw createAuthError(
+        403,
+        'Cuenta pendiente de activación: usa primero el enlace de activación enviado a tu correo.'
+      );
+    }
     if (!userDoc || !userDoc.passwordResetTokenHash || !userDoc.passwordResetExpires) {
       throw createAuthError(400, 'El enlace o código de recuperación es inválido o ha expirado.');
     }
@@ -854,6 +863,17 @@ class AuthService {
       action: 'account_activated',
       details: 'Cuenta institucional activada exitosamente por el titular con contraseña propia. Trazabilidad Ley N° 21.719.',
     });
+
+    try {
+      await emailService.sendWelcomeEmail({
+        to: userDoc.email,
+        fullName: userDoc.fullName || userDoc.nombre,
+        roleLabel: userDoc.roleLabel,
+        activated: true,
+      });
+    } catch {
+      console.warn('[AuthService] No se pudo enviar el correo de confirmación de bienvenida tras activación.');
+    }
 
     return {
       success: true,

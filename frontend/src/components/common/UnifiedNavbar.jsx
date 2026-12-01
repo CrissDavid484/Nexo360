@@ -214,7 +214,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
   const activeSectionLabel = getSectionLabel(activeTab);
 
   return (
-    <header className="bg-[#F7F8FA]/85 backdrop-blur-xl text-slate-900 sticky top-0 z-40 border-b border-slate-200/90 shadow-[0_1px_0_0_rgba(0,27,46,0.06)] transition-colors">
+    <header className="nexo-glass-bar text-slate-900 sticky top-0 z-40 border-b transition-colors">
       <div className="nexo-fluid-container nexo-fluid-px">
         {/* ========================================================= */}
         {/* 1. MODO ESCRITORIO (>= 1024px / lg): Barra Clásica Centrada */}
@@ -245,7 +245,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
           <div className="w-full flex items-center justify-center justify-self-center min-w-0 max-w-full">
             <nav
               aria-label="Secciones principales del portal"
-              className="nexo-dock flex flex-nowrap justify-center items-center gap-1 min-w-0 max-w-full bg-white/95 p-1 rounded-2xl border border-slate-200/90 shadow-[0_1px_2px_rgba(0,27,46,0.04)] backdrop-blur-xs"
+              className="nexo-dock flex flex-nowrap justify-center items-center gap-1 min-w-0 max-w-full bg-white/85 p-1 rounded-2xl border border-[#C9DAEC] shadow-[0_2px_10px_-4px_rgba(0,43,73,0.10)] backdrop-blur-xs"
             >
                 {/* Opción 1: Centro de Ayuda */}
                 <button
@@ -256,7 +256,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                   className={`nexo-dock-item min-h-[38px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-180 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
                     activeTab === 'centro-ayuda'
                       ? 'bg-[#001B2E] text-white shadow-[0_2px_8px_-2px_rgba(0,27,46,0.35)]'
-                      : 'text-slate-600 hover:text-[#001B2E] hover:bg-slate-100/80'
+                      : 'text-slate-600 hover:text-[#001B2E] hover:bg-[#EAF2FA]'
                   }`}
                 >
                   <HelpCircle
@@ -283,7 +283,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                     className={`min-h-[38px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-180 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
                       isSimActive
                         ? 'bg-[#001B2E] text-white shadow-[0_2px_8px_-2px_rgba(0,27,46,0.35)]'
-                        : 'text-slate-600 hover:text-[#001B2E] hover:bg-slate-100/80'
+                        : 'text-slate-600 hover:text-[#001B2E] hover:bg-[#EAF2FA]'
                     }`}
                   >
                     <Layers
@@ -308,9 +308,9 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                     <div
                       role="menu"
                       aria-label="Submenú de simulaciones prácticas"
-                      className="absolute left-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50 animate-fade-in space-y-1"
+                      className="nexo-glass-panel absolute left-0 mt-2 w-80 rounded-2xl border border-[#CBE0F2] p-2 z-50 animate-fade-in space-y-1"
                     >
-                      <div className="px-3 py-1.5 border-b border-slate-100">
+                      <div className="px-3 py-1.5 border-b border-[#DCE8F4]">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                           Simulaciones formativas
                         </span>
@@ -385,7 +385,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                   className={`nexo-dock-item min-h-[38px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-180 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
                     activeTab === 'tickets'
                       ? 'bg-[#001B2E] text-white shadow-[0_2px_8px_-2px_rgba(0,27,46,0.35)]'
-                      : 'text-slate-600 hover:text-[#001B2E] hover:bg-slate-100/80'
+                      : 'text-slate-600 hover:text-[#001B2E] hover:bg-[#EAF2FA]'
                   }`}
                 >
                   <Laptop
@@ -411,8 +411,8 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                   {...getVoiceProps(`Menú de cuenta de ${displayName}. Rol ${roleLabel}`)}
                   className={`min-h-[40px] flex items-center gap-2 xl:gap-2.5 pl-1.5 pr-2.5 xl:pr-3 py-1 rounded-xl border transition-all duration-180 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2 ${
                     isUserMenuOpen || activeTab === 'perfil' || activeTab === 'admin-panel'
-                      ? 'bg-slate-100/90 border-[#002B49]/40 shadow-2xs'
-                      : 'bg-white hover:bg-slate-50 border-slate-200/90 hover:border-[#002B49]/40 shadow-2xs'
+                      ? 'bg-[#EDF4FB] border-[#002B49]/40 shadow-2xs'
+                      : 'bg-white/90 hover:bg-[#F1F7FD] border-[#C9DAEC] hover:border-[#002B49]/40 shadow-2xs'
                   }`}
                   aria-label="Abrir menú de usuario y cuenta"
                 >
@@ -465,10 +465,10 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                   <div
                     role="menu"
                     aria-label="Menú de cuenta y accesos"
-                    className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-neutral-200 p-2 z-50 animate-fade-in space-y-1.5"
+                    className="nexo-glass-panel absolute right-0 mt-2 w-72 rounded-2xl border border-[#CBE0F2] p-2 z-50 animate-fade-in space-y-1.5"
                   >
                     {/* Tarjeta de Resumen de Usuario */}
-                    <div className="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <div className="px-3 py-2.5 rounded-xl bg-[#F2F7FC] border border-[#DCE8F4]">
                       <div className="flex items-center gap-2.5">
                         {user?.photo ? (
                           <img
@@ -683,7 +683,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
           </div>
 
           {/* Franja superior compacta con Semana Académica fuera del menú móvil */}
-          <div className="py-2 px-2 border-t border-slate-200/80 flex items-center justify-center">
+          <div className="py-2 px-2 border-t border-[#D5E2EE] flex items-center justify-center">
             <AcademicWeekBadge compact className="max-w-full" />
           </div>
 
@@ -703,12 +703,12 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                 ref={mobileDropdownRef}
                 role="menu"
                 aria-label="Menú principal de navegación"
-                className={`nexo-mobile-drawer-panel bg-white rounded-2xl shadow-2xl border border-neutral-200/90 max-h-[calc(100vh-116px)] overflow-hidden flex flex-col ${
+                className={`nexo-mobile-drawer-panel nexo-glass-panel rounded-2xl border border-[#CBE0F2] max-h-[calc(100vh-116px)] overflow-hidden flex flex-col ${
                   isMobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
                 } ${reducedMotion ? '!transition-none !transform-none' : ''}`}
               >
                 {/* Cabecera Compacta del Usuario */}
-                <div className="p-3 bg-slate-50/90 border-b border-slate-100 shrink-0">
+                <div className="p-3 bg-[#F2F7FC] border-b border-[#DCE8F4] shrink-0">
                   <div className="flex items-center gap-2.5">
                     {user?.photo ? (
                       <img

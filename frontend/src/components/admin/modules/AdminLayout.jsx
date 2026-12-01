@@ -376,8 +376,8 @@ export const AdminLayout = ({ onExit }) => {
                     {...getVoiceProps(tab.label)}
                     className={`w-full min-h-[42px] px-3 py-2 rounded-lg text-sm flex items-center justify-between gap-2 text-left transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold ${
                       isActive
-                        ? 'bg-slate-100/90 text-[#001B2E] font-bold border-l-[3px] border-[#FFB800] rounded-l-none'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-[#001B2E] font-medium'
+                        ? 'bg-[#E8F2FC] text-[#001B2E] font-bold border-l-[3px] border-[#FFB800] rounded-l-none'
+                        : 'text-slate-600 hover:bg-[#F1F7FD] hover:text-[#001B2E] font-medium'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
@@ -421,8 +421,8 @@ export const AdminLayout = ({ onExit }) => {
                       {...getVoiceProps(tab.label)}
                       className={`w-full min-h-[42px] px-3 py-2 rounded-lg text-sm flex items-center gap-2.5 text-left transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold ${
                         isActive
-                          ? 'bg-slate-100/90 text-[#001B2E] font-bold border-l-[3px] border-[#FFB800] rounded-l-none'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-[#001B2E] font-medium'
+                          ? 'bg-[#E8F2FC] text-[#001B2E] font-bold border-l-[3px] border-[#FFB800] rounded-l-none'
+                          : 'text-slate-600 hover:bg-[#F1F7FD] hover:text-[#001B2E] font-medium'
                       }`}
                     >
                       <TabIcon
@@ -440,8 +440,8 @@ export const AdminLayout = ({ onExit }) => {
       </div>
 
       {/* Pie del sidebar: Sede actual + Cerrar sesión */}
-      <div className="space-y-3 pt-4 border-t border-slate-200">
-        <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-3 space-y-0.5">
+      <div className="space-y-3 pt-4 border-t border-[#D5E2EE]">
+        <div className="rounded-xl bg-[#F2F7FC] border border-[#D5E2EE] px-3.5 py-3 space-y-0.5">
           <span className="text-[11px] font-medium text-slate-500 block">Sede actual</span>
           <span className="text-sm font-bold text-[#001B2E] block">{DEFAULT_CAMPUS}</span>
           <span className="text-xs text-slate-500 block">Duoc UC</span>
@@ -472,7 +472,7 @@ export const AdminLayout = ({ onExit }) => {
   );
 
   return (
-    <div className="-mx-4 sm:-mx-6 lg:-mx-10 -mt-2 sm:-mt-4 min-h-[calc(100vh-84px)] bg-[#F7F8FA] flex flex-col overflow-x-clip">
+    <div className="-mx-4 sm:-mx-6 lg:-mx-10 -mt-2 sm:-mt-4 min-h-[calc(100vh-84px)] nexo-clean-blue-canvas flex flex-col overflow-x-clip">
       {/* Encabezado estandarizado del Panel Admin con dimensiones idénticas a las demás secciones */}
       <section
         aria-labelledby="admin-panel-title"
@@ -486,7 +486,7 @@ export const AdminLayout = ({ onExit }) => {
               <span className="text-xs font-semibold text-slate-200">
                 {isAdmin ? `Administración Nexo360 — Duoc UC ${DEFAULT_CAMPUS}` : `Coordinación PAEDIS — Duoc UC ${DEFAULT_CAMPUS}`}
               </span>
-              <AcademicWeekBadge className="!bg-white/10 !text-white !border-white/20 [&_svg]:!text-[#FFB800] [&_span]:!text-white" />
+              <AcademicWeekBadge className="nexo-glass-on-dark !text-white [&_svg]:!text-[#FFB800] [&_span]:!text-white" />
             </div>
             <h1 id="admin-panel-title" className="nexo-fluid-banner-title font-extrabold tracking-tight text-white leading-tight">
               Panel de Administración Nexo360
@@ -503,7 +503,7 @@ export const AdminLayout = ({ onExit }) => {
               disabled={isLoading}
               aria-label="Actualizar datos de la base de datos"
               {...getVoiceProps('Refrescar datos del panel de administración')}
-              className="min-h-[42px] px-4 py-2 font-semibold text-xs !bg-white/10 hover:!bg-white/15 !text-white !border-white/25 rounded-xl"
+              className="nexo-glass-on-dark min-h-[42px] px-4 py-2 font-semibold text-xs hover:!bg-white/15 !text-white rounded-xl"
             >
               <RefreshCw className={`w-4 h-4 shrink-0 ${isLoading ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
               <span>Refrescar</span>
@@ -529,16 +529,16 @@ export const AdminLayout = ({ onExit }) => {
         </div>
       </section>
 
-      <div className="flex-1 flex flex-col lg:flex-row border-t border-slate-200 min-w-0">
+      <div className="flex-1 flex flex-col lg:flex-row border-t border-[#D5E2EE] min-w-0">
       {/* Barra móvil del panel admin (< lg) */}
-      <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
+      <div className="lg:hidden nexo-glass-bar border-b border-[#D5E2EE] px-4 py-3 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => setIsMobileNavOpen(true)}
           aria-expanded={isMobileNavOpen}
           aria-controls="admin-mobile-sidebar"
           {...getVoiceProps('Abrir menú de secciones del Panel de Administración')}
-          className="min-h-[42px] px-3 py-2 rounded-lg border border-slate-200 bg-white text-[#001B2E] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+          className="min-h-[42px] px-3 py-2 rounded-lg border border-[#C9DAEC] bg-white text-[#001B2E] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
         >
           <Menu className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Menú admin</span>
@@ -550,22 +550,22 @@ export const AdminLayout = ({ onExit }) => {
       {isMobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Navegación del Panel de Administración">
           <div
-            className="fixed inset-0 bg-slate-950/50"
+            className="nexo-glass-backdrop fixed inset-0"
             onClick={() => setIsMobileNavOpen(false)}
             aria-hidden="true"
           />
           <aside
             id="admin-mobile-sidebar"
-            className="relative z-10 w-72 max-w-[85vw] h-full bg-white border-r border-slate-200 shadow-xl overflow-y-auto"
+            className="nexo-glass-sidebar relative z-10 w-72 max-w-[85vw] h-full border-r border-[#CBDCEB] shadow-xl overflow-y-auto"
           >
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-200">
+            <div className="nexo-glass-header flex items-center justify-between px-4 py-3.5 border-b border-[#D5E2EE]">
               <span className="text-sm font-bold text-[#001B2E]">
                 {isAdmin ? 'Panel Administración' : 'Panel PAEDIS'}
               </span>
               <button
                 type="button"
                 onClick={() => setIsMobileNavOpen(false)}
-                className="min-h-[40px] min-w-[40px] rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                className="min-h-[40px] min-w-[40px] rounded-lg text-slate-500 hover:bg-[#EAF2FA] hover:text-[#001B2E] inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
                 aria-label="Cerrar menú de administración"
               >
                 <X className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -579,7 +579,7 @@ export const AdminLayout = ({ onExit }) => {
       {/* Sidebar fijo en escritorio (>= lg), ancho ajustado desde 12 pulgadas */}
       <aside
         aria-label="Secciones del Panel de Administración"
-        className="hidden lg:block w-56 xl:w-64 shrink-0 bg-white border-r border-slate-200"
+        className="hidden lg:block w-56 xl:w-64 shrink-0 nexo-glass-sidebar border-r"
       >
         <div className="sticky top-[76px] max-h-[calc(100vh-76px)] overflow-y-auto">
           {renderSidebarNav()}
@@ -589,7 +589,7 @@ export const AdminLayout = ({ onExit }) => {
       {/* Área principal de contenido */}
       <div className="flex-1 min-w-0 px-4 sm:px-6 lg:px-7 py-5 sm:py-6 space-y-5">
         {/* Barra superior con Breadcrumb */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="nexo-glass-bar rounded-xl border px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Ruta de navegación" className="flex items-center gap-1.5 text-xs font-medium text-slate-500 min-w-0">
             {adminSubTab !== 'dashboard' ? (
               <button

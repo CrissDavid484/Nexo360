@@ -26,7 +26,7 @@ function validateResetFields({ email, token, newPassword, confirmPassword }) {
     return 'Ingresa un correo institucional válido (@duocuc.cl, @profesor.duoc.cl o @duoc.cl).';
   }
   if (!String(token || '').trim()) {
-    return 'Ingresa el código o token de recuperación enviado a tu correo.';
+    return 'Ingresa el código de recuperación enviado a tu correo.';
   }
   if (!newPassword || newPassword.length < 8) {
     return 'La nueva contraseña debe tener al menos 8 caracteres.';
@@ -42,12 +42,12 @@ function validateResetFields({ email, token, newPassword, confirmPassword }) {
 
 function getHeaderTitle(mode, resetCompleted) {
   if (mode === 'request') {
-    return 'Recuperar Contraseña';
+    return 'Recuperar contraseña';
   }
   if (resetCompleted) {
-    return 'Contraseña Actualizada';
+    return 'Contraseña actualizada';
   }
-  return 'Restablecer Contraseña';
+  return 'Restablecer contraseña';
 }
 
 function getHeaderSubtitle(mode, clearReadingMode) {
@@ -149,7 +149,7 @@ export const ForgotPasswordFlow = ({
       if (res?.success) {
         const msg =
           res.message ||
-          'Si el correo institucional está registrado, recibirás un código para restablecer tu contraseña.';
+          'Si el correo institucional está registrado en Nexo360, te enviaremos un enlace y un código para restablecer tu contraseña. Vence en 30 minutos; si no llega, revisa spam o escribe a nexo360.soporte@gmail.com.';
         setStatusMessage(msg);
         if (res.devPreview?.token) {
           setDevPreview(res.devPreview);
@@ -209,7 +209,7 @@ export const ForgotPasswordFlow = ({
     }
 
     setIsSubmitting(true);
-    announce('Restableciendo contraseña institucional...', 'polite');
+    announce('Guardando tu nueva contraseña...', 'polite');
 
     try {
       const res = await api.resetPassword({
@@ -222,7 +222,7 @@ export const ForgotPasswordFlow = ({
       if (res?.success) {
         const msg =
           res.message ||
-          'Tu contraseña ha sido restablecida correctamente. Ya puedes iniciar sesión.';
+          'Tu contraseña quedó actualizada. Ya puedes iniciar sesión.';
         setResetCompleted(true);
         setStatusMessage(msg);
         setNewPassword('');
@@ -256,7 +256,7 @@ export const ForgotPasswordFlow = ({
 
   return (
     <section aria-labelledby="forgot-password-title" className="w-full max-w-[440px] mx-auto">
-      <div className="bg-white border border-slate-300 border-t-4 border-t-[#002B49] rounded-2xl shadow-sm p-6 sm:p-8 space-y-4">
+      <div className="nexo-glass-modal border border-[#C9DAEC] border-t-4 border-t-[#002B49] rounded-2xl p-6 sm:p-8 space-y-4">
         <div className="text-center pb-1">
           <div
             className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-100 text-[#002B49] mb-3 border border-slate-200"
@@ -337,7 +337,7 @@ export const ForgotPasswordFlow = ({
                 htmlFor="recovery-request-email"
                 className="block text-xs font-semibold text-slate-700"
               >
-                Correo Institucional
+                Correo institucional
               </label>
               <input
                 id="recovery-request-email"
@@ -393,7 +393,7 @@ export const ForgotPasswordFlow = ({
                 htmlFor="recovery-reset-email"
                 className="block text-xs font-semibold text-slate-700"
               >
-                Correo Institucional
+                Correo institucional
               </label>
               <input
                 id="recovery-reset-email"
@@ -406,7 +406,7 @@ export const ForgotPasswordFlow = ({
                   setErrorMessage('');
                 }}
                 placeholder="ejemplo@duocuc.cl"
-                {...getVoiceProps(`Correo Institucional${email ? `, ${email}` : ', campo vacío'}`)}
+                {...getVoiceProps(`Correo institucional${email ? `, ${email}` : ', campo vacío'}`)}
                 className="w-full min-h-[44px] px-3.5 py-2 border border-slate-300 text-slate-900 text-xs sm:text-sm rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#002B49] focus:border-transparent transition-all placeholder:text-slate-400"
               />
             </div>
@@ -416,7 +416,7 @@ export const ForgotPasswordFlow = ({
                 htmlFor="recovery-reset-token"
                 className="block text-xs font-semibold text-slate-700"
               >
-                Código o Token de Recuperación
+                Código de recuperación
               </label>
               <input
                 id="recovery-reset-token"
@@ -429,7 +429,7 @@ export const ForgotPasswordFlow = ({
                   setErrorMessage('');
                 }}
                 placeholder="Pega el código recibido en tu correo"
-                {...getVoiceProps('Código o token de recuperación')}
+                {...getVoiceProps('Código de recuperación')}
                 className="w-full min-h-[44px] px-3.5 py-2 border border-slate-300 text-slate-900 font-mono text-xs sm:text-sm rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#002B49] focus:border-transparent transition-all placeholder:text-slate-400"
               />
             </div>
@@ -439,7 +439,7 @@ export const ForgotPasswordFlow = ({
                 htmlFor="recovery-new-password"
                 className="block text-xs font-semibold text-slate-700"
               >
-                Nueva Contraseña
+                Nueva contraseña
               </label>
               <div className="relative">
                 <input
@@ -481,7 +481,7 @@ export const ForgotPasswordFlow = ({
                 htmlFor="recovery-confirm-password"
                 className="block text-xs font-semibold text-slate-700"
               >
-                Confirmar Nueva Contraseña
+                Confirmar nueva contraseña
               </label>
               <div className="relative">
                 <input
@@ -526,7 +526,7 @@ export const ForgotPasswordFlow = ({
               type="submit"
               disabled={isSubmitting}
               aria-busy={isSubmitting}
-              {...getVoiceProps('Guardar nueva contraseña')}
+              {...getVoiceProps('Restablecer contraseña')}
               className="w-full min-h-[44px] px-4 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white font-bold text-xs sm:text-sm rounded-lg transition-colors flex items-center justify-center gap-2 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB81C] cursor-pointer disabled:opacity-60"
             >
               {isSubmitting ? (
@@ -535,7 +535,7 @@ export const ForgotPasswordFlow = ({
                   <span>Actualizando contraseña...</span>
                 </>
               ) : (
-                <span>Restablecer Contraseña</span>
+                <span>Restablecer contraseña</span>
               )}
             </button>
 
@@ -555,11 +555,11 @@ export const ForgotPasswordFlow = ({
             <button
               type="button"
               onClick={() => onBackToLogin?.()}
-              {...getVoiceProps('Volver a Iniciar Sesión')}
+              {...getVoiceProps('Volver a iniciar sesión')}
               className="w-full min-h-[44px] px-4 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white font-bold text-xs sm:text-sm rounded-lg transition-colors flex items-center justify-center gap-2 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB81C] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Volver a Iniciar Sesión</span>
+              <span>Volver a iniciar sesión</span>
             </button>
           </div>
         )}
@@ -569,11 +569,11 @@ export const ForgotPasswordFlow = ({
             <button
               type="button"
               onClick={() => onBackToLogin?.()}
-              {...getVoiceProps('Volver a Iniciar Sesión')}
+              {...getVoiceProps('Volver a iniciar sesión')}
               className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-[#002B49] hover:bg-slate-100 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB81C] cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Volver a Iniciar Sesión</span>
+              <span>Volver a iniciar sesión</span>
             </button>
           </div>
         )}

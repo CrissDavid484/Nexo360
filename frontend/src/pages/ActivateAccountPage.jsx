@@ -114,11 +114,11 @@ export const ActivateAccountPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen nexo-clean-blue-canvas dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
       <AccessibilityBar />
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-xl bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl p-6 sm:p-10 transition-all">
+        <div className="nexo-glass-modal w-full max-w-xl dark:bg-slate-800 rounded-3xl border border-[#C9DAEC] dark:border-slate-700/80 p-6 sm:p-10 transition-all">
           
           {/* Cabecera Institucional */}
           <div className="flex flex-col items-center text-center mb-8">

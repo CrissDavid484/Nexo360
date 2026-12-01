@@ -7,7 +7,6 @@ import {
   ChevronDown,
   Check,
   Shield,
-  KeyRound,
   Mail,
   Sparkles,
   Tag,
@@ -22,7 +21,6 @@ import {
   INSTITUTIONAL_DOMAINS,
   isStudentDomain,
   composeFullName,
-  buildInitialPasswordPreview,
 } from '../../utils/studentUtils';
 import {
   BASE_ACCESSIBILITY_PREFERENCES,
@@ -745,7 +743,7 @@ function StaffRoleSection({
 /**
  * Modal accesible para el registro institucional de estudiantes y funcionarios en Nexo360.
  * Aplica validación por dominio institucional (@duocuc.cl / @profesor.duoc.cl / @duoc.cl),
- * perfilado automático PAEDIS, contraseña inicial derivada del RUT y cumplimiento Ley N° 21.719.
+ * perfilado automático PAEDIS, envío seguro de credenciales por correo y cumplimiento Ley N° 21.719.
  */
 export const RegisterUserModal = ({
   isOpen,
@@ -827,10 +825,6 @@ export const RegisterUserModal = ({
   const isStudent = isCustomDomainSelected
     ? customDomainRole === 'student'
     : isStudentDomain(form.emailDomain);
-  const passwordPreview = useMemo(
-    () => buildInitialPasswordPreview(form.rut, form.paternalLastName),
-    [form.rut, form.paternalLastName]
-  );
 
   const handleEmailLocalInputChange = (rawValue) => {
     let { emailLocal, emailDomain } = parseEmailLocalChange(rawValue, form.emailDomain);
@@ -919,13 +913,13 @@ export const RegisterUserModal = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-modal-title"
-      className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-6 sm:pt-10 overflow-y-auto bg-slate-900/60 backdrop-blur-xs"
+      className="nexo-glass-backdrop fixed inset-0 z-50 flex items-start justify-center p-4 pt-6 sm:pt-10 overflow-y-auto"
     >
       <div
         ref={modalRef}
-        className="bg-white rounded-3xl p-6 sm:p-8 max-w-xl w-full border border-slate-200 shadow-xl space-y-5 my-0 sm:my-4 animate-fade-in focus:outline-none"
+        className="nexo-glass-modal rounded-3xl p-6 sm:p-8 max-w-xl w-full border space-y-5 my-0 sm:my-4 animate-fade-in focus:outline-none"
       >
-        <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div className="flex items-start justify-between border-b border-[#D5E2EE] pb-3">
           <div>
             <span className="text-xs font-medium text-slate-600 block mb-0.5">
               Registro institucional — Duoc UC {defaultCampus}
@@ -1248,35 +1242,17 @@ export const RegisterUserModal = ({
             </select>
           </div>
 
-          {/* 5. Información de contraseña inicial automática (sin campo manual) */}
-          <div className="p-4 bg-amber-50/70 border border-amber-200 rounded-2xl space-y-2">
+          {/* 5. Aviso de envío de contraseña inicial por correo */}
+          <div className="p-4 bg-[#F2F7FC] border border-[#D5E2EE] rounded-2xl space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#002B49]">
-              <KeyRound className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
-              <span>Contraseña Inicial Automática y Envío por Correo</span>
+              <Mail className="w-4 h-4 text-[#0055A5] shrink-0" aria-hidden="true" />
+              <span>Envío de credenciales por correo electrónico</span>
             </div>
             <p className="text-[11px] text-slate-700 leading-relaxed">
-              La contraseña inicial se genera automáticamente combinando el{' '}
-              <strong>RUT sin puntos ni guion</strong> (con &ldquo;k&rdquo; minúscula) más la{' '}
-              <strong>primera inicial en minúscula del apellido paterno</strong>, y se envía junto
-              al enlace de activación mediante correo de bienvenida.
+              Al crear la cuenta se generará una contraseña inicial temporal y se enviará al correo
+              institucional del usuario junto con su enlace de activación. Por seguridad, la clave no
+              se muestra en pantalla.
             </p>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              {passwordPreview ? (
-                <>
-                  <span className="text-slate-600 font-medium inline-flex items-center gap-1">
-                    <Mail className="w-3.5 h-3.5 text-[#002B49]" aria-hidden="true" />
-                    Vista previa contraseña inicial:
-                  </span>
-                  <code className="px-2.5 py-0.5 rounded-lg bg-white border border-amber-300 font-mono font-bold text-[#002B49]">
-                    {passwordPreview}
-                  </code>
-                </>
-              ) : (
-                <span className="text-[11px] text-slate-500 italic">
-                  Ingresa RUT y apellido paterno para previsualizar la contraseña generada.
-                </span>
-              )}
-            </div>
           </div>
 
           {/* 6. Aviso obligatorio Ley N° 21.719 (sin casilla opcional) */}

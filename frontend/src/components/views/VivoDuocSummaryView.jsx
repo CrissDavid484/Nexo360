@@ -210,20 +210,20 @@ export const VivoDuocSummaryView = () => {
 
       {/* 2. Manual Interactivo de Botones y Servicios */}
       <section aria-labelledby="manual-servicios-heading" className="nexo-fluid-container space-y-4">
-        <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
+        <div className="flex items-center justify-between border-b border-[#D5E2EE] pb-3">
           <div>
             <h3
               id="manual-servicios-heading"
               {...getVoiceProps('Manual de Botones: ¿Qué hace cada opción?')}
-              className="text-lg sm:text-xl font-bold text-neutral-900 tracking-tight"
+              className="text-lg sm:text-xl font-bold text-[#001B2E] tracking-tight"
             >
               Manual de Botones: ¿Qué hace cada opción?
             </h3>
-            <p className="text-xs text-neutral-500 font-medium mt-0.5">
+            <p className="text-xs text-slate-600 font-medium mt-0.5">
               Selecciona cualquiera de los 9 botones para ver su función detallada, ubicación en el menú y requisitos.
             </p>
           </div>
-          <span className="text-xs font-semibold text-neutral-600 bg-neutral-100 px-2.5 py-1 rounded-full border border-neutral-200/60">
+          <span className="text-xs font-semibold text-[#002B49] bg-[#F2F7FC] px-2.5 py-1 rounded-full border border-[#D5E2EE]">
             9 Servicios Oficiales
           </span>
         </div>

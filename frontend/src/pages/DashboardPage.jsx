@@ -354,7 +354,7 @@ export const DashboardPage = () => {
   const userCampus = DEFAULT_CAMPUS;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-slate-900 transition-colors w-full max-w-full overflow-x-clip">
+    <div className="min-h-screen flex flex-col nexo-clean-blue-canvas text-slate-900 transition-colors w-full max-w-full overflow-x-clip">
       {/* 1. Barra de Preferencias de Lectura y Visualización (Limpia y Amigable) */}
       <AccessibilityBar />
 
@@ -388,7 +388,7 @@ export const DashboardPage = () => {
                       <p className="text-xs font-semibold text-slate-200">
                         Duoc UC — Sede Alameda • Portal de Orientación Estudiantil
                       </p>
-                      <span className="font-mono text-[11px] font-semibold text-[#FFB800] border border-white/20 bg-white/10 px-2 py-0.5 rounded-md">
+                      <span className="nexo-glass-on-dark font-mono text-[11px] font-semibold text-[#FFB800] border px-2 py-0.5 rounded-md">
                         2026
                       </span>
                     </div>
@@ -451,7 +451,7 @@ export const DashboardPage = () => {
                         type="button"
                         onClick={() => handleTabChange(tab)}
                         {...getVoiceProps(voice)}
-                        className="group min-h-[56px] px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 hover:border-[#FFB800]/70 flex items-center justify-between gap-2.5 text-left transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                        className="nexo-glass-on-dark group min-h-[56px] px-4 py-3 rounded-xl hover:bg-white/15 border hover:border-[#FFB800]/70 flex items-center justify-between gap-2.5 text-left transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <Icon className="w-4 h-4 text-[#FFB800] shrink-0" aria-hidden="true" />
@@ -470,7 +470,7 @@ export const DashboardPage = () => {
 
                 {/* Columna derecha: Calendario Académico elevado en blanco (5 columnas) */}
                 <div className="lg:col-span-5 min-w-0 flex flex-col justify-start">
-                  <div className="rounded-2xl bg-white text-slate-900 p-1.5 border border-white/10 shadow-2xl shadow-black/25">
+                  <div className="rounded-2xl bg-white text-slate-900 p-1.5 border border-[#BFD3E6]/40 shadow-[0_20px_40px_-16px_rgba(0,27,46,0.38)]">
                     <AcademicMonthCalendar />
                   </div>
                 </div>
@@ -783,7 +783,7 @@ export const DashboardPage = () => {
                   </article>
                 )}
 
-                <div className="lg:col-span-6 min-w-0 h-full bg-white border border-slate-200/90 rounded-2xl divide-y divide-slate-200/80 flex flex-col justify-between">
+                <div className="lg:col-span-6 min-w-0 h-full bg-white border border-[#D5E2EE] rounded-2xl divide-y divide-[#E2ECF5] flex flex-col justify-between shadow-[0_2px_10px_-4px_rgba(0,43,73,0.06)]">
                   {PROMOTED_ARTICLES.slice(1).map((promoted, idx) => (
                     <article
                       key={promoted.id}
@@ -844,7 +844,7 @@ export const DashboardPage = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 bg-white border border-slate-200/90 rounded-2xl overflow-hidden">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 bg-white border border-[#D5E2EE] rounded-2xl overflow-hidden shadow-[0_2px_10px_-4px_rgba(0,43,73,0.06)]">
                 {INTENT_SHORTCUTS.map((shortcut, idx) => {
                   const IconComp = INTENT_ICON_MAP[shortcut.iconName] || Compass;
                   const itemNumber = String(idx + 1).padStart(2, '0');
@@ -855,7 +855,7 @@ export const DashboardPage = () => {
                       onClick={() => handleSelectIntentShortcut(shortcut)}
                       aria-haspopup="dialog"
                       {...getVoiceProps(`${shortcut.question}. ${shortcut.subtitle}`)}
-                      className="relative h-full min-w-0 p-5 sm:p-6 border-b border-r border-slate-200/80 hover:bg-[#F7F8FA] transition-colors motion-reduce:transition-none text-left flex flex-col justify-between group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                      className="relative h-full min-w-0 p-5 sm:p-6 border-b border-r border-[#E2ECF5] hover:bg-[#F2F7FC] transition-colors motion-reduce:transition-none text-left flex flex-col justify-between group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                     >
                       {/* Barra lateral izquierda dorada en hover/focus */}
                       <span
@@ -869,7 +869,7 @@ export const DashboardPage = () => {
                               {itemNumber}
                             </span>
                             <div
-                              className="w-8 h-8 rounded-lg bg-[#F7F8FA] border border-slate-200/80 text-[#002B49] group-hover:bg-[#001B2E] group-hover:text-[#FFB800] group-hover:border-[#001B2E] flex items-center justify-center transition-colors duration-200 motion-reduce:transition-none shrink-0"
+                              className="w-8 h-8 rounded-lg bg-[#F2F7FC] border border-[#D5E2EE] text-[#002B49] group-hover:bg-[#001B2E] group-hover:text-[#FFB800] group-hover:border-[#001B2E] flex items-center justify-center transition-colors duration-200 motion-reduce:transition-none shrink-0"
                               aria-hidden="true"
                             >
                               <IconComp className="w-4 h-4" aria-hidden="true" />
@@ -896,7 +896,7 @@ export const DashboardPage = () => {
             {/* BANDA 3: CATEGORÍAS DE AYUDA (FONDO BLANCO PURO DE ANCHO COMPLETO) */}
             <section
               aria-labelledby="modules-grid-heading"
-              className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 nexo-fluid-section-py bg-white border-y border-slate-200/80"
+              className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 nexo-fluid-section-py bg-white border-y border-[#D5E2EE]"
             >
               <div className="nexo-fluid-container space-y-8">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -909,7 +909,7 @@ export const DashboardPage = () => {
                     >
                       Categorías de ayuda
                     </h2>
-                    <span className="font-mono text-[11px] font-semibold text-slate-600 bg-[#F7F8FA] border border-slate-200/90 px-2 py-0.5 rounded-md">
+                    <span className="font-mono text-[11px] font-semibold text-[#002B49] bg-[#F2F7FC] border border-[#D5E2EE] px-2 py-0.5 rounded-md">
                       {searchAnalysis.categories.length} áreas
                     </span>
                   </div>
@@ -941,7 +941,7 @@ export const DashboardPage = () => {
                         className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold border transition-all duration-200 motion-reduce:transition-none active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800] ${
                           isSelected
                             ? 'bg-[#001B2E] text-white border-[#001B2E] shadow-xs'
-                            : 'bg-[#F7F8FA] hover:bg-slate-100 text-slate-700 hover:text-[#001B2E] border-slate-200/90'
+                            : 'bg-[#F2F7FC] hover:bg-[#EAF2FA] text-slate-700 hover:text-[#001B2E] border-[#D5E2EE]'
                         }`}
                       >
                         {group.label}
@@ -1057,42 +1057,28 @@ export const DashboardPage = () => {
               </div>
             </section>
 
-            {/* BANDA 4: PREGUNTAS FRECUENTES (FONDO #F1F5F9 EN 2 COLUMNAS DESKTOP) */}
+            {/* BANDA 4: PREGUNTAS FRECUENTES (ANCHO COMPLETO LIMPIO) */}
             <section
               aria-labelledby="faqs-heading"
-              className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 nexo-fluid-section-py bg-[#F1F5F9]"
+              className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 nexo-fluid-section-py bg-[#F2F7FC] border-t border-[#D5E2EE]"
             >
-              <div className="nexo-fluid-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                {/* Columna izquierda fija en desktop: título, descripción y CTA a centroayuda.duoc.cl */}
-                <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-24 space-y-4">
-                  <div>
-                    <span className="inline-block w-8 h-1 bg-[#FFB800] mb-3 rounded-full" aria-hidden="true" />
-                    <h2
-                      id="faqs-heading"
-                      {...getVoiceProps('Preguntas frecuentes. Respuestas rápidas a las dudas más habituales del semestre.')}
-                      className="nexo-fluid-section-title font-extrabold text-[#001B2E] tracking-tight"
-                    >
-                      Preguntas frecuentes
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                      Respuestas rápidas a las dudas más habituales del semestre en Sede Alameda.
-                    </p>
-                  </div>
-                  <a
-                    href="https://centroayuda.duoc.cl/hc/es-419"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Ir a centroayuda.duoc.cl (abre en nueva pestaña)"
-                    {...getVoiceProps('Ir a centroayuda.duoc.cl')}
-                    className="min-h-[44px] px-4 py-2.5 bg-white hover:bg-slate-50 text-[#001B2E] text-xs font-bold rounded-xl border border-slate-300/90 inline-flex items-center gap-2 shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+              <div className="nexo-fluid-container space-y-6">
+                <div>
+                  <span className="inline-block w-8 h-1 bg-[#FFB800] mb-3 rounded-full" aria-hidden="true" />
+                  <h2
+                    id="faqs-heading"
+                    {...getVoiceProps('Preguntas frecuentes. Respuestas rápidas a las dudas más habituales del semestre.')}
+                    className="nexo-fluid-section-title font-extrabold text-[#001B2E] tracking-tight"
                   >
-                    <span>Ir a centroayuda.duoc.cl</span>
-                    <span className="sr-only"> (abre en nueva pestaña)</span>
-                  </a>
+                    Preguntas frecuentes
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                    Respuestas rápidas a las dudas más habituales del semestre en Sede Alameda.
+                  </p>
                 </div>
 
-                {/* Columna derecha: acordeón limpio en tarjeta blanca con divisores */}
-                <div className="lg:col-span-8 min-w-0 bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-200/80 px-5 sm:px-7 py-2 shadow-xs">
+                {/* Acordeón a todo lo ancho en tarjeta blanca con bordes azul limpio */}
+                <div className="w-full bg-white rounded-2xl border border-[#D5E2EE] divide-y divide-[#E2ECF5] px-5 sm:px-7 py-2 shadow-[0_2px_10px_-4px_rgba(0,43,73,0.06)]">
                   {OFFICIAL_DUOC_FAQS.map((faq, idx) => {
                     const isOpen = faqExpanded === idx;
                     const buttonId = `faq-btn-${idx}`;
@@ -1159,7 +1145,7 @@ export const DashboardPage = () => {
                                   })
                                 }
                                 {...getVoiceProps('Ver pasos del trámite')}
-                                className="min-h-[44px] px-4 py-2 bg-[#F7F8FA] hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200/90 inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                                className="min-h-[44px] px-4 py-2 bg-[#F2F7FC] hover:bg-[#EAF2FA] text-slate-700 hover:text-[#001B2E] text-xs font-semibold rounded-xl border border-[#D5E2EE] inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                               >
                                 <span>Ver pasos del trámite</span>
                               </button>

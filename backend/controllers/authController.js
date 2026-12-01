@@ -732,35 +732,21 @@ exports.forgotPassword = async (req, res) => {
     const cleanEmail = parseInstitutionalEmailOrReply(
       req.body?.email,
       res,
-      'Por favor ingrese su correo institucional.'
+      'Ingresa tu correo institucional.'
     );
     if (!cleanEmail) return;
 
     const result = await authService.requestPasswordReset(cleanEmail);
     const isProd = process.env.NODE_ENV === 'production';
-    const isTest = process.env.NODE_ENV === 'test';
 
-    if (isTest) {
-      return res.status(200).json({
-        success: true,
-        message:
-          'Si el correo institucional está registrado en Nexo360, recibirás instrucciones para restablecer tu contraseña.',
-        ...(isProd ? {} : { deliveryMode: result.deliveryMode }),
-        ...(result.devPreview ? { devPreview: result.devPreview } : {}),
-      });
-    }
-
-    if (!result.delivered && result.deliveryMode === 'none') {
-      return res.status(404).json({
-        success: false,
-        message: 'Correo no registrado o incorrecto. Verifica que el correo institucional esté bien escrito.',
-      });
+    if (!result.delivered && result.deliveryMode !== 'none') {
+      console.error(`[AuthController] Falló el despacho real de recuperación (${result.deliveryMode}).`);
     }
 
     return res.status(200).json({
       success: true,
       message:
-        'Si el correo institucional está registrado en Nexo360, recibirás instrucciones para restablecer tu contraseña.',
+        'Si el correo institucional está registrado en Nexo360, te enviaremos un enlace y un código para restablecer tu contraseña.',
       ...(isProd ? {} : { deliveryMode: result.deliveryMode }),
       ...(result.devPreview ? { devPreview: result.devPreview } : {}),
     });
@@ -783,14 +769,14 @@ exports.resetPassword = async (req, res) => {
     if (typeof email !== 'string' || typeof token !== 'string' || typeof newPassword !== 'string') {
       return res.status(400).json({
         success: false,
-        message: 'Debe proporcionar correo institucional, código de recuperación y nueva contraseña.',
+        message: 'Ingresa tu correo institucional, el código de recuperación y tu nueva contraseña.',
       });
     }
 
     const cleanEmail = parseInstitutionalEmailOrReply(
       email,
       res,
-      'Por favor ingrese su correo institucional.'
+      'Ingresa tu correo institucional.'
     );
     if (!cleanEmail) return;
 
@@ -804,7 +790,7 @@ exports.resetPassword = async (req, res) => {
     await authService.resetPasswordWithToken(cleanEmail, token, newPassword);
     return res.status(200).json({
       success: true,
-      message: 'Contraseña restablecida exitosamente. Ya puedes iniciar sesión con tu nueva contraseña.',
+      message: 'Tu contraseña quedó actualizada. Ya puedes iniciar sesión.',
     });
   } catch (error) {
     if (error.statusCode) {
@@ -914,6 +900,12 @@ exports.verifyActivationToken = async (req, res) => {
 exports.activateAccount = async (req, res) => {
   try {
     const { token, password, consentimiento } = req.body || {};
+    if (typeof token !== 'string' || token.length > 256 || typeof password !== 'string' || !password || password.length > 256) {
+      return res.status(400).json({
+        success: false,
+        message: 'Token o contraseña con formato o longitud inválidos (máximo 256 caracteres).',
+      });
+    }
     const result = await authService.activateAccountWithToken(token, password, consentimiento);
     return res.status(200).json(result);
   } catch (error) {

@@ -15,6 +15,22 @@ export const colors = {
     goldLight: '#FFF3C7',
   },
 
+  // Clean Blue Surfaces & Restrained Glassmorphism Chrome
+  surface: {
+    canvas: '#F3F7FC',
+    elevated: '#FFFFFF',
+    tint: '#EDF4FB',
+    border: '#D5E2EE',
+    borderStrong: '#BFD3E6',
+  },
+  glass: {
+    barBg: 'rgba(245, 249, 255, 0.84)',
+    panelBg: 'rgba(255, 255, 255, 0.92)',
+    modalBg: 'rgba(255, 255, 255, 0.97)',
+    sidebarBg: 'rgba(248, 251, 255, 0.90)',
+    border: 'rgba(191, 212, 232, 0.88)',
+  },
+
   // Semantic Colors (WCAG 2.2 AA compliant contrast ratios)
   semantic: {
     success: {

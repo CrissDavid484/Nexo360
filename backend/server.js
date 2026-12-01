@@ -1,4 +1,12 @@
-require('dotenv').config();
+const path = require('node:path');
+const isTestRunner =
+  process.env.NODE_ENV === 'test' ||
+  Boolean(process.env.NODE_TEST_CONTEXT) ||
+  process.execArgv.includes('--test') ||
+  process.argv.includes('--test');
+if (!isTestRunner) {
+  require('dotenv').config({ path: path.join(__dirname, '.env') });
+}
 const crypto = require('crypto');
 const express = require('express');
 const cors = require('cors');
@@ -19,8 +27,9 @@ const helpContentService = require('./services/helpContentService');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Seguridad: Ocultar cabecera de tecnología del servidor
+// Seguridad: Ocultar cabecera de tecnología del servidor y respetar proxy inverso en producción
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 
 // Seguridad: Cabeceras HTTP de protección integral (OWASP Best Practices)
 app.use((req, res, next) => {
@@ -51,6 +60,7 @@ function stripTrailingSlashes(str) {
 // Configuración CORS restrictiva para desarrollo local, Cloudflare Pages y producción
 const rawConfiguredCorsOrigins = [
   process.env.CORS_ORIGINS,
+  process.env.APP_PUBLIC_URL,
   process.env.FRONTEND_URL,
   process.env.FRONTEND_CONTAINER_URL,
   'https://nexo360.duoc.cl',
@@ -163,6 +173,22 @@ function validateProductionConfig() {
   if (process.env.ALLOW_IN_MEMORY_FALLBACK === 'true') {
     throw new Error(
       '[Seguridad Producción Crítica]: ALLOW_IN_MEMORY_FALLBACK no puede estar activo en producción. La persistencia en MongoDB es obligatoria.'
+    );
+  }
+
+  const publicUrl = String(process.env.APP_PUBLIC_URL || process.env.FRONTEND_URL || '').trim();
+  if (!publicUrl || /localhost|127\.0\.0\.1/i.test(publicUrl)) {
+    console.warn(
+      '[Configuración Producción Advertencia]: APP_PUBLIC_URL / FRONTEND_URL no apunta a un dominio público HTTPS; los enlaces de activación y recuperación podrían apuntar a localhost.'
+    );
+  }
+
+  const smtpHost = String(process.env.SMTP_HOST || '').trim();
+  const smtpUser = String(process.env.SMTP_USER || '').trim();
+  const smtpPass = String(process.env.SMTP_PASS || '');
+  if (!smtpHost || (smtpUser && !smtpPass)) {
+    console.warn(
+      '[Configuración Producción Advertencia]: SMTP no está completamente configurado (verifica SMTP_HOST y SMTP_PASS); los correos transaccionales no se enviarán por relay.'
     );
   }
 }

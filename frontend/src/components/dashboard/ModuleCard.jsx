@@ -56,7 +56,7 @@ export const ModuleCard = ({
           cardVoiceProps.onFocus(event);
         }
       }}
-      className="group relative w-full h-full min-w-0 flex flex-col justify-between rounded-2xl bg-[#F7F8FA]/60 hover:bg-white p-5 sm:p-6 text-left border border-slate-200/90 border-t-2 border-t-transparent hover:border-slate-300 hover:border-t-[#FFB800] focus-within:border-t-[#FFB800] hover:shadow-[0_14px_32px_-14px_rgba(0,27,46,0.14)] transition-all duration-200 motion-reduce:transition-none overflow-hidden"
+      className="group relative w-full h-full min-w-0 flex flex-col justify-between rounded-2xl bg-[#F4F8FC] hover:bg-white p-5 sm:p-6 text-left border border-[#D5E2EE] border-t-2 border-t-transparent hover:border-[#BFD3E6] hover:border-t-[#FFB800] focus-within:border-t-[#FFB800] hover:shadow-[0_14px_32px_-14px_rgba(0,43,73,0.14)] transition-all duration-200 motion-reduce:transition-none overflow-hidden"
     >
       <div className="w-full">
         {/* Cabecera limpia: Ícono institucional azul marino y contador monospace */}
@@ -68,7 +68,7 @@ export const ModuleCard = ({
             <IconComponent className="w-5 h-5" aria-hidden="true" />
           </div>
 
-          <span className="font-mono text-[11px] font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-md border border-slate-200/80">
+          <span className="font-mono text-[11px] font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-md border border-[#D5E2EE]">
             {category.submodules.length} trámites
           </span>
         </div>
@@ -95,8 +95,8 @@ export const ModuleCard = ({
         </p>
 
         {/* Lista limpia de apartados directos con espaciado generoso */}
-        <div className="mb-4 border-t border-slate-200/70 pt-2">
-          <ul className="divide-y divide-slate-200/60" aria-label={`Apartados frecuentes de ${category.title}`}>
+        <div className="mb-4 border-t border-[#D5E2EE] pt-2">
+          <ul className="divide-y divide-[#E2ECF5]" aria-label={`Apartados frecuentes de ${category.title}`}>
             {previewSubmodules.map((sub) => (
               <li key={sub.id}>
                 <button
@@ -106,7 +106,7 @@ export const ModuleCard = ({
                   }
                   aria-label={`Ver ${sub.title} en ${category.title}`}
                   {...getVoiceProps(`${sub.title}, en ${category.title}`)}
-                  className="w-full min-h-[44px] py-2.5 px-2.5 -mx-1 rounded-lg text-left text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#001B2E] hover:bg-slate-100/80 flex items-center justify-between gap-2 transition-colors duration-180 motion-reduce:transition-none group/row cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                  className="w-full min-h-[44px] py-2.5 px-2.5 -mx-1 rounded-lg text-left text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#001B2E] hover:bg-[#EAF2FA] flex items-center justify-between gap-2 transition-colors duration-180 motion-reduce:transition-none group/row cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                 >
                   <span className="truncate">{sub.title}</span>
                   <ChevronRight

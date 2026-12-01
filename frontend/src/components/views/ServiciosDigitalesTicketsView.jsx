@@ -83,7 +83,7 @@ export const ServiciosDigitalesTicketsView = () => {
               rel="noopener noreferrer"
               aria-label="Abrir Centro de Ayuda para estudiantes Online (nueva pestaña)"
               {...getVoiceProps('Ir a Centro de Ayuda para estudiantes Online')}
-              className="min-h-[44px] px-4 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl font-semibold text-xs sm:text-sm inline-flex items-center gap-2 border border-white/20 transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+              className="nexo-glass-on-dark min-h-[44px] px-4 py-2.5 hover:bg-white/15 text-white rounded-xl font-semibold text-xs sm:text-sm inline-flex items-center gap-2 border transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
             >
               <span>Centro de Ayuda Online</span>
               <span className="sr-only"> (abre en nueva pestaña)</span>
@@ -111,17 +111,17 @@ export const ServiciosDigitalesTicketsView = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-200 border border-slate-200 rounded-xl bg-white overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#E2ECF5] border border-[#D5E2EE] rounded-xl bg-white overflow-hidden shadow-[0_2px_10px_-4px_rgba(0,43,73,0.06)]">
           {serviciosAtendidos.map((item) => {
             const Icon = item.icono;
             return (
               <div
                 key={item.titulo}
                 {...getVoiceProps(`${item.titulo}. ${item.desc}`)}
-                className="h-full min-w-0 p-5 sm:p-6 flex flex-col justify-between hover:bg-[#F7F8FA] transition-colors motion-reduce:transition-none"
+                className="h-full min-w-0 p-5 sm:p-6 flex flex-col justify-between hover:bg-[#F2F7FC] transition-colors motion-reduce:transition-none"
               >
                 <div>
-                  <div className="w-9 h-9 rounded-lg bg-[#F7F8FA] border border-slate-200/80 text-[#002B49] flex items-center justify-center mb-3" aria-hidden="true">
+                  <div className="w-9 h-9 rounded-lg bg-[#F2F7FC] border border-[#D5E2EE] text-[#002B49] flex items-center justify-center mb-3" aria-hidden="true">
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <h4 className="font-bold text-[#001B2E] text-sm sm:text-base mb-1.5">

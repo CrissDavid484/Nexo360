@@ -42,10 +42,10 @@ export const LoginPage = ({ initialMode = 'login' }) => {
   const { getVoiceProps, clearReadingMode } = useAccessibility();
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && authMode !== 'reset') {
       navigate('/centro-de-ayuda', { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, authMode, navigate]);
 
   useEffect(() => {
     const resolved = resolveAuthMode(
@@ -134,7 +134,7 @@ export const LoginPage = ({ initialMode = 'login' }) => {
     : 'Centro de Ayuda y Servicios • Duoc UC - Sede Alameda';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EEF2F6] text-slate-900 w-full max-w-full overflow-x-clip">
+    <div className="min-h-screen flex flex-col nexo-clean-blue-canvas text-slate-900 w-full max-w-full overflow-x-clip">
       <AccessibilityBar />
 
       <main

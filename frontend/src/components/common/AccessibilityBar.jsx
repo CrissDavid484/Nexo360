@@ -73,7 +73,7 @@ const A11yToggleTile = ({
     className={`a11y-toggle-tile w-full min-w-0 min-h-[88px] p-3 sm:p-4 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col items-center justify-center gap-2 text-center ${
       active
         ? 'bg-[#FFB81C] text-[#002B49] border-2 border-[#002B49] shadow-lg'
-        : 'bg-white text-slate-800 border border-slate-200/80 hover:bg-slate-50 hover:border-[#FFB81C]/50'
+        : 'bg-white text-slate-800 border border-[#D5E2EE] hover:bg-[#F1F7FD] hover:border-[#94B6D6]'
     }`}
   >
     <Icon
@@ -291,10 +291,10 @@ export const AccessibilityBar = () => {
         <div
           role="dialog"
           aria-label="Ajustes de accesibilidad"
-          className="mr-3 sm:mr-5 mb-2.5 w-[min(calc(100vw-1.5rem),400px)] max-h-[min(74dvh,calc(100dvh-7rem))] overflow-y-auto overflow-x-hidden overscroll-contain bg-white text-slate-900 rounded-3xl border border-[#002B49]/20 shadow-[0_18px_40px_rgba(0,43,73,0.18)] p-3.5 sm:p-5 space-y-4 sm:space-y-5 animate-scale-in origin-bottom-right"
+          className="nexo-glass-panel mr-3 sm:mr-5 mb-2.5 w-[min(calc(100vw-1.5rem),400px)] max-h-[min(74dvh,calc(100dvh-7rem))] overflow-y-auto overflow-x-hidden overscroll-contain text-slate-900 rounded-3xl border border-[#BFD3E6] p-3.5 sm:p-5 space-y-4 sm:space-y-5 animate-scale-in origin-bottom-right"
         >
           {/* Cabecera del panel con Sello Duoc UC */}
-          <div className="flex items-center justify-between gap-2 flex-wrap border-b border-slate-200 pb-3 shrink-0">
+          <div className="flex items-center justify-between gap-2 flex-wrap border-b border-[#D5E2EE] pb-3 shrink-0">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0">
                 <AccessibilityCircleIcon className="w-7 h-7" />

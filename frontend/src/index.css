@@ -16,6 +16,16 @@
   --brand-gold-dark: #E6A500;
   --brand-gold-light: #FFF3C7;
 
+  /* Superficies azules limpias y acentos glassmorphism sobrios */
+  --nexo-blue-canvas: #F3F7FC;
+  --nexo-blue-tint: #EDF4FB;
+  --nexo-blue-border: #D5E2EE;
+  --nexo-blue-border-strong: #BFD3E6;
+  --nexo-glass-bar-bg: rgba(245, 249, 255, 0.84);
+  --nexo-glass-panel-bg: rgba(255, 255, 255, 0.92);
+  --nexo-glass-modal-bg: rgba(255, 255, 255, 0.97);
+  --nexo-glass-sidebar-bg: rgba(248, 251, 255, 0.90);
+
   /* Neutral scale (baja sobrecarga sensorial) — refined for cleaner surfaces */
   --neutral-0: #FFFFFF;
   --neutral-25: #FCFCFD;
@@ -145,7 +155,7 @@ html.high-contrast textarea {
 /* Barra de desplazamiento ergonómica institucional (Duoc UC) */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #CBD5E1 transparent;
+  scrollbar-color: #C2D4E6 transparent;
 }
 
 *::-webkit-scrollbar {
@@ -158,14 +168,14 @@ html.high-contrast textarea {
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #CBD5E1;
+  background-color: #C2D4E6;
   border-radius: 9999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #94A3B8;
+  background-color: #92AEC9;
 }
 
 html.high-contrast * {
@@ -185,7 +195,7 @@ body,
 }
 
 body {
-  background-color: #F7F8FA;
+  background-color: #F3F7FC;
   color: #0F172A;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -395,11 +405,15 @@ html.high-contrast,
 html.high-contrast body,
 html.high-contrast #root,
 html.high-contrast main,
+html.high-contrast .nexo-clean-blue-canvas,
+html.high-contrast .nexo-sim-shell,
 html.high-contrast .bg-\[\#F6F8FA\],
 html.high-contrast .bg-\[\#F7F8FA\],
 html.high-contrast .bg-\[\#F7F8FA\]\/85,
+html.high-contrast .bg-\[\#F3F7FC\],
 html.high-contrast .bg-\[\#EEF2F6\] {
   background-color: #070B12 !important;
+  background-image: none !important;
   color: #FFFFFF !important;
 }
 
@@ -409,20 +423,51 @@ html.high-contrast *:focus-visible {
   box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.9) !important;
 }
 
-/* Superficies principales (Tarjetas, Barra de navegación, Modales, Panel flotante) */
+/* Superficies principales (Tarjetas, Barra de navegación, Modales, Panel flotante, Glassmorphism sólido en HC) */
 html.high-contrast .bg-white,
 html.high-contrast .bg-white\/95,
 html.high-contrast .bg-white\/90,
-html.high-contrast .bg-white\/80 {
+html.high-contrast .bg-white\/85,
+html.high-contrast .bg-white\/80,
+html.high-contrast .nexo-glass-bar,
+html.high-contrast .nexo-glass-panel,
+html.high-contrast .nexo-glass-sidebar,
+html.high-contrast .nexo-glass-modal,
+html.high-contrast .nexo-glass-header,
+html.high-contrast .nexo-glass-footer {
   background-color: #0F172A !important;
   background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   color: #FFFFFF !important;
   border-color: #334155 !important;
 }
 
-/* Superficies secundarias, píldoras inactivas y contenedores internos (slate legacy + neutral tokens) */
+html.high-contrast .nexo-glass-backdrop {
+  background-color: rgba(3, 5, 9, 0.85) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.high-contrast .nexo-glass-on-dark {
+  background-color: #1E293B !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: #FFFFFF !important;
+  border-color: #64748B !important;
+}
+
+/* Superficies secundarias, píldoras inactivas y contenedores internos (slate legacy + neutral + clean blue tokens) */
 html.high-contrast .bg-\[\#F1F5F9\],
 html.high-contrast .bg-\[\#F7F8FA\]\/60,
+html.high-contrast .bg-\[\#F6FAFE\],
+html.high-contrast .bg-\[\#F4F8FC\],
+html.high-contrast .bg-\[\#F2F7FC\],
+html.high-contrast .bg-\[\#F1F7FD\],
+html.high-contrast .bg-\[\#EDF4FB\],
+html.high-contrast .bg-\[\#EAF2FA\],
+html.high-contrast .bg-\[\#E8F2FC\],
 html.high-contrast .bg-slate-50,
 html.high-contrast .bg-slate-50\/50,
 html.high-contrast .bg-slate-50\/70,
@@ -484,6 +529,12 @@ html.high-contrast .border-neutral-200,
 html.high-contrast .border-neutral-200\/80,
 html.high-contrast .border-neutral-200\/90,
 html.high-contrast .border-neutral-300,
+html.high-contrast .border-\[\#D5E2EE\],
+html.high-contrast .border-\[\#CBE0F2\],
+html.high-contrast .border-\[\#BFD3E6\],
+html.high-contrast .border-\[\#C9DAEC\],
+html.high-contrast .border-\[\#CBDCEB\],
+html.high-contrast .border-\[\#DCE8F4\],
 html.high-contrast .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
 html.high-contrast .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
 html.high-contrast .divide-slate-200\/60 > :not([hidden]) ~ :not([hidden]),
@@ -541,6 +592,9 @@ html.high-contrast .hover\:bg-slate-50\/90:hover,
 html.high-contrast .hover\:bg-slate-100:hover,
 html.high-contrast .hover\:bg-slate-100\/80:hover,
 html.high-contrast .hover\:bg-slate-200\/80:hover,
+html.high-contrast .hover\:bg-\[\#EDF4FB\]:hover,
+html.high-contrast .hover\:bg-\[\#F1F7FD\]:hover,
+html.high-contrast .hover\:bg-\[\#EAF2FA\]:hover,
 html.high-contrast .hover\:bg-amber-100\/80:hover,
 html.high-contrast .hover\:bg-amber-100\/90:hover {
   background-color: #334155 !important;
@@ -1220,17 +1274,17 @@ html.reduced-motion *::after {
 @layer components {
   .uiverse-bento-card {
     background: #ffffff;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #D5E2EE;
     border-radius: 1.25rem;
     padding: 1.5rem;
-    box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -1px rgba(15, 23, 42, 0.03);
+    box-shadow: 0 4px 16px -2px rgba(0, 43, 73, 0.05), 0 2px 4px -1px rgba(0, 43, 73, 0.03);
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
   }
 
   .uiverse-bento-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px -4px rgba(0, 43, 73, 0.12), 0 4px 10px -4px rgba(0, 43, 73, 0.06);
-    border-color: rgba(0, 43, 73, 0.3);
+    box-shadow: 0 12px 28px -4px rgba(0, 43, 73, 0.10), 0 4px 10px -4px rgba(0, 43, 73, 0.05);
+    border-color: rgba(0, 43, 73, 0.28);
   }
 
   .uiverse-btn-tactile {
@@ -1709,6 +1763,47 @@ html.clear-reading-mode .uiverse-status-pill {
   box-shadow: none !important;
 }
 
+/* En Lectura Clara, todas las superficies translúcidas pasan a sólidas y sin desenfoque */
+html.clear-reading-mode .nexo-glass-bar,
+html.clear-reading-mode .nexo-glass-panel,
+html.clear-reading-mode .nexo-glass-sidebar,
+html.clear-reading-mode .nexo-glass-modal,
+html.clear-reading-mode .nexo-glass-header,
+html.clear-reading-mode .nexo-glass-footer,
+html.clear-reading-mode .nexo-glass-backdrop,
+html.clear-reading-mode .nexo-glass-on-dark {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.clear-reading-mode:not(.high-contrast) .nexo-clean-blue-canvas,
+html.clear-reading-mode:not(.high-contrast) .nexo-sim-shell {
+  background-color: #F8FAFC !important;
+  background-image: none !important;
+}
+
+html.clear-reading-mode:not(.high-contrast) .nexo-glass-bar,
+html.clear-reading-mode:not(.high-contrast) .nexo-glass-panel,
+html.clear-reading-mode:not(.high-contrast) .nexo-glass-sidebar,
+html.clear-reading-mode:not(.high-contrast) .nexo-glass-modal,
+html.clear-reading-mode:not(.high-contrast) .nexo-glass-header,
+html.clear-reading-mode:not(.high-contrast) .nexo-glass-footer {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  border-color: #CBD5E1 !important;
+  box-shadow: none !important;
+}
+
+html.clear-reading-mode:not(.high-contrast) .nexo-glass-on-dark {
+  background-color: #083A5E !important;
+  border-color: #60A5FA !important;
+  box-shadow: none !important;
+}
+
+html.clear-reading-mode:not(.high-contrast) .nexo-glass-backdrop {
+  background-color: rgba(0, 27, 46, 0.68) !important;
+}
+
 /* ==========================================================================
    12. DESPLAZAMIENTO TÁCTIL FLUIDO Y ERGONOMÍA RESPONSIVE (-webkit-overflow-scrolling)
    ========================================================================== */
@@ -1807,10 +1902,73 @@ html.font-dyslexic .theme-switch * {
 .duoc-banner-metallic {
   background-color: #002B49;
   background-image:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 38%, rgba(0, 0, 0, 0.14) 100%),
-    linear-gradient(180deg, #002B49 0%, #063A5E 58%, #0A2E47 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    linear-gradient(155deg, rgba(191, 219, 254, 0.14) 0%, rgba(255, 255, 255, 0.03) 40%, rgba(0, 18, 36, 0.16) 100%),
+    linear-gradient(180deg, #002B49 0%, #083D64 56%, #04253D 100%);
+  border-top: 1px solid rgba(191, 219, 254, 0.22);
+  border-bottom: 1px solid rgba(191, 219, 254, 0.14);
+}
+
+/* Sistema visual azul limpio con glassmorphism discreto para barras, navegación y modales */
+.nexo-clean-blue-canvas {
+  background-color: var(--nexo-blue-canvas);
+  background-image: linear-gradient(180deg, #EAF2FB 0%, #F3F7FC 24%, #F7FAFD 100%);
+}
+
+.nexo-glass-bar {
+  background-color: var(--nexo-glass-bar-bg);
+  backdrop-filter: blur(12px) saturate(125%);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+  border-color: rgba(191, 212, 232, 0.90);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(0, 43, 73, 0.05);
+}
+
+.nexo-glass-panel {
+  background-color: var(--nexo-glass-panel-bg);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  border-color: rgba(191, 212, 232, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 18px 38px -12px rgba(0, 43, 73, 0.16);
+}
+
+.nexo-glass-sidebar {
+  background-color: var(--nexo-glass-sidebar-bg);
+  backdrop-filter: blur(10px) saturate(115%);
+  -webkit-backdrop-filter: blur(10px) saturate(115%);
+  border-color: rgba(203, 221, 238, 0.92);
+}
+
+.nexo-glass-modal {
+  background-color: var(--nexo-glass-modal-bg);
+  backdrop-filter: blur(10px) saturate(115%);
+  -webkit-backdrop-filter: blur(10px) saturate(115%);
+  border-color: rgba(186, 209, 231, 0.95);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 24px 48px -16px rgba(0, 32, 60, 0.24);
+}
+
+.nexo-glass-header,
+.nexo-glass-footer {
+  background-color: rgba(245, 249, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: #D5E2EE;
+}
+
+.nexo-glass-backdrop {
+  background-color: rgba(0, 27, 46, 0.48);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.nexo-glass-on-dark {
+  background-color: rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  border-color: rgba(219, 234, 254, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.nexo-sim-shell {
+  background-color: var(--nexo-blue-canvas);
 }
 
 .nexo-hero-grid {

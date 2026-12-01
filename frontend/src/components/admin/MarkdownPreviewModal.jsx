@@ -37,15 +37,15 @@ export const MarkdownPreviewModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in overscroll-contain">
+    <div className="nexo-glass-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in overscroll-contain">
       <div
         ref={modalRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="md-modal-title"
-        className="bg-white rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-300 overflow-hidden overscroll-contain"
+        className="nexo-glass-modal rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col border overflow-hidden overscroll-contain"
       >
-        <header className="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50">
+        <header className="nexo-glass-header p-4 sm:p-5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-blue-100 text-[#002B49] flex items-center justify-center shrink-0">
               <FileText className="w-5 h-5" aria-hidden="true" />

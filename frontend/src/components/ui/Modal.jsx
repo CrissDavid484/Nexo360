@@ -69,7 +69,7 @@ export const Modal = React.forwardRef(
 
     const modalContent = (
       <div
-        className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-neutral-900/60 backdrop-blur-sm animate-fade-in overscroll-contain"
+        className="nexo-glass-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in overscroll-contain"
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? 'modal-title' : undefined}
@@ -83,13 +83,13 @@ export const Modal = React.forwardRef(
         <div
           ref={setCombinedRef}
           tabIndex={-1}
-          className={`relative z-10 w-full ${sizeStyles[size]} max-h-[90vh] flex flex-col bg-white rounded-2xl shadow-xl border border-neutral-200 animate-scale-in overflow-hidden overscroll-contain ${className}`}
+          className={`nexo-glass-modal relative z-10 w-full ${sizeStyles[size]} max-h-[90vh] flex flex-col rounded-2xl border animate-scale-in overflow-hidden overscroll-contain ${className}`}
           {...props}
         >
           {(title || showClose) && (
-            <header className="flex items-center justify-between p-6 border-b border-neutral-100 shrink-0">
+            <header className="nexo-glass-header flex items-center justify-between p-6 border-b shrink-0">
               {title && (
-                <h2 id="modal-title" className="text-xl font-bold text-neutral-900">
+                <h2 id="modal-title" className="text-xl font-bold text-[#001B2E]">
                   {title}
                 </h2>
               )}
@@ -98,18 +98,18 @@ export const Modal = React.forwardRef(
                   type="button"
                   onClick={onClose}
                   aria-label="Cerrar modal"
-                  className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+                  className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-slate-500 hover:text-[#001B2E] hover:bg-[#EAF2FA] transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               )}
             </header>
           )}
-          <div className="p-6 flex-1 overflow-y-auto overscroll-contain">
+          <div className="p-6 flex-1 overflow-y-auto overscroll-contain bg-white">
             {children}
           </div>
           {footer && (
-            <footer className="px-6 py-4 border-t border-neutral-100 bg-white/95 backdrop-blur-xs flex items-center justify-between gap-3 shrink-0 rounded-b-3xl">
+            <footer className="nexo-glass-footer px-6 py-4 border-t flex items-center justify-between gap-3 shrink-0 rounded-b-2xl">
               {footer}
             </footer>
           )}

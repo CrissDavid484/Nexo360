@@ -175,7 +175,7 @@ export const LoginForm = ({ onDirectSuccess, onForgotPassword }) => {
 
   return (
     <section aria-labelledby="login-form-title" className="w-full max-w-[420px] mx-auto">
-      <div className="bg-white border border-slate-300 border-t-4 border-t-[#002B49] rounded-2xl shadow-sm p-6 sm:p-8 space-y-4">
+      <div className="nexo-glass-modal border border-[#C9DAEC] border-t-4 border-t-[#002B49] rounded-2xl p-6 sm:p-8 space-y-4">
         {/* Encabezado Sobrio */}
         <div className="text-center pb-1">
           <h1 id="login-form-title" className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">

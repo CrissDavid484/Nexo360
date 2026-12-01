@@ -90,7 +90,7 @@ export const App = () => {
   const { reducedMotion } = useAccessibility();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EEF2F6] text-slate-900 transition-colors duration-200 w-full max-w-full overflow-x-clip">
+    <div className="min-h-screen flex flex-col nexo-clean-blue-canvas text-slate-900 transition-colors duration-200 w-full max-w-full overflow-x-clip">
       {/* 1. Salto de accesibilidad para teclado (WCAG 2.4.1) */}
       <SkipLink />
 

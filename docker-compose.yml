@@ -28,6 +28,9 @@ services:
       dockerfile: Dockerfile
     container_name: nexo360-backend
     restart: unless-stopped
+    env_file:
+      - path: ./backend/.env
+        required: false
     ports:
       - "5000:5000"
     environment:
@@ -36,6 +39,7 @@ services:
       - MONGODB_URI=mongodb://mongodb:27017/nexo360
       - JWT_SECRET=${JWT_SECRET:-nexo360_duoc_paedis_secret_key_wcag_2026}
       - FRONTEND_URL=http://localhost:5173
+      - APP_PUBLIC_URL=http://localhost:5173
     volumes:
       - ./backend:/app
       - /app/node_modules

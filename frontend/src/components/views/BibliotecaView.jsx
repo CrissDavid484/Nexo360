@@ -244,7 +244,7 @@ export const BibliotecaView = () => {
             <div
               role="note"
               aria-label="Aviso legal de simulación formativa de biblioteca"
-              className="p-3.5 rounded-xl border border-white/15 bg-white/10 text-slate-100 text-xs font-medium flex items-start gap-2.5"
+              className="nexo-glass-on-dark p-3.5 rounded-xl border text-slate-100 text-xs font-medium flex items-start gap-2.5"
             >
               <Info className="w-4 h-4 text-[#FFB800] shrink-0 mt-0.5" aria-hidden="true" />
               <span>
@@ -273,7 +273,7 @@ export const BibliotecaView = () => {
               rel="noopener noreferrer"
               aria-label={`Abrir versión accesible oficial para ${currentCategory.name} (nueva pestaña)`}
               {...getVoiceProps(`Abrir versión accesible oficial para ${currentCategory.name}`)}
-              className="min-h-[44px] px-4 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl font-semibold text-xs flex items-center gap-2 border border-white/20 transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+              className="nexo-glass-on-dark min-h-[44px] px-4 py-2.5 hover:bg-white/15 text-white rounded-xl font-semibold text-xs flex items-center gap-2 border transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
             >
               <span>Modo Accesible Oficial</span>
               <span className="sr-only"> (abre en nueva pestaña)</span>
