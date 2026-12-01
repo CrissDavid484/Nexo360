@@ -201,7 +201,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
       case 'vivo-duoc':
         return 'Experiencia Vivo';
       case 'tickets':
-        return 'Soporte técnico';
+        return 'Servicios Digitales';
       case 'perfil':
         return 'Mi Perfil';
       case 'admin-panel':
@@ -376,12 +376,12 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                   )}
                 </div>
 
-                {/* Opción 3: Soporte técnico */}
+                {/* Opción 3: Servicios Digitales */}
                 <button
                   type="button"
                   onClick={() => handleTabNavigation('tickets')}
                   aria-current={activeTab === 'tickets' ? 'page' : undefined}
-                  {...getVoiceProps('Soporte técnico')}
+                  {...getVoiceProps('Servicios Digitales')}
                   className={`nexo-dock-item min-h-[38px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-180 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
                     activeTab === 'tickets'
                       ? 'bg-[#001B2E] text-white shadow-[0_2px_8px_-2px_rgba(0,27,46,0.35)]'
@@ -394,7 +394,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                     }`}
                     aria-hidden="true"
                   />
-                  <span>Soporte técnico</span>
+                  <span>Servicios Digitales</span>
                 </button>
               </nav>
           </div>
@@ -881,13 +881,13 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                     Servicios y Perfil
                   </span>
 
-                  {/* Soporte técnico */}
+                  {/* Servicios Digitales */}
                   <button
                     type="button"
                     role="menuitem"
                     onClick={() => handleMobileNavigation('tickets')}
                     aria-current={activeTab === 'tickets' ? 'page' : undefined}
-                    {...getVoiceProps('Ir a Soporte técnico')}
+                    {...getVoiceProps('Ir a Servicios Digitales')}
                     className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
                       activeTab === 'tickets'
                         ? 'bg-[#002B49] text-white shadow-xs font-bold'
@@ -905,13 +905,13 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                         <Laptop className="w-4 h-4" aria-hidden="true" />
                       </div>
                       <div className="truncate">
-                        <span className="text-xs font-bold block truncate">Soporte técnico</span>
+                        <span className="text-xs font-bold block truncate">Servicios Digitales</span>
                         <span
                           className={`text-[10px] block truncate ${
                             activeTab === 'tickets' ? 'text-slate-200' : 'text-slate-500'
                           }`}
                         >
-                          Mesa de ayuda institucional
+                          Centro de Ayuda de Servicios Digitales
                         </span>
                       </div>
                     </div>

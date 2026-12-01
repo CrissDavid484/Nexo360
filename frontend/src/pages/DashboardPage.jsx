@@ -277,7 +277,7 @@ export const DashboardPage = () => {
       'toma-ramos': 'Simulador de Toma de Ramos | Nexo360 - Duoc UC Alameda',
       'biblioteca': 'Biblioteca Alameda | Nexo360 - Duoc UC Alameda',
       'vivo-duoc': 'Experiencia Vivo Duoc | Nexo360 - Duoc UC Alameda',
-      'tickets': 'Soporte TI y Servicios Digitales | Nexo360 - Duoc UC Alameda',
+      'tickets': 'Servicios Digitales | Nexo360 - Duoc UC Alameda',
       'perfil': 'Mi Perfil Institucional PAEDIS | Nexo360 - Duoc UC Alameda',
       'admin-panel':
         (user?.role || '').toLowerCase() === 'coordinador_paedis'
@@ -453,9 +453,9 @@ export const DashboardPage = () => {
                       },
                       {
                         tab: 'tickets',
-                        label: 'Soporte Técnico',
+                        label: 'Servicios Digitales',
                         Icon: Laptop,
-                        voice: 'Ir a Soporte Técnico',
+                        voice: 'Ir a Servicios Digitales',
                       },
                     ].map(({ tab, label, Icon, voice }) => (
                       <button
@@ -1413,103 +1413,94 @@ export const DashboardPage = () => {
 
       {/* BANDA 5: PIE DE PÁGINA INSTITUCIONAL DUOC UC - SEDE ALAMEDA */}
       <footer
-        className={`bg-[#001B2E] text-slate-300 border-t-2 border-[#FFB800] pt-10 pb-20 sm:pb-14 px-4 sm:px-6 lg:px-10 text-xs ${
+        className={`bg-[#001B2E] text-slate-300 border-t-2 border-[#FFB800] pt-10 pb-16 sm:pb-12 px-4 sm:px-6 lg:px-10 text-xs ${
           activeTab === 'centro-ayuda' ? 'mt-0' : 'mt-14'
         }`}
       >
-        <div className="nexo-fluid-container grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-          {/* Col 1: Nexo360 — Sede Alameda + Ley N° 21.719 + base en www.duoc.cl */}
-          <div className="space-y-2.5">
-            <span className="font-bold text-white text-sm tracking-tight block">
-              Nexo360 — Sede Alameda
-            </span>
-            <p className="text-slate-300 leading-relaxed font-normal">
-              Plataforma de inducción y orientación accesible para la comunidad estudiantil de Sede Alameda.
-              Gestión institucional conforme a la normativa de protección de datos (Ley N° 21.719).
-            </p>
-            <p className="text-[11px] text-slate-300">
-              Guías de orientación basadas en portales oficiales de{' '}
-              <a
-                href="https://www.duoc.cl"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Sitio web oficial www.duoc.cl (abre en nueva pestaña)"
-                className="nexo-text-link-on-dark font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
-              >
-                www.duoc.cl
-                <span className="sr-only"> (abre en nueva pestaña)</span>
-              </a>
-            </p>
+        <div className="nexo-fluid-container">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start">
+            {/* Bloque Izquierdo: Identidad institucional Nexo360 — Sede Alameda */}
+            <div className="md:col-span-7 space-y-3 max-w-xl">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-block w-5 h-0.5 bg-[#FFB800] shrink-0" aria-hidden="true" />
+                <span className="font-bold text-white text-sm sm:text-base tracking-tight">
+                  Nexo360 — Sede Alameda
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal">
+                Plataforma de inducción y orientación accesible para la comunidad estudiantil de Sede Alameda.
+                Gestión institucional conforme a la normativa de protección de datos (Ley N° 21.719).
+              </p>
+              <p className="text-xs text-slate-300">
+                Guías de orientación basadas en portales oficiales de{' '}
+                <a
+                  href="https://www.duoc.cl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Sitio web oficial www.duoc.cl (abre en nueva pestaña)"
+                  className="nexo-text-link-on-dark font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+                >
+                  www.duoc.cl
+                  <span className="sr-only"> (abre en nueva pestaña)</span>
+                </a>
+              </p>
+            </div>
+
+            {/* Bloque Derecho: Contacto y Mesa de Servicios */}
+            <div className="md:col-span-5 space-y-3 border-t md:border-t-0 md:border-l border-white/10 pt-6 md:pt-0 md:pl-8">
+              <span className="font-bold text-white text-sm tracking-tight block">
+                Contacto y Mesa de Servicios
+              </span>
+              <dl className="divide-y divide-white/10 text-xs">
+                <div className="py-2 flex flex-wrap items-baseline justify-between gap-2">
+                  <dt className="text-slate-300 font-medium">Correo Sede Alameda</dt>
+                  <dd>
+                    <a
+                      href="mailto:ayuda.alameda@duoc.cl"
+                      {...getVoiceProps('Enviar correo a ayuda.alameda@duoc.cl')}
+                      className="nexo-text-link-on-dark font-mono font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+                    >
+                      ayuda.alameda@duoc.cl
+                    </a>
+                  </dd>
+                </div>
+                <div className="py-2 flex flex-wrap items-baseline justify-between gap-2">
+                  <dt className="text-slate-300 font-medium">Mesa de Servicios</dt>
+                  <dd>
+                    <a
+                      href="tel:+56233844555"
+                      className="nexo-text-link-on-dark font-mono font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+                    >
+                      +56 2 3384 4555
+                    </a>
+                  </dd>
+                </div>
+                <div className="py-2 flex flex-wrap items-baseline justify-between gap-2">
+                  <dt className="text-slate-300 font-medium">WhatsApp</dt>
+                  <dd>
+                    <a
+                      href="https://wa.me/56232394230"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="WhatsApp institucional Duoc UC (abre en nueva pestaña)"
+                      className="nexo-text-link-on-dark font-mono font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+                    >
+                      +56 2 3239 4230
+                      <span className="sr-only"> (abre en nueva pestaña)</span>
+                    </a>
+                  </dd>
+                </div>
+                <div className="pt-2 flex flex-wrap items-baseline justify-between gap-2">
+                  <dt className="text-slate-300 font-medium">Llamadas salientes</dt>
+                  <dd className="font-mono font-bold text-[#FFB800]">+56 600 088 2100</dd>
+                </div>
+              </dl>
+            </div>
           </div>
 
-          {/* Col 2: Correo y teléfonos */}
-          <div className="space-y-2">
-            <span className="font-bold text-white text-sm tracking-tight block">
-              Contacto y Mesa de Servicios
-            </span>
-            <p className="text-slate-300">
-              Correo Sede Alameda:{' '}
-              <a
-                href="mailto:ayuda.alameda@duoc.cl"
-                {...getVoiceProps('Enviar correo a ayuda.alameda@duoc.cl')}
-                className="nexo-text-link-on-dark font-mono font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
-              >
-                ayuda.alameda@duoc.cl
-              </a>
-            </p>
-            <p className="text-[11px] text-slate-300">
-              Mesa de Servicios:{' '}
-              <a
-                href="tel:+56233844555"
-                className="nexo-text-link-on-dark font-mono font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
-              >
-                +56 2 3384 4555
-              </a>
-            </p>
-            <p className="text-[11px] text-slate-300">
-              WhatsApp:{' '}
-              <a
-                href="https://wa.me/56232394230"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp institucional Duoc UC (abre en nueva pestaña)"
-                className="nexo-text-link-on-dark font-mono font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
-              >
-                +56 2 3239 4230
-                <span className="sr-only"> (abre en nueva pestaña)</span>
-              </a>
-            </p>
-            <p className="text-[11px] text-slate-300">
-              Llamadas salientes:{' '}
-              <span className="font-mono font-bold text-[#FFB800]">+56 600 088 2100</span>
-            </p>
-          </div>
-
-          {/* Col 3: Botón Apoyo Inclusión PAEDIS */}
-          <div className="space-y-2.5 md:text-right flex flex-col md:items-end">
-            <span className="font-bold text-white text-sm tracking-tight block">
-              Inclusión y Acompañamiento
-            </span>
-            <p className="text-xs text-slate-300">
-              Programa de Apoyo a Estudiantes con Discapacidad o Necesidades Específicas.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                const cat = categories.find((c) => c.id === 'convivencia-inclusion' || c.id === 'beneficios-estudiantiles');
-                const sub = cat?.submodules.find((s) => s.id === 'paedis-discapacidad' || s.id === 'paedis-modulo');
-                if (cat && sub) {
-                  handleOpenSubmodule(cat, sub);
-                } else if (cat) {
-                  handleOpenCategory(cat);
-                }
-              }}
-              {...getVoiceProps('Contactar apoyo de inclusión PAEDIS')}
-              className="min-h-[44px] px-4 py-2.5 bg-[#FFB800] hover:bg-[#E6A500] text-[#001B2E] font-bold text-xs sm:text-sm rounded-xl inline-flex items-center gap-2 transition-colors cursor-pointer shadow-xs mt-1"
-            >
-              <HeartHandshake className="w-4 h-4 text-[#001B2E] shrink-0" aria-hidden="true" />
-              <span>Apoyo Inclusión (PAEDIS)</span>
-            </button>
+          <div className="border-t border-white/10 pt-5 mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-300">
+            <span>Duoc UC — Sede Alameda</span>
+            <span>Portal de Orientación Estudiantil Nexo360</span>
           </div>
         </div>
       </footer>

@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
-  Sliders,
   RotateCcw,
-  TrendingUp,
-  TrendingDown,
   AlertOctagon,
   AlertTriangle,
   CheckCircle2,
@@ -11,7 +8,6 @@ import {
   Plus,
   Minus,
   ArrowUpRight,
-  Sparkles,
   Info,
   CalendarPlus,
   History,
@@ -24,10 +20,9 @@ function getTrafficLightMeta(pct, isJustified, minRequired = DUOC_ATTENDANCE_THR
   if (isJustified) {
     return {
       status: 'justified',
-      label: 'Justificación Simulada (Hipotética)',
-      sublabel: 'Escenario hipotético PAEDIS / Licencia (no otorga excepción oficial)',
+      label: 'Excepción simulada (referencial)',
+      sublabel: 'Escenario de prueba con licencia o ajuste PAEDIS (no es un trámite oficial)',
       badgeClass: 'bg-purple-100 text-purple-900 border-purple-300',
-      badgeDot: 'bg-purple-600',
       barColor: 'bg-purple-600',
       textColor: 'text-purple-800',
       borderColor: 'border-purple-200',
@@ -39,10 +34,9 @@ function getTrafficLightMeta(pct, isJustified, minRequired = DUOC_ATTENDANCE_THR
   if (pct === null || pct === undefined || !Number.isFinite(Number(pct))) {
     return {
       status: 'no_data',
-      label: 'Sin Registros (0 clases)',
-      sublabel: 'Aún no se registran sesiones dictadas',
+      label: 'Sin clases registradas',
+      sublabel: 'Todavía no hay clases ingresadas en esta asignatura',
       badgeClass: 'bg-neutral-100 text-neutral-800 border-neutral-300',
-      badgeDot: 'bg-neutral-500',
       barColor: 'bg-neutral-400',
       textColor: 'text-neutral-700',
       borderColor: 'border-neutral-200',
@@ -56,10 +50,9 @@ function getTrafficLightMeta(pct, isJustified, minRequired = DUOC_ATTENDANCE_THR
   if (num >= regularMin) {
     return {
       status: 'normal',
-      label: `Verde: Asistencia Regular (≥${regularMin}%)`,
-      sublabel: 'Cumple normativa institucional',
+      label: `Asistencia normal (${regularMin}% o más)`,
+      sublabel: 'Sobre el mínimo exigido por Duoc UC',
       badgeClass: 'bg-emerald-100 text-emerald-950 border-emerald-300',
-      badgeDot: 'bg-emerald-600',
       barColor: 'bg-emerald-600',
       textColor: 'text-emerald-800',
       borderColor: 'border-emerald-200',
@@ -71,10 +64,9 @@ function getTrafficLightMeta(pct, isJustified, minRequired = DUOC_ATTENDANCE_THR
   if (num >= minRequired) {
     return {
       status: 'preventive',
-      label: `Amarillo: Zona Preventiva (${minRequired}% - ${(regularMin - 0.1).toFixed(1)}%)`,
-      sublabel: 'Margen Crítico Restante',
+      label: `Alerta preventiva (${minRequired}% a ${(regularMin - 0.1).toFixed(1)}%)`,
+      sublabel: 'Cerca del mínimo; quedan pocas faltas disponibles',
       badgeClass: 'bg-amber-100 text-amber-950 border-amber-300',
-      badgeDot: 'bg-amber-500',
       barColor: 'bg-amber-500',
       textColor: 'text-amber-800',
       borderColor: 'border-amber-200',
@@ -85,10 +77,9 @@ function getTrafficLightMeta(pct, isJustified, minRequired = DUOC_ATTENDANCE_THR
 
   return {
     status: 'ri',
-    label: `Riesgo Crítico RI (<${minRequired}%)`,
-    sublabel: 'Causal Inminente de Reprobación por Inasistencia',
+    label: `En riesgo de reprobar (<${minRequired}%)`,
+    sublabel: 'Por debajo del mínimo exigido para evitar RI',
     badgeClass: 'bg-rose-100 text-rose-950 border-rose-300',
-    badgeDot: 'bg-rose-600',
     barColor: 'bg-rose-600',
     textColor: 'text-rose-800',
     borderColor: 'border-rose-200',
@@ -319,17 +310,17 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
 
   return (
     <div className="space-y-6">
-      {/* Barra superior de encabezado y reset exacto */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-100">
+      {/* Encabezado claro y botón para restablecer */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-200">
         <div className="space-y-1">
           <span className="text-xs font-medium text-slate-600 block">
-            Simulador interactivo de asistencia SAT — Duoc UC
+            Simulador de asistencia — Duoc UC
           </span>
           <h3 id="sat-simulator-title" className={`${ADMIN_THEME.sectionTitle} text-lg text-neutral-900`}>
-            Simulador de Cumplimiento Académico & Proyección RI
+            Simulador de asistencia (regla del {minRequiredThreshold}%)
           </h3>
           <p className={`${ADMIN_THEME.moduleSubtitle} max-w-2xl`}>
-            Distingue entre <strong>proyección de próximas clases futuras (+1 sesión al total)</strong> y <strong>corrección hipotética de registro pasado</strong> según el umbral mínimo de <strong>{minRequiredThreshold}% (RI &lt;{minRequiredThreshold}%)</strong>.
+            En Duoc UC necesitas al menos <strong>{minRequiredThreshold}% de asistencia</strong> en cada asignatura para no reprobar por inasistencia (RI). Usa los botones de abajo para probar qué pasa si el estudiante asiste, falta o corrige clases.
           </p>
         </div>
 
@@ -337,19 +328,19 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
           type="button"
           onClick={handleReset}
           disabled={isSimulating || (!hasLocalDelta && !activeSimulationInfo)}
-          {...getVoiceProps('Restablecer valores exactos del estudiante')}
+          {...getVoiceProps('Restablecer datos reales del estudiante')}
           className="self-start sm:self-auto shrink-0 min-h-[42px] px-4 py-2 bg-white hover:bg-neutral-50 active:bg-neutral-100 text-neutral-800 text-xs font-bold rounded-xl border border-neutral-300 shadow-2xs inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C]"
         >
           <RotateCcw className={`w-3.5 h-3.5 text-neutral-600 ${isSimulating ? 'animate-spin' : ''}`} aria-hidden="true" />
-          <span>Restablecer valores exactos</span>
+          <span>Restablecer datos reales</span>
         </button>
       </div>
 
       {/* Selectores de Estudiante y Asignatura */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-neutral-50/80 p-4 rounded-2xl border border-neutral-200/80">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-neutral-50/80 p-4 rounded-2xl border border-neutral-200">
         <div className="space-y-1.5">
-          <label htmlFor="sat-simulator-student-select" className={`${ADMIN_THEME.cardLabel} block text-neutral-700`}>
-            1. Estudiante Seleccionado
+          <label htmlFor="sat-simulator-student-select" className="text-xs font-semibold block text-neutral-800">
+            1. Estudiante
           </label>
           <select
             id="sat-simulator-student-select"
@@ -368,8 +359,8 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="sat-simulator-course-select" className={`${ADMIN_THEME.cardLabel} block text-neutral-700`}>
-            2. Asignatura a Simular
+          <label htmlFor="sat-simulator-course-select" className="text-xs font-semibold block text-neutral-800">
+            2. Asignatura
           </label>
           <select
             id="sat-simulator-course-select"
@@ -388,7 +379,7 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
         </div>
       </div>
 
-      {/* NOTIFICACIÓN DE SIMULACIÓN ACTIVA */}
+      {/* Aviso de simulación activa */}
       {activeSimulationInfo && (
         <div
           role="status"
@@ -396,9 +387,9 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
           className="px-4 py-3 bg-[#002B49]/5 border border-[#002B49]/20 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs text-[#002B49] font-medium"
         >
           <div className="flex items-center gap-2.5">
-            <Sparkles className="w-4 h-4 text-[#FFB81C] shrink-0" aria-hidden="true" />
+            <Info className="w-4 h-4 text-[#002B49] shrink-0" aria-hidden="true" />
             <span>
-              Simulación aplicada a <strong>{activeSimulationInfo.courseCode}</strong> ({activeSimulationInfo.studentName}): <strong>{activeSimulationInfo.action}</strong>.
+              Simulación aplicada en <strong>{activeSimulationInfo.courseCode}</strong> ({activeSimulationInfo.studentName}): <strong>{activeSimulationInfo.action}</strong>.
             </span>
           </div>
           <button
@@ -406,22 +397,21 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
             onClick={handleReset}
             className="font-bold underline hover:text-[#002B49]/80 cursor-pointer"
           >
-            Restablecer valores exactos
+            Restablecer datos reales
           </button>
         </div>
       )}
 
-      {/* INDICADOR PRINCIPAL UNIFICADO */}
-      <div className={`p-6 sm:p-8 rounded-3xl border ${simMeta.borderColor} ${simMeta.bgTint} transition-colors duration-300 shadow-xs space-y-6`}>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="flex-1 space-y-2">
+      {/* Resumen comparativo: situación real vs resultado de prueba */}
+      <div className={`p-5 sm:p-6 rounded-2xl border ${simMeta.borderColor} ${simMeta.bgTint} transition-colors duration-200 space-y-5`}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-5 space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-                Línea Base Exacta
+              <span className="text-xs font-semibold text-neutral-600">
+                Situación actual
               </span>
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${baseMeta.badgeClass}`}>
-                <span className={`w-2 h-2 rounded-full ${baseMeta.badgeDot}`} aria-hidden="true" />
-                <span>{baseMeta.label}</span>
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border ${baseMeta.badgeClass}`}>
+                {baseMeta.label}
               </span>
             </div>
 
@@ -429,39 +419,37 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
               <span className="text-3xl sm:text-4xl font-black text-neutral-900 tracking-tight font-mono">
                 {basePct === null ? 'Sin datos' : `${basePct}%`}
               </span>
-              <span className="text-sm font-semibold text-neutral-600">
-                {baseAttended} / {baseTotal} clases registradas
+              <span className="text-sm font-semibold text-neutral-700">
+                {baseAttended} de {baseTotal} clases registradas
               </span>
             </div>
-            <p className="text-xs text-neutral-500">
-              {baseAbsences} inasistencia(s) acumulada(s), {baseConsecutiveAbsences} consecutiva(s)
-              {remainingPendingSessions !== null && `, ${remainingPendingSessions} sesión(es) pendiente(s)`}
+            <p className="text-xs text-neutral-600">
+              {baseAbsences} falta(s) acumulada(s), {baseConsecutiveAbsences} seguida(s)
+              {remainingPendingSessions !== null && `, quedan ${remainingPendingSessions} clase(s) por dictar`}
             </p>
           </div>
 
-          <div className="hidden lg:flex flex-col items-center justify-center px-4">
-            <div className="w-10 h-10 rounded-full bg-white border border-neutral-200 shadow-2xs flex items-center justify-center">
-              {deltaPct !== null && deltaPct > 0 ? (
-                <TrendingUp className="w-5 h-5 text-emerald-600" aria-hidden="true" />
-              ) : deltaPct !== null && deltaPct < 0 ? (
-                <TrendingDown className="w-5 h-5 text-rose-600" aria-hidden="true" />
-              ) : (
-                <Sliders className="w-5 h-5 text-neutral-400" aria-hidden="true" />
-              )}
-            </div>
-            {deltaPct !== null && deltaPct !== 0 && (
-              <span className={`text-[11px] font-black mt-1.5 px-2 py-0.5 rounded-full font-mono ${deltaPct > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
-                {deltaPct > 0 ? `+${deltaPct}%` : `${deltaPct}%`}
-              </span>
-            )}
+          <div className="lg:col-span-2 flex lg:flex-col items-center lg:justify-center gap-2 py-2 lg:py-3 border-y lg:border-y-0 lg:border-x border-neutral-200/80">
+            <span className="text-xs font-medium text-neutral-600">Cambio</span>
+            <span
+              className={`text-sm font-bold font-mono px-2.5 py-0.5 rounded-md border ${
+                deltaPct !== null && deltaPct > 0
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : deltaPct !== null && deltaPct < 0
+                    ? 'bg-rose-50 text-rose-800 border-rose-200'
+                    : 'bg-white text-neutral-700 border-neutral-200'
+              }`}
+            >
+              {deltaPct === null || deltaPct === 0 ? '0%' : deltaPct > 0 ? `+${deltaPct}%` : `${deltaPct}%`}
+            </span>
           </div>
 
-          <div className="flex-1 space-y-2 lg:text-right">
+          <div className="lg:col-span-5 space-y-2 lg:text-right">
             <div className="flex items-center gap-2 lg:justify-end flex-wrap">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-                Escenario Simulado
+              <span className="text-xs font-semibold text-neutral-600">
+                Resultado simulado
               </span>
-              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs ${simMeta.badgeClass}`}>
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold border ${simMeta.badgeClass}`}>
                 <SimIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{simMeta.label}</span>
               </span>
@@ -472,46 +460,45 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
                 {simulatedPct === null ? 'Sin datos' : `${simulatedPct}%`}
               </span>
               <span className="text-sm font-semibold text-neutral-700">
-                {simulatedAttended} / {simulatedTotal} clases proyectadas
+                {simulatedAttended} de {simulatedTotal} clases proyectadas
               </span>
             </div>
 
-            <div className="flex items-center gap-2 lg:justify-end text-xs font-semibold">
+            <div className="flex items-center gap-2 lg:justify-end text-xs font-medium">
               {hasLocalDelta ? (
                 <span className="text-[#002B49]">
-                  {futureAttendedDelta > 0 && `+${futureAttendedDelta} futura(s) asistida(s) `}
-                  {futureMissedDelta > 0 && `+${futureMissedDelta} futura(s) inasistida(s) `}
-                  {pastCorrectionDelta !== 0 && `(${pastCorrectionDelta > 0 ? `+${pastCorrectionDelta}` : pastCorrectionDelta} corrección pasada)`}
+                  {futureAttendedDelta > 0 && `+${futureAttendedDelta} asistida(s) `}
+                  {futureMissedDelta > 0 && `+${futureMissedDelta} falta(s) `}
+                  {pastCorrectionDelta !== 0 && `(${pastCorrectionDelta > 0 ? `+${pastCorrectionDelta}` : pastCorrectionDelta} en registro pasado)`}
                 </span>
               ) : (
-                <span className="text-neutral-500">Sin variación respecto a la línea base exacta</span>
+                <span className="text-neutral-600">Igual a los datos reales</span>
               )}
             </div>
           </div>
         </div>
 
-        {/* BARRA DE PROGRESO CON MARCADOR VISUAL DEL UMBRAL RI */}
+        {/* Barra de asistencia con marcador del mínimo exigido */}
         <div className="space-y-2 pt-2">
-          <div className="flex items-center justify-between text-xs font-semibold text-neutral-600">
+          <div className="flex items-center justify-between text-xs font-semibold text-neutral-700">
             <span>0%</span>
-            <div className="flex items-center gap-1.5 font-bold text-neutral-900 bg-white px-2.5 py-0.5 rounded-full border border-neutral-200 shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-[#002B49]" aria-hidden="true" />
-              <span>Umbral Institucional RI: {minRequiredThreshold}%</span>
-            </div>
+            <span className="font-semibold text-neutral-900 bg-white px-2.5 py-0.5 rounded-md border border-neutral-200">
+              Mínimo exigido para aprobar: {minRequiredThreshold}%
+            </span>
             <span>100%</span>
           </div>
 
-          <div className="relative w-full h-8 bg-neutral-200/80 rounded-full overflow-hidden p-1 shadow-inner">
+          <div className="relative w-full h-7 bg-neutral-200/80 rounded-lg overflow-hidden p-1">
             {basePct !== null && (
               <div
-                className="absolute left-1 top-1 bottom-1 bg-neutral-400/40 rounded-full transition-all duration-300"
+                className="absolute left-1 top-1 bottom-1 bg-neutral-400/40 rounded-md transition-all duration-300"
                 style={{ width: `calc(${Math.min(100, Math.max(0, basePct))}% - 8px)` }}
-                title={`Línea base exacta: ${basePct}%`}
+                title={`Asistencia actual: ${basePct}%`}
               />
             )}
 
             <div
-              className={`h-full rounded-full transition-all duration-500 ease-out shadow-xs ${simMeta.barColor}`}
+              className={`h-full rounded-md transition-all duration-300 ease-out ${simMeta.barColor}`}
               style={{ width: `${simulatedPct === null ? 0 : Math.min(100, Math.max(0, simulatedPct))}%` }}
               role="progressbar"
               aria-valuenow={simulatedPct ?? 0}
@@ -521,177 +508,174 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
             />
 
             <div
-              className="absolute top-0 bottom-0 w-1 bg-neutral-900 z-10 shadow-sm pointer-events-none"
+              className="absolute top-0 bottom-0 w-1 bg-neutral-900 z-10 pointer-events-none"
               style={{ left: `${minRequiredThreshold}%` }}
-              title={`Umbral mínimo RI (${minRequiredThreshold}%)`}
-            >
-              <div className="w-3 h-3 rounded-full bg-[#FFB81C] border-2 border-neutral-900 absolute -top-1 -left-1 shadow-xs" />
-            </div>
+              title={`Mínimo exigido (${minRequiredThreshold}%)`}
+            />
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-neutral-600 pt-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-neutral-700 pt-1">
             <span>
               {simulatedPct === null ? (
-                <strong className="text-neutral-700 flex items-center gap-1">
-                  <Info className="w-3.5 h-3.5" aria-hidden="true" />
-                  Sin clases registradas aún (0/0). Proyecta la próxima clase para simular.
+                <strong className="text-neutral-800 inline-flex items-center gap-1.5">
+                  <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Sin clases registradas aún. Prueba sumar una clase en «Simular próxima clase».
                 </strong>
               ) : simulatedPct >= minRequiredThreshold ? (
-                <strong className="text-emerald-700 flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  Cumple el mínimo reglamentario ({minRequiredThreshold}% para evitar RI).
+                <strong className="text-emerald-800 inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Cumple con el {minRequiredThreshold}% mínimo para no reprobar por inasistencia (RI).
                 </strong>
               ) : currentJustified ? (
-                <strong className="text-purple-800 flex items-center gap-1">
-                  <HeartHandshake className="w-3.5 h-3.5" aria-hidden="true" />
-                  Simulación hipotética de excepción activa (no constituye excepción oficial).
+                <strong className="text-purple-800 inline-flex items-center gap-1.5">
+                  <HeartHandshake className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Excepción simulada activa (solo referencia; requiere validación oficial en sede).
                 </strong>
               ) : !recoveryPossible ? (
-                <strong className="text-rose-700 flex items-center gap-1">
-                  <AlertOctagon className="w-3.5 h-3.5" aria-hidden="true" />
-                  Recuperación imposible con las sesiones pendientes disponibles.
+                <strong className="text-rose-800 inline-flex items-center gap-1.5">
+                  <AlertOctagon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  No alcanza a llegar al {minRequiredThreshold}% con las clases que quedan en el semestre.
                 </strong>
               ) : (
-                <strong className="text-rose-700 flex items-center gap-1">
-                  <AlertOctagon className="w-3.5 h-3.5" aria-hidden="true" />
-                  Bajo el umbral RI ({minRequiredThreshold}%): requiere +{classesNeededForMin} clase(s) futura(s) consecutiva(s) para alcanzar {minRequiredThreshold}%.
+                <strong className="text-rose-800 inline-flex items-center gap-1.5">
+                  <AlertOctagon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Está bajo el {minRequiredThreshold}%: necesita asistir a {classesNeededForMin} {classesNeededForMin === 1 ? 'clase seguida' : 'clases seguidas'} para recuperarse.
                 </strong>
               )}
             </span>
-            <span className="font-mono font-medium">
-              Faltas máx. sobre total actual: {maxAllowedAbsences} | Acumuladas: {simulatedAbsences}
+            <span className="font-mono font-medium text-neutral-700">
+              Faltas acumuladas: {simulatedAbsences} de {maxAllowedAbsences} permitidas
             </span>
           </div>
         </div>
 
-        {/* Módulos de Diagnóstico Rápido */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div className="bg-white/80 backdrop-blur-xs p-3.5 rounded-2xl border border-neutral-200/90 space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block">
-              Margen de Faltas Restante
+        {/* Indicadores simples en grilla dividida */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 bg-white border border-neutral-200 rounded-xl overflow-hidden">
+          <div className="p-4 space-y-1">
+            <span className="text-xs font-semibold text-neutral-600 block">
+              Faltas disponibles
             </span>
             <div className="flex items-baseline gap-2">
               <span className={`text-xl font-black font-mono ${simulatedAbsences > maxAllowedAbsences ? 'text-rose-700' : simulatedAbsences === maxAllowedAbsences ? 'text-amber-700' : 'text-neutral-900'}`}>
                 {Math.max(0, maxAllowedAbsences - simulatedAbsences)}
               </span>
               <span className="text-xs text-neutral-600 font-medium">
-                de {maxAllowedAbsences} permitidas máx.
+                de {maxAllowedAbsences} máx.
               </span>
             </div>
-            <p className="text-[10px] text-neutral-500 leading-tight">
+            <p className="text-xs text-neutral-600 leading-snug">
               {simulatedAbsences > maxAllowedAbsences
-                ? `Excedido por ${simulatedAbsences - maxAllowedAbsences} inasistencia(s).`
-                : 'Margen disponible antes de entrar en causal de RI.'}
+                ? `Superó el máximo por ${simulatedAbsences - maxAllowedAbsences} falta(s).`
+                : 'Faltas que aún puede tener sin bajar del mínimo.'}
             </p>
           </div>
 
-          <div className="bg-white/80 backdrop-blur-xs p-3.5 rounded-2xl border border-neutral-200/90 space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block">
-              Inasistencias Consecutivas
+          <div className="p-4 space-y-1">
+            <span className="text-xs font-semibold text-neutral-600 block">
+              Faltas seguidas
             </span>
             <div className="flex items-baseline gap-2">
               <span className={`text-xl font-black font-mono ${simulatedConsecutive >= 3 ? 'text-rose-700' : simulatedConsecutive === 2 ? 'text-amber-700' : 'text-neutral-900'}`}>
                 {simulatedConsecutive}
               </span>
               <span className="text-xs text-neutral-600 font-medium">
-                faltas seguidas
+                seguida(s)
               </span>
             </div>
-            <p className="text-[10px] text-neutral-500 leading-tight">
+            <p className="text-xs text-neutral-600 leading-snug">
               {simulatedConsecutive >= 3
-                ? 'Alerta crítica: 3 o más faltas seguidas activan alerta automática.'
-                : 'Bajo el límite crítico de 3 faltas consecutivas.'}
+                ? 'Con 3 o más faltas seguidas se activa alerta crítica.'
+                : 'A partir de 3 faltas seguidas se activa alerta.'}
             </p>
           </div>
 
-          <div className="bg-white/80 backdrop-blur-xs p-3.5 rounded-2xl border border-neutral-200/90 space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block">
-              Régimen Evaluado
+          <div className="p-4 space-y-1">
+            <span className="text-xs font-semibold text-neutral-600 block">
+              Regla aplicada
             </span>
-            <div className="flex items-center gap-2">
-              <span className={`text-sm font-black ${currentJustified ? 'text-purple-800' : 'text-neutral-800'}`}>
-                {currentJustified ? 'Excepción Simulada' : `Estándar (${minRequiredThreshold}% RI)`}
+            <div>
+              <span className={`text-sm font-bold ${currentJustified ? 'text-purple-800' : 'text-neutral-900'}`}>
+                {currentJustified ? 'Excepción simulada' : `Mínimo ${minRequiredThreshold}% (regla RI)`}
               </span>
             </div>
-            <p className="text-[10px] text-neutral-500 leading-tight">
+            <p className="text-xs text-neutral-600 leading-snug">
               {currentJustified
-                ? 'Simulación hipotética: no otorga excepción oficial.'
-                : `Aplica el requisito mínimo de ${minRequiredThreshold}% de asistencia (RI <${minRequiredThreshold}%).`}
+                ? 'Vista referencial con justificación; no es un trámite formal.'
+                : `Debe mantener al menos ${minRequiredThreshold}% para aprobar por asistencia.`}
             </p>
           </div>
         </div>
       </div>
 
-      {/* CONTROLES SEPARADOS: PROYECCIÓN FUTURA VS CORRECCIÓN PASADA */}
+      {/* CONTROLES CLAROS PARA PROBAR ESCENARIOS */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* 1. Proyectar próxima clase (+1 clase futura) */}
-        <div className="p-5 rounded-2xl border border-neutral-200 bg-white space-y-3 flex flex-col justify-between shadow-2xs">
+        {/* 1. Simular próxima clase */}
+        <div className="p-5 rounded-xl border border-neutral-200 bg-white space-y-3 flex flex-col justify-between">
           <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
-                <CalendarPlus className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-                <span>Proyectar próxima clase (+1 clase futura)</span>
-              </span>
-            </div>
-            <p className="text-[11px] text-neutral-500">
-              Suma +1 sesión al denominador total: asistir ({simulatedAttended + 1}/{simulatedTotal + 1}) o faltar ({simulatedAttended}/{simulatedTotal + 1}).
+            <span className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
+              <CalendarPlus className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+              <span>Simular próxima clase</span>
+            </span>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Agrega 1 clase nueva al total del ramo para ver cómo sube o baja el porcentaje.
             </p>
           </div>
 
-          <div className="flex flex-col gap-2 pt-2">
+          <div className="flex flex-col gap-2 pt-1">
             <button
               type="button"
               onClick={handleFutureAttend}
               disabled={isSimulating || !canAddFutureSession}
-              {...getVoiceProps('Proyectar próxima clase asistida, más 1 clase futura')}
-              className="w-full min-h-[40px] px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-xs inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] cursor-pointer"
+              {...getVoiceProps('Simular que asiste a la próxima clase')}
+              className="w-full min-h-[42px] px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Asistir (+1 futura)</span>
+              <span>Asistir (+1 clase)</span>
             </button>
             <button
               type="button"
               onClick={handleFutureMiss}
               disabled={isSimulating || !canAddFutureSession}
-              {...getVoiceProps('Proyectar próxima clase inasistida, más 1 clase futura')}
-              className="w-full min-h-[40px] px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs shadow-xs inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] cursor-pointer"
+              {...getVoiceProps('Simular que falta a la próxima clase')}
+              className="w-full min-h-[42px] px-3 py-2 bg-rose-700 hover:bg-rose-800 text-white rounded-xl font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] cursor-pointer"
             >
               <Minus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Faltar (+1 futura)</span>
+              <span>Faltar (+1 clase)</span>
             </button>
           </div>
         </div>
 
-        {/* 2. Corregir registro pasado (mantiene total de sesiones) */}
-        <div className="p-5 rounded-2xl border border-neutral-200 bg-white space-y-3 flex flex-col justify-between shadow-2xs">
+        {/* 2. Corregir registro pasado */}
+        <div className="p-5 rounded-xl border border-neutral-200 bg-white space-y-3 flex flex-col justify-between">
           <div className="space-y-1">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
-                <History className="w-4 h-4 text-[#002B49]" aria-hidden="true" />
+                <History className="w-4 h-4 text-[#002B49] shrink-0" aria-hidden="true" />
                 <span>Corregir registro pasado</span>
               </span>
-              <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-800 border border-neutral-200">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-800 border border-neutral-200">
                 {pastCorrectionDelta >= 0 ? `+${pastCorrectionDelta}` : pastCorrectionDelta}
               </span>
             </div>
-            <p className="text-[11px] text-neutral-500">
-              Ajusta asistencias pasadas sobre las {baseTotal} sesiones ya dictadas sin alterar el total.
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Suma o resta una asistencia ya registrada (sobre las {baseTotal} clases actuales) sin agregar clases nuevas.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 pt-2">
+          <div className="flex items-center gap-2 pt-1">
             <button
               type="button"
               onClick={handlePastCorrectionNegative}
               disabled={isSimulating || baseTotal === 0 || correctedPastAttended <= 0}
-              {...getVoiceProps('Corregir registro pasado restando 1 asistencia')}
-              className="flex-1 min-h-[42px] px-3 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-xl font-black text-sm border border-neutral-200 inline-flex items-center justify-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] cursor-pointer"
-              aria-label="Corregir registro pasado (-1 asistencia)"
+              {...getVoiceProps('Restar 1 asistencia en el registro pasado')}
+              className="flex-1 min-h-[42px] px-3 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-900 rounded-xl font-bold text-xs border border-neutral-300 inline-flex items-center justify-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] cursor-pointer"
+              aria-label="Restar 1 asistencia del registro pasado"
             >
-              <Minus className="w-4 h-4" aria-hidden="true" />
+              <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>1</span>
             </button>
             <div className="px-3 py-2 bg-neutral-50 rounded-xl border border-neutral-200 text-center min-w-[50px]">
-              <span className="font-mono font-black text-sm text-neutral-900">
+              <span className="font-mono font-bold text-sm text-neutral-900">
                 {correctedPastAttended}
               </span>
             </div>
@@ -699,30 +683,31 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
               type="button"
               onClick={handlePastCorrectionPositive}
               disabled={isSimulating || baseTotal === 0 || correctedPastAttended >= baseTotal}
-              {...getVoiceProps('Corregir registro pasado sumando 1 asistencia')}
-              className="flex-1 min-h-[42px] px-3 py-2 bg-[#002B49] hover:bg-[#001D33] text-white rounded-xl font-black text-sm shadow-xs inline-flex items-center justify-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] cursor-pointer"
-              aria-label="Corregir registro pasado (+1 asistencia)"
+              {...getVoiceProps('Sumar 1 asistencia en el registro pasado')}
+              className="flex-1 min-h-[42px] px-3 py-2 bg-[#002B49] hover:bg-[#001D33] text-white rounded-xl font-bold text-xs inline-flex items-center justify-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] cursor-pointer"
+              aria-label="Sumar 1 asistencia al registro pasado"
             >
-              <Plus className="w-4 h-4" aria-hidden="true" />
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>1</span>
             </button>
           </div>
         </div>
 
-        {/* 3. Recuperación al umbral mínimo (deshabilitada si es imposible) */}
-        <div className="p-5 rounded-2xl border border-neutral-200 bg-white space-y-3 flex flex-col justify-between shadow-2xs">
+        {/* 3. Recuperar al 70% */}
+        <div className="p-5 rounded-xl border border-neutral-200 bg-white space-y-3 flex flex-col justify-between">
           <div className="space-y-1">
             <span className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-[#FFB81C]" aria-hidden="true" />
-              <span>Recuperación a ≥{minRequiredThreshold}%</span>
+              <ArrowUpRight className="w-4 h-4 text-[#002B49] shrink-0" aria-hidden="true" />
+              <span>Recuperar a {minRequiredThreshold}%</span>
             </span>
-            <p className="text-[11px] text-neutral-500">
+            <p className="text-xs text-neutral-600 leading-relaxed">
               {!recoveryPossible
-                ? 'Las sesiones pendientes no alcanzan para superar el umbral mínimo.'
-                : `Proyecta las clases futuras consecutivas necesarias para alcanzar ${minRequiredThreshold}%.`}
+                ? 'Las clases pendientes no alcanzan para volver al mínimo exigido.'
+                : `Agrega de una vez las clases seguidas necesarias para alcanzar el ${minRequiredThreshold}%.`}
             </p>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-1">
             <button
               type="button"
               onClick={handleRecoverToMin}
@@ -735,15 +720,15 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
               }
               {...getVoiceProps(
                 !recoveryPossible
-                  ? 'Recuperación imposible con las sesiones pendientes'
+                  ? 'No alcanza a recuperar el porcentaje mínimo'
                   : simulatedPct !== null && simulatedPct >= minRequiredThreshold
-                    ? `La asignatura ya cumple el ${minRequiredThreshold} por ciento reglamentario`
-                    : `Proyectar recuperación a ${minRequiredThreshold}% con ${classesNeededForMin} clases futuras`
+                    ? `Ya cumple el ${minRequiredThreshold} por ciento mínimo`
+                    : `Agregar ${classesNeededForMin} clases futuras para llegar a ${minRequiredThreshold} por ciento`
               )}
-              className={`w-full min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] ${
+              className={`w-full min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] ${
                 !recoveryPossible || (simulatedPct !== null && simulatedPct >= minRequiredThreshold)
-                  ? 'bg-neutral-100 text-neutral-600 border border-neutral-200'
-                  : 'bg-[#002B49] hover:bg-[#002B49]/90 text-white'
+                  ? 'bg-neutral-100 text-neutral-700 border border-neutral-300'
+                  : 'bg-[#002B49] hover:bg-[#001D33] text-white'
               }`}
             >
               <ArrowUpRight className="w-4 h-4 shrink-0 text-[#FFB81C]" aria-hidden="true" />
@@ -751,43 +736,43 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
                 {!recoveryPossible
                   ? 'Recuperación imposible'
                   : simulatedPct !== null && simulatedPct >= minRequiredThreshold
-                    ? `Cumple Umbral (≥${minRequiredThreshold}%)`
+                    ? `Ya cumple ${minRequiredThreshold}%`
                     : `Recuperar a ${minRequiredThreshold}% (+${classesNeededForMin} ${classesNeededForMin === 1 ? 'clase' : 'clases'})`}
               </span>
             </button>
           </div>
         </div>
 
-        {/* 4. Simulación hipotética de excepción */}
-        <div className="p-5 rounded-2xl border border-neutral-200 bg-white space-y-3 flex flex-col justify-between shadow-2xs">
+        {/* 4. Simular excepción */}
+        <div className="p-5 rounded-xl border border-neutral-200 bg-white space-y-3 flex flex-col justify-between">
           <div className="space-y-1">
             <span className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
-              <HeartHandshake className="w-4 h-4 text-purple-700" aria-hidden="true" />
-              <span>Excepción Hipotética</span>
+              <HeartHandshake className="w-4 h-4 text-purple-700 shrink-0" aria-hidden="true" />
+              <span>Simular Excepción</span>
             </span>
-            <p className="text-[11px] text-neutral-500">
-              Simula cómo se vería el estado con licencia o ajuste PAEDIS (no otorga excepción oficial).
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Muestra de forma referencial cómo quedaría el ramo con una licencia o ajuste PAEDIS (no es oficial).
             </p>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-1">
             <button
               type="button"
               onClick={handleToggleJustified}
               disabled={isSimulating}
               {...getVoiceProps(
                 currentJustified
-                  ? 'Quitar simulación hipotética de excepción'
-                  : 'Simular excepción hipotética de licencia o ajuste PAEDIS'
+                  ? 'Quitar simulación de excepción'
+                  : 'Simular cómo se vería con licencia o ajuste PAEDIS'
               )}
-              className={`w-full min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] ${
+              className={`w-full min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] ${
                 currentJustified
                   ? 'bg-purple-700 hover:bg-purple-800 text-white'
                   : 'bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-300'
               }`}
             >
               <HeartHandshake className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{currentJustified ? 'Quitar Simulación' : 'Simular Excepción'}</span>
+              <span>{currentJustified ? 'Quitar excepción' : 'Simular Excepción'}</span>
             </button>
           </div>
         </div>

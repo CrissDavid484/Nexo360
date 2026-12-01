@@ -7,6 +7,7 @@ import {
   KeyRound,
   Wifi,
   FileCheck,
+  BookOpen,
 } from 'lucide-react';
 import { useAccessibility } from '../../context/AccessibilityContext';
 import { DEFAULT_CAMPUS } from '../../utils/studentUtils';
@@ -53,13 +54,13 @@ export const ServiciosDigitalesTicketsView = () => {
             </div>
             <h2
               id="tickets-view-title"
-              {...getVoiceProps(`Soporte técnico y tickets digitales, Duoc UC ${DEFAULT_CAMPUS}`)}
+              {...getVoiceProps(`Servicios Digitales y tickets de ayuda, Duoc UC ${DEFAULT_CAMPUS}`)}
               className="nexo-fluid-banner-title font-extrabold tracking-tight text-white leading-tight"
             >
-              Soporte técnico y tickets digitales
+              Servicios Digitales y tickets de ayuda
             </h2>
             <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">
-              Solicita ayuda técnica para tu correo institucional, AVA Blackboard, verificación en dos pasos (MFA), licencias y WiFi en {DEFAULT_CAMPUS}.
+              Solicita ayuda para tu correo institucional, AVA Blackboard, verificación en dos pasos (MFA), licencias y WiFi en {DEFAULT_CAMPUS}.
             </p>
           </div>
 
@@ -69,10 +70,10 @@ export const ServiciosDigitalesTicketsView = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Abrir formulario oficial de tickets de Servicios Digitales en el Centro de Ayuda Duoc UC (nueva pestaña)"
-              {...getVoiceProps('Crear ticket de soporte en el Centro de Ayuda Duoc UC')}
+              {...getVoiceProps('Crear ticket en Servicios Digitales del Centro de Ayuda Duoc UC')}
               className="min-h-[44px] px-5 py-2.5 bg-[#FFB800] hover:bg-[#E6A500] text-[#001B2E] rounded-xl font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-xs transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
             >
-              <span>Crear ticket de soporte</span>
+              <span>Crear ticket en Servicios Digitales</span>
               <span className="sr-only"> (abre en nueva pestaña)</span>
             </a>
 
@@ -91,7 +92,7 @@ export const ServiciosDigitalesTicketsView = () => {
         </div>
       </div>
 
-      {/* 2. Áreas de soporte en franja plana con divisores */}
+      {/* 2. Áreas de atención en franja plana con divisores */}
       <article className="nexo-fluid-container space-y-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#002B49] text-[#FFB800] flex items-center justify-center shrink-0" aria-hidden="true">
@@ -99,13 +100,13 @@ export const ServiciosDigitalesTicketsView = () => {
           </div>
           <div>
             <h3
-              {...getVoiceProps('¿En qué te puede ayudar Soporte técnico?')}
+              {...getVoiceProps('¿En qué te puede ayudar Servicios Digitales?')}
               className="text-lg font-bold text-[#001B2E]"
             >
-              ¿En qué te puede ayudar Soporte técnico?
+              ¿En qué te puede ayudar Servicios Digitales?
             </h3>
             <p className="text-xs sm:text-sm text-slate-600">
-              Consultas frecuentes atendidas por la mesa de ayuda tecnológica en {DEFAULT_CAMPUS}.
+              Consultas frecuentes atendidas por el Equipo de Servicios Digitales en {DEFAULT_CAMPUS}.
             </p>
           </div>
         </div>
@@ -137,39 +138,57 @@ export const ServiciosDigitalesTicketsView = () => {
       </article>
 
       {/* 3. Instrucciones y canales de contacto */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+      <div className="nexo-fluid-container grid grid-cols-1 md:grid-cols-12 gap-5">
         <article
           {...getVoiceProps(
-            `Cómo ingresar un ticket paso a paso. 1. Selecciona Crear ticket de soporte. 2. Ingresa con tu correo institucional. 3. Elige la categoría. 4. Indica que perteneces a ${DEFAULT_CAMPUS}. 5. Recibirás un número de seguimiento.`
+            `Cómo ingresar un ticket paso a paso. 1. Selecciona Crear ticket en Servicios Digitales. 2. Ingresa con tu correo institucional. 3. Elige la categoría. 4. Indica que perteneces a ${DEFAULT_CAMPUS}. 5. Recibirás un número de seguimiento.`
           )}
-          className="md:col-span-7 bg-white rounded-xl border border-slate-200 p-6 sm:p-7 space-y-4"
+          className="md:col-span-7 bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200/80 space-y-5"
         >
-          <h3 className="text-base sm:text-lg font-bold text-[#001B2E] border-b border-slate-200 pb-3">
-            Cómo ingresar un ticket paso a paso
-          </h3>
-          <ol className="divide-y divide-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-9 h-9 rounded-xl bg-[#002B49] text-[#FFB81C] flex items-center justify-center shrink-0"
+              aria-hidden="true"
+            >
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">
+              Cómo ingresar un ticket paso a paso
+            </h3>
+          </div>
+          <ol className="space-y-3">
             {[
               <>
-                Selecciona el botón <strong className="text-[#001B2E]">Crear ticket de soporte</strong> para abrir el formulario oficial de Servicios Digitales en el Centro de Ayuda.
+                Selecciona el botón <strong className="text-[#002B49]">Crear ticket en Servicios Digitales</strong> para abrir el formulario oficial en el Centro de Ayuda.
               </>,
               <>
-                Ingresa con tu correo <strong className="text-[#001B2E]">@duocuc.cl</strong> y tu contraseña.
+                Ingresa con tu correo <strong className="text-[#002B49]">@duocuc.cl</strong> y tu contraseña.
               </>,
               <>
                 Elige la categoría que mejor describa tu problema (correo, AVA, clave o software).
               </>,
               <>
-                Explica brevemente lo que ocurre e indica que perteneces a <strong className="text-[#001B2E]">{DEFAULT_CAMPUS}</strong>. Puedes adjuntar una captura de pantalla si lo deseas.
+                Explica brevemente lo que ocurre e indica que perteneces a <strong className="text-[#002B49]">{DEFAULT_CAMPUS}</strong>. Puedes adjuntar una captura de pantalla si lo deseas.
               </>,
               <>
-                Recibirás un número de seguimiento en tu correo para revisar la respuesta del equipo técnico.
+                Recibirás un número de seguimiento en tu correo para revisar la respuesta del Equipo de Servicios Digitales.
               </>,
             ].map((stepNode, idx) => (
-              <li key={idx} className="py-3 flex items-start gap-3">
-                <span className="font-mono text-xs font-bold text-[#002B49] mt-0.5 shrink-0">
-                  {String(idx + 1).padStart(2, '0')}
+              <li
+                key={idx}
+                className="flex gap-3 p-3 bg-white rounded-xl border border-slate-200/80 shadow-xs"
+              >
+                <span
+                  className="flex-shrink-0 w-7 h-7 rounded-full bg-[#002B49] text-[#FFB81C] font-bold text-xs flex items-center justify-center"
+                  aria-label={`Paso ${idx + 1}`}
+                >
+                  {idx + 1}
                 </span>
-                <span>{stepNode}</span>
+                <div className="flex-1 min-w-0 pt-0.5">
+                  <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
+                    {stepNode}
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
@@ -217,14 +236,14 @@ export const ServiciosDigitalesTicketsView = () => {
             <div className="flex items-start gap-3 py-4">
               <Mail className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
               <div className="min-w-0 flex-1 space-y-2.5">
-                <span className="font-semibold text-slate-900 block">Correo de soporte</span>
+                <span className="font-semibold text-slate-900 block">Correo de Servicios Digitales</span>
                 <div>
                   <span className="text-xs font-bold text-slate-900 block">
-                    Soporte Sede Alameda (Principal)
+                    Servicios Digitales Sede Alameda (Principal)
                   </span>
                   <a
                     href="mailto:sd_al@duoc.cl"
-                    {...getVoiceProps('Enviar correo a Soporte Sede Alameda Principal sd_al@duoc.cl')}
+                    {...getVoiceProps('Enviar correo a Servicios Digitales Sede Alameda Principal sd_al@duoc.cl')}
                     className="font-mono text-[#002B49] font-extrabold text-sm sm:text-base hover:underline rounded mt-0.5 inline-block break-all focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                   >
                     sd_al@duoc.cl

@@ -79,7 +79,7 @@ function getSatTriggerFactor(student) {
 
     return {
       severity: 'CRITICAL',
-      title: 'Factor Disparador: Alerta Crítica (Causal Inminente de RI)',
+      title: 'Motivo de alerta: Asistencia bajo el mínimo (riesgo de RI)',
       courseCode: criticalCourse?.courseCode || '',
       courseName: criticalCourse?.courseName || '',
       attendancePct: pct,
@@ -99,10 +99,10 @@ function getSatTriggerFactor(student) {
     }) || courses[0];
 
     const pct = prevCourse ? Math.round(Number(prevCourse.attendancePercentage ?? 0) * 10) / 10 : 0;
-    const desc = (prevCourse?.courseCode || 'Asignatura') + ' (' + (prevCourse?.courseName || 'Ramo') + '): ' + pct + '% de asistencia (zona de riesgo preventivo 70% a 74.9%). Requiere acompañamiento temprano.';
+    const desc = (prevCourse?.courseCode || 'Asignatura') + ' (' + (prevCourse?.courseName || 'Ramo') + '): ' + pct + '% de asistencia (entre 70% y 74,9%). Conviene revisar a tiempo.';
     return {
       severity: 'PREVENTIVE',
-      title: 'Factor Disparador: Alerta Preventiva (Margen Crítico Restante)',
+      title: 'Motivo de alerta: Alerta preventiva (cerca del 70%)',
       courseCode: prevCourse?.courseCode || '',
       courseName: prevCourse?.courseName || '',
       attendancePct: pct,
@@ -117,11 +117,11 @@ function getSatTriggerFactor(student) {
   if (sat.riskLevel === 'PAEDIS_JUSTIFIED') {
     return {
       severity: 'JUSTIFIED',
-      title: 'Factor Disparador: Acompañamiento PAEDIS Justificado',
+      title: 'Motivo de alerta: Respaldo PAEDIS vigente',
       courseCode: '',
       courseName: '',
       attendancePct: 0,
-      description: 'Inasistencias amparadas en expediente confidencial de ajustes razonables vigentes (Ley N° 21.719).',
+      description: 'Inasistencias respaldadas por expediente confidencial de ajustes razonables (Ley N° 21.719).',
       boxClass: 'bg-purple-50 border-purple-300 text-purple-950',
       badgeClass: 'bg-purple-700 text-white',
       icon: HeartHandshake,
@@ -131,11 +131,11 @@ function getSatTriggerFactor(student) {
 
   return {
     severity: 'REGULAR',
-    title: 'Sin Factores de Riesgo Activos',
+    title: 'Sin alertas activas',
     courseCode: '',
     courseName: '',
     attendancePct: 100,
-    description: 'Todas las asignaturas monitoreadas presentan asistencia regular (≥75%).',
+    description: 'Todas sus asignaturas tienen asistencia normal (75% o más).',
     boxClass: 'bg-emerald-50 border-emerald-300 text-emerald-950',
     badgeClass: 'bg-emerald-700 text-white',
     icon: CheckCircle2,
@@ -432,10 +432,10 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
   }, [selectedStudentForIntervention, interventionForm, announce, loadSatAlerts]);
 
   const kpiCards = [
-    { id: 'kpi-monitored', label: 'Alumnos Monitoreados', value: satData.metrics?.totalMonitored ?? 0, color: 'text-neutral-900', subtitle: 'Carga académica inscrita activa' },
-    { id: 'kpi-critical', label: 'Nivel 2: Crítico (<70% / 3 Faltas)', value: satData.metrics?.criticalCount ?? 0, color: 'text-rose-700', subtitle: 'En causal inminente de RI — Duoc UC ' + DEFAULT_CAMPUS },
-    { id: 'kpi-preventive', label: 'Nivel 1: Preventivo (70-74.9%)', value: satData.metrics?.preventiveCount ?? 0, color: 'text-amber-800', subtitle: 'Margen mínimo de faltas restante' },
-    { id: 'kpi-justified', label: 'Excepción / PAEDIS Justificado', value: satData.metrics?.paedisJustifiedCount ?? 0, color: 'text-purple-800', subtitle: 'Ajuste médico o curricular formal' },
+    { id: 'kpi-monitored', label: 'Estudiantes en seguimiento', value: satData.metrics?.totalMonitored ?? 0, color: 'text-neutral-900', subtitle: 'Con asignaturas inscritas este semestre' },
+    { id: 'kpi-critical', label: 'En riesgo crítico (<70%)', value: satData.metrics?.criticalCount ?? 0, color: 'text-rose-700', subtitle: 'Bajo el 70% o con 3 faltas seguidas (riesgo de RI)' },
+    { id: 'kpi-preventive', label: 'En alerta preventiva (70% - 74,9%)', value: satData.metrics?.preventiveCount ?? 0, color: 'text-amber-800', subtitle: 'Cerca del límite mínimo de asistencia' },
+    { id: 'kpi-justified', label: 'Con respaldo PAEDIS', value: satData.metrics?.paedisJustifiedCount ?? 0, color: 'text-purple-800', subtitle: 'Licencia o ajuste curricular registrado' },
   ];
 
   return (
@@ -447,10 +447,10 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
               Sistema de Alerta Temprana (SAT) — Duoc UC {DEFAULT_CAMPUS}
             </span>
             <h2 id="sat-header-title" className={ADMIN_THEME.moduleTitle}>
-              Monitoreo Determinista de Asistencia y Ficha de Intervención de Ciclo Cerrado
+              Seguimiento de asistencia y alerta temprana (SAT)
             </h2>
             <p className={`${ADMIN_THEME.moduleSubtitle} max-w-3xl`}>
-              Cumplimiento normativo en <strong>Duoc UC - {DEFAULT_CAMPUS}</strong> (mínimo <strong>70% de asistencia por asignatura</strong> para evitar Reprobación por Inasistencia - RI) con trazabilidad de ciclo cerrado e integración a ajustes PAEDIS.
+              En <strong>Duoc UC — {DEFAULT_CAMPUS}</strong> cada ramo exige al menos <strong>70% de asistencia</strong> para evitar la Reprobación por Inasistencia (RI). Aquí puedes revisar casos en riesgo, registrar gestiones y probar escenarios en el simulador.
             </p>
           </div>
           <Button
@@ -466,7 +466,7 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
             className="self-start md:self-auto min-h-[42px] px-4 py-2 font-semibold text-xs rounded-xl"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span>Actualizar Datos</span>
+            <span>Actualizar datos</span>
           </Button>
         </div>
       </section>
@@ -540,10 +540,10 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-neutral-100 pb-4">
           <div>
             <h3 id="sat-directory-title" className={ADMIN_THEME.sectionTitle}>
-              Desglose de Asistencia por Asignatura ({filteredStudents.length} estudiantes)
+              Asistencia por estudiante ({filteredStudents.length})
             </h3>
             <p className={ADMIN_THEME.moduleSubtitle}>
-              Ordenado por severidad reglamentaria (Rojo → Amarillo → Verde) con factor disparador explícito y ciclo cerrado.
+              Ordenado por prioridad (crítico, preventivo y sin riesgo) para revisar cada ramo a tiempo.
             </p>
           </div>
           <div className="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto flex-nowrap sm:flex-wrap pb-1" role="group" aria-label="Filtrar por nivel SAT">
@@ -619,16 +619,16 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
                         >
                           {studentName}
                         </button>
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${badgeClass}`}>
-                          {sat.riskLabel || 'Sin Riesgo'}
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold ${badgeClass}`}>
+                          {sat.riskLabel || 'Sin riesgo'}
                         </span>
                         {student.isPaedis && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-800 border border-purple-200">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200">
                             PAEDIS
                           </span>
                         )}
                         {intervention.status && intervention.status !== 'PENDING' && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-neutral-100 text-neutral-700 border border-neutral-200">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-neutral-100 text-neutral-700 border border-neutral-200">
                             {lifecycleMeta.label}
                           </span>
                         )}

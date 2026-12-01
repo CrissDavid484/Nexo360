@@ -17,7 +17,7 @@ export const PURPOSE_GROUPS = [
   },
   {
     id: 'finanzas-digital',
-    label: 'Finanzas y soporte técnico',
+    label: 'Finanzas y Servicios Digitales',
     ids: ['pagos-deudas', 'servicios-digitales', 'sostenedor'],
   },
 ];
