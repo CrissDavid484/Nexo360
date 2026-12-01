@@ -519,49 +519,6 @@ export const DUOC_CATEGORIES = [
         ]
       },
       {
-        "id": "ingreso",
-        "zendeskSectionId": 30202289601293,
-        "title": "Ingreso",
-        "description": "Información para facilitar tu llegada a Duoc UC, incluyendo el Kit de Bienvenida, credenciales y acceso a horarios de clases.",
-        "intentGoal": "Recibir mi Kit de Bienvenida, activar mi correo institucional y conocer mi horario de clases.",
-        "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30202289601293-Ingreso",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/30202289601293-Ingreso",
-        "actionLabel": "Ver Artículos de Ingreso en Centro de Ayuda",
-        "instructions": "1. Revisa tu correo personal para el Kit de Bienvenida tras matricularte.\n2. Activa tu cuenta @duocuc.cl y configura tu contraseña.\n3. Accede a Experiencia Vivo para ver tu horario de clases.",
-        "paedisTip": "Si no recibiste el Kit de Bienvenida, contacta a Admisión para reenviarlo y asegurar tus accesos desde el día 1.",
-        "intentTags": [
-          "kit de bienvenida",
-          "correo bienvenida",
-          "horario de clases",
-          "activar cuenta",
-          "primer ingreso"
-        ],
-        "articlesCount": 2,
-        "articles": [
-          {
-            "id": 30202470432013,
-            "title": "No recibí mi Kit de Bienvenida / Correo de Bienvenida",
-            "url": "https://centroayuda.duoc.cl/hc/es-419/articles/30202470432013-No-recib%C3%AD-mi-Kit-de-Bienvenida-Correo-de-Bienvenida",
-            "summary": "El Correo de Bienvenida se envía automáticamente después de que completes el pago de la matrícula. Te sugerimos que revises la carpeta de spam de tu correo. Si aún no has recibido tu kit, contacta al área de admisión para resolver cualquier inconveniente. Puedes llamarlos al (+56) 227 120 640 o enviar un mensaje por WhatsApp al +56 9 47995454. 📞💬 Una vez que tengas tus accesos, podrás ingresar a los siguientes serv...",
-            "body": "<p>El <strong>Correo de Bienvenida</strong> se envía automáticamente después de que completes el pago de la matrícula. Te sugerimos que revises la <strong>carpeta de spam</strong> de tu correo. Si aún no has recibido tu kit, contacta al área de admisión para resolver cualquier inconveniente. Puedes llamarlos al <strong>(+56) 227 120 640</strong> o enviar un mensaje por WhatsApp al <strong>+56 9 47995454</strong>. 📞💬 Una vez que tengas tus accesos, podrás ingresar a los siguientes serv...",
-            "externalLinks": [
-              "https://experienciavivo.duoc.cl",
-              "https://www.duoc.cl/alumnos/servicios-digitales/guia-de-inicio/"
-            ]
-          },
-          {
-            "id": 30202376543117,
-            "title": "¿Dónde puedo conseguir mi horario de clases?",
-            "url": "https://centroayuda.duoc.cl/hc/es-419/articles/30202376543117--D%C3%B3nde-puedo-conseguir-mi-horario-de-clases",
-            "summary": "Tu horario de clases está disponible en tu Portal de Alumnos (Experiencia Vivo) una vez que te hayas matriculado. Si recién te matriculaste, puede tardar hasta 24 horas en aparecer. Si no lo ves, verifica en la sección \"Horarios\" o contacta a tu Coordinación de Carrera.",
-            "body": "<p>Tu <strong>horario de clases</strong> está disponible en tu <strong>Portal de Alumnos (Experiencia Vivo)</strong> una vez que te hayas matriculado. Si recién te matriculaste, puede tardar hasta 24 horas en aparecer. Si no lo ves, verifica en la sección \"Horarios\" o contacta a tu Coordinación de Carrera.</p>",
-            "externalLinks": [
-              "https://experienciavivo.duoc.cl"
-            ]
-          }
-        ]
-      },
-      {
         "id": "semestre-cero",
         "zendeskSectionId": 30174262169357,
         "title": "Semestre Cero",
