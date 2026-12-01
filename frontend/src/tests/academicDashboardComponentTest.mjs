@@ -211,91 +211,93 @@ console.log('✓ Asistencias: Umbral 70% y riesgo RI calculados según normativa
 // -----------------------------------------------------------------------------
 console.log('\n--- 4. Component Files & WCAG 2.2 AA Accessibility Checks ---');
 
-const filesToCheck = [
-  '../components/dashboard/academic/AcademicDashboardSection.jsx',
-  '../components/dashboard/academic/AcademicOverview.jsx',
-  '../components/dashboard/academic/AcademicAttendance.jsx',
-  '../components/dashboard/academic/AcademicGrades.jsx',
-  '../components/dashboard/academic/AcademicSchedule.jsx',
-  '../components/dashboard/academic/AcademicProgress.jsx',
-  '../components/dashboard/AcademicMonthCalendar.jsx',
-  '../pages/DashboardPage.jsx',
+const COMPONENT_SPECS = [
+  {
+    relPath: '../components/dashboard/academic/AcademicDashboardSection.jsx',
+    mustInclude: [
+      'role="tablist"',
+      'role="tab"',
+      'role="tabpanel"',
+      'aria-selected',
+      'min-h-[44px]',
+      'onNavigateToHelpCenter',
+      'Modo de Demostración / Simulación Activo',
+      'Integración No Habilitada',
+      'Sin Conexión Académica',
+      "(status === 'complete' || status === 'partial') && source === 'vivo_duoc'",
+    ],
+  },
+  {
+    relPath: '../components/dashboard/academic/AcademicOverview.jsx',
+    mustInclude: ['No informada'],
+    mustExclude: ["'Ingeniería en Informática'", "'999999'", "'000000'"],
+  },
+  {
+    relPath: '../components/dashboard/academic/AcademicAttendance.jsx',
+    mustInclude: [
+      'role="progressbar"',
+      'aria-valuenow',
+      'Simular mi asistencia',
+      'onNavigateToHelpCenter',
+    ],
+  },
+  {
+    relPath: '../components/dashboard/academic/AcademicGrades.jsx',
+    mustInclude: ['scope="col"', '0.0'],
+  },
+  {
+    relPath: '../components/dashboard/academic/AcademicSchedule.jsx',
+    mustInclude: ['Vista Semanal', 'Vista Lista'],
+  },
+  {
+    relPath: '../components/dashboard/academic/AcademicProgress.jsx',
+    mustInclude: [
+      'role="progressbar"',
+      'creditosTotales',
+      'avanceEsperado?.alDia === true',
+      "'No disponible'",
+    ],
+    mustExclude: ['alDia !== false'],
+  },
+  {
+    relPath: '../components/dashboard/AcademicMonthCalendar.jsx',
+    mustInclude: [
+      'ACADEMIC_EVENTS_2027',
+      '2027-01-04',
+      '2027-03-08',
+      '2027-12-22',
+      'mergeDeduplicatedEvents',
+      'Calendario Académico {viewYear}',
+    ],
+  },
+  {
+    relPath: '../pages/DashboardPage.jsx',
+    mustInclude: [
+      'AcademicDashboardSection',
+      'VivoDuocSummaryView',
+      'SatAttendanceSimulator',
+      'AcademicMonthCalendar',
+      'Guías destacadas',
+    ],
+    mustExclude: ["onNavigateToSat={() => handleTabChange('toma-ramos')}"],
+  },
 ];
 
-for (const relPath of filesToCheck) {
+function assertComponentContract({ relPath, mustInclude = [], mustExclude = [] }) {
   const fullPath = path.resolve(__dirname, relPath);
   assert.ok(fs.existsSync(fullPath), `El archivo ${relPath} debe existir`);
   const content = fs.readFileSync(fullPath, 'utf8');
 
-  if (relPath.includes('AcademicDashboardSection.jsx')) {
-    assert.ok(content.includes('role="tablist"'), 'AcademicDashboardSection debe incluir role="tablist"');
-    assert.ok(content.includes('role="tab"'), 'AcademicDashboardSection debe incluir role="tab"');
-    assert.ok(content.includes('role="tabpanel"'), 'AcademicDashboardSection debe incluir role="tabpanel"');
-    assert.ok(content.includes('aria-selected'), 'AcademicDashboardSection debe incluir aria-selected');
-    assert.ok(content.includes('min-h-[44px]'), 'AcademicDashboardSection debe cumplir objetivos táctiles >= 44px');
-    assert.ok(content.includes('onNavigateToHelpCenter'), 'AcademicDashboardSection debe admitir navegación a Centro de Ayuda');
-    assert.ok(content.includes('Modo de Demostración / Simulación Activo'), 'AcademicDashboardSection debe mostrar advertencia prominente ante datos simulados');
-    assert.ok(content.includes('Integración No Habilitada'), 'AcademicDashboardSection debe mostrar Integración No Habilitada ante not_configured');
-    assert.ok(content.includes('Sin Conexión Académica'), 'AcademicDashboardSection debe mostrar Sin Conexión Académica en errores o unavailable');
-    assert.ok(
-      content.includes("(status === 'complete' || status === 'partial') && source === 'vivo_duoc'"),
-      'AcademicDashboardSection solo debe mostrar Conexión Institucional Oficial si hay datos reales de vivo_duoc'
-    );
+  for (const needle of mustInclude) {
+    assert.ok(content.includes(needle), `${relPath} debe incluir ${needle}`);
   }
-
-  const componentRules = [
-    ['AcademicOverview.jsx', [
-      ['No informada', true, 'AcademicOverview debe usar fallback honesto ante datos faltantes'],
-      ["'Ingeniería en Informática'", false, 'AcademicOverview no debe usar carreras ficticias por defecto'],
-      ["'999999'", false, 'AcademicOverview no debe usar códigos ficticios por defecto'],
-      ["'000000'", false, 'AcademicOverview no debe usar códigos de alumno ficticios'],
-    ]],
-    ['AcademicAttendance.jsx', [
-      ['role="progressbar"', true, 'AcademicAttendance debe incluir role="progressbar"'],
-      ['aria-valuenow', true, 'AcademicAttendance debe incluir aria-valuenow'],
-      ['Simular mi asistencia', true, 'AcademicAttendance debe incluir botón "Simular mi asistencia"'],
-      ['onNavigateToHelpCenter', true, 'AcademicAttendance debe incluir enlace/navegación a Centro de Ayuda'],
-    ]],
-    ['AcademicGrades.jsx', [
-      ['scope="col"', true, 'AcademicGrades debe incluir scope="col" en tablas'],
-      ['0.0', true, 'AcademicGrades debe diferenciar nota 0.0'],
-    ]],
-    ['AcademicSchedule.jsx', [
-      ['Vista Semanal', true, 'AcademicSchedule debe incluir opción Vista Semanal'],
-      ['Vista Lista', true, 'AcademicSchedule debe incluir opción Vista Lista accesible'],
-    ]],
-    ['AcademicProgress.jsx', [
-      ['role="progressbar"', true, 'AcademicProgress debe incluir role="progressbar"'],
-      ['creditosTotales', true, 'AcademicProgress debe considerar creditosTotales'],
-      ['avanceEsperado?.alDia === true', true, 'AcademicProgress solo debe mostrar Trayectoria al Día si alDia es estrictamente true'],
-      ['alDia !== false', false, 'AcademicProgress no debe asumir alDia como true cuando es undefined'],
-      ["'No disponible'", true, 'AcademicProgress debe mostrar No disponible cuando falten créditos'],
-    ]],
-    ['AcademicMonthCalendar.jsx', [
-      ['ACADEMIC_EVENTS_2027', true, 'AcademicMonthCalendar debe definir ACADEMIC_EVENTS_2027'],
-      ['2027-01-04', true, 'AcademicMonthCalendar debe incluir inicio TAV 2027'],
-      ['2027-03-08', true, 'AcademicMonthCalendar debe incluir inicio de clases 1° Semestre 2027'],
-      ['2027-12-22', true, 'AcademicMonthCalendar debe incluir cierre de actas 2° Semestre 2027'],
-      ['mergeDeduplicatedEvents', true, 'AcademicMonthCalendar debe deduplicar eventos 2026-2027'],
-      ['Calendario Académico {viewYear}', true, 'AcademicMonthCalendar debe mostrar año dinámico'],
-    ]],
-    ['DashboardPage.jsx', [
-      ['AcademicDashboardSection', true, 'DashboardPage debe importar y renderizar AcademicDashboardSection'],
-      ['VivoDuocSummaryView', true, 'DashboardPage debe conservar VivoDuocSummaryView'],
-      ['SatAttendanceSimulator', true, 'DashboardPage debe integrar SatAttendanceSimulator'],
-      ['AcademicMonthCalendar', true, 'DashboardPage debe integrar AcademicMonthCalendar'],
-      ['Guías destacadas', true, 'DashboardPage debe usar lenguaje claro Guías destacadas'],
-      ["onNavigateToSat={() => handleTabChange('toma-ramos')}", false, 'onNavigateToSat no debe desviar a toma-ramos'],
-    ]],
-  ];
-
-  for (const [targetFile, rules] of componentRules) {
-    if (relPath.includes(targetFile)) {
-      for (const [needle, expected, msg] of rules) {
-        assert.equal(content.includes(needle), expected, msg);
-      }
-    }
+  for (const needle of mustExclude) {
+    assert.ok(!content.includes(needle), `${relPath} no debe incluir ${needle}`);
   }
+}
+
+for (const spec of COMPONENT_SPECS) {
+  assertComponentContract(spec);
 }
 console.log('✓ Verificación de componentes y accesibilidad WCAG 2.2 AA aprobada en todos los archivos');
 
