@@ -6,12 +6,11 @@ const jwt = require('jsonwebtoken');
 
 const app = require('../server');
 const authService = require('../services/authService');
-const { request, setBaseUrl, getTestAuthHeaders } = require('./testHelper');
+const { request, getTestAuthHeaders, createTestServer } = require('./testHelper');
 const academicCalendarService = require('../services/academicCalendarService');
 const simulatorSnapshotService = require('../services/simulatorSnapshotService');
 
-let server;
-let baseUrl;
+let testServer;
 
 function buildSyntheticPdfBuffer(lines) {
   const streamOps = [
@@ -35,20 +34,13 @@ function buildSyntheticPdfBuffer(lines) {
 
 describe('CALENDARIO ACADÉMICO DUOC UC (2026-2027) Y SNAPSHOTS SIMULADOR (03:00 / 15:00)', () => {
   before(async () => {
-    await new Promise((resolve) => {
-      server = http.createServer(app);
-      server.listen(0, () => {
-        baseUrl = `http://127.0.0.1:${server.address().port}`;
-        setBaseUrl(baseUrl);
-        resolve();
-      });
-    });
+    testServer = await createTestServer(app);
   });
 
   after(async () => {
     simulatorSnapshotService.stopSnapshotScheduler();
-    if (server) {
-      await new Promise((resolve) => server.close(resolve));
+    if (testServer) {
+      await testServer.close();
     }
   });
 

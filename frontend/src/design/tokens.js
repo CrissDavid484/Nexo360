@@ -51,20 +51,21 @@ export const colors = {
     },
   },
 
-  // Neutral Scale (Slate-based for low sensory load)
+  // Neutral Scale (Slate-based for low sensory load) — refined for cleaner surfaces
   neutral: {
     0: '#FFFFFF',
     25: '#FCFCFD',
-    50: '#EEF2F6',
-    100: '#E2E8F0',
-    200: '#CBD5E1',
-    300: '#94A3B8',
-    400: '#64748B',
-    500: '#475569',
-    600: '#334155',
-    700: '#1E293B',
-    800: '#0F172A',
-    900: '#070B12',
+    50: '#F8FAFC',
+    100: '#F1F5F9',
+    200: '#E2E8F0',
+    300: '#CBD5E1',
+    400: '#94A3B8',
+    500: '#64748B',
+    600: '#475569',
+    600: '#475569',
+    700: '#334155',
+    800: '#1E293B',
+    900: '#0F172A',
     950: '#030509',
   },
 
@@ -164,21 +165,21 @@ export const borderRadius = {
   none: '0',
   sm: '0.375rem',
   DEFAULT: '0.5rem',
-  md: '0.75rem',
-  lg: '1rem',
-  xl: '1.25rem',
-  '2xl': '1.5rem',
+  md: '0.625rem',
+  lg: '0.75rem',
+  xl: '1rem',
+  '2xl': '1.25rem',
   full: '9999px',
 };
 
 export const shadows = {
   none: 'none',
-  xs: '0 1px 2px 0 rgba(15, 23, 42, 0.03)',
-  sm: '0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.06)',
-  DEFAULT: '0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.03)',
-  md: '0 10px 15px -3px rgba(15, 23, 42, 0.06), 0 4px 6px -4px rgba(15, 23, 42, 0.03)',
-  lg: '0 20px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.03)',
-  xl: '0 25px 50px -12px rgba(15, 23, 42, 0.12)',
+  xs: '0 1px 2px 0 rgba(15, 23, 42, 0.02)',
+  sm: '0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04)',
+  DEFAULT: '0 4px 6px -1px rgba(15, 23, 42, 0.04), 0 2px 4px -2px rgba(15, 23, 42, 0.02)',
+  md: '0 10px 15px -3px rgba(15, 23, 42, 0.04), 0 4px 6px -4px rgba(15, 23, 42, 0.04)',
+  lg: '0 20px 25px -5px rgba(15, 23, 42, 0.04), 0 8px 10px -6px rgba(15, 23, 42, 0.04)',
+  xl: '0 25px 50px -12px rgba(15, 23, 42, 0.08)',
   inner: 'inset 0 2px 4px 0 rgba(15, 23, 42, 0.05)',
   focus: '0 0 0 4px rgba(255, 184, 28, 0.55)',
   focusHighContrast: '0 0 0 5px rgba(0, 0, 0, 0.9)',
@@ -188,10 +189,10 @@ export const shadows = {
 };
 
 export const transitions = {
-  fast: '0.15s cubic-bezier(0.2, 0.8, 0.2, 1)',
-  DEFAULT: '0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
-  slow: '0.26s cubic-bezier(0.2, 0.8, 0.2, 1)',
-  slower: '0.3s cubic-bezier(0.2, 0.8, 0.2, 1)',
+  fast: '0.12s cubic-bezier(0.2, 0.8, 0.2, 1)',
+  DEFAULT: '0.18s cubic-bezier(0.2, 0.8, 0.2, 1)',
+  slow: '0.22s cubic-bezier(0.2, 0.8, 0.2, 1)',
+  slower: '0.28s cubic-bezier(0.2, 0.8, 0.2, 1)',
   curtain: '0.48s cubic-bezier(0.22, 1, 0.36, 1)',
 };
 

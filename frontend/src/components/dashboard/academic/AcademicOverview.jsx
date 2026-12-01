@@ -94,37 +94,37 @@ export const AcademicOverview = ({
       </div>
 
       {nombreCompleto && (
-        <div className="mt-4 p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/60 flex items-center justify-between">
+        <div className="mt-4 py-3 px-4 bg-[#F7F8FA] rounded-xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <UserCheck className="w-4 h-4 text-slate-500" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <UserCheck className="w-4 h-4 text-[#002B49]" aria-hidden="true" />
+            <span className="text-xs font-semibold text-slate-600">
               Estudiante:
             </span>
-            <span className="text-sm font-bold text-slate-800">{nombreCompleto}</span>
+            <span className="text-sm font-bold text-[#001B2E]">{nombreCompleto}</span>
           </div>
-          <span className="text-xs text-slate-500 font-mono">RUT: {rut}</span>
+          <span className="text-xs text-slate-600 font-mono">RUT: {rut}</span>
         </div>
       )}
 
-      {/* Grid semántico de detalles */}
-      <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Franja plana con divisores y etiquetas en formato oración */}
+      <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border border-slate-200 rounded-xl bg-white overflow-hidden">
         {/* Carrera */}
-        <div className="p-4 rounded-xl bg-slate-50/60 border border-slate-100 flex flex-col justify-between">
-          <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mb-1.5">
+        <div className="p-4 sm:p-5 flex flex-col justify-between">
+          <dt className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 mb-1.5">
             <Building2 className="w-4 h-4 text-[#002B49]" aria-hidden="true" />
             <span>Carrera</span>
           </dt>
-          <dd className="text-sm sm:text-base font-bold text-[#002B49] leading-snug">
+          <dd className="text-sm sm:text-base font-bold text-[#001B2E] leading-snug">
             {carrera}
           </dd>
-          <span className="text-xs text-slate-500 mt-1">Cód. {codigoCarrera}</span>
+          <span className="text-xs font-mono text-slate-500 mt-1">Cód. {codigoCarrera}</span>
         </div>
 
         {/* Sede */}
-        <div className="p-4 rounded-xl bg-slate-50/60 border border-slate-100 flex flex-col justify-between">
-          <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mb-1.5">
-            <MapPin className="w-4 h-4 text-amber-600" aria-hidden="true" />
-            <span>Sede Institucional</span>
+        <div className="p-4 sm:p-5 flex flex-col justify-between">
+          <dt className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 mb-1.5">
+            <MapPin className="w-4 h-4 text-[#002B49]" aria-hidden="true" />
+            <span>Sede institucional</span>
           </dt>
           <dd className="text-sm sm:text-base font-bold text-slate-800 leading-snug">
             {sede}
@@ -133,22 +133,22 @@ export const AcademicOverview = ({
         </div>
 
         {/* Período */}
-        <div className="p-4 rounded-xl bg-slate-50/60 border border-slate-100 flex flex-col justify-between">
-          <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mb-1.5">
-            <Calendar className="w-4 h-4 text-blue-600" aria-hidden="true" />
-            <span>Período Académico</span>
+        <div className="p-4 sm:p-5 flex flex-col justify-between">
+          <dt className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 mb-1.5">
+            <Calendar className="w-4 h-4 text-[#002B49]" aria-hidden="true" />
+            <span>Período académico</span>
           </dt>
           <dd className="text-sm sm:text-base font-bold text-slate-800 leading-snug">
             Semestre {periodo}
           </dd>
-          <span className="text-xs text-slate-500 mt-1">Año Académico 2026</span>
+          <span className="text-xs font-mono text-slate-500 mt-1">Año Académico 2026</span>
         </div>
 
         {/* Código Alumno */}
-        <div className="p-4 rounded-xl bg-slate-50/60 border border-slate-100 flex flex-col justify-between">
-          <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mb-1.5">
-            <FileCheck2 className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-            <span>Identificador Alumno</span>
+        <div className="p-4 sm:p-5 flex flex-col justify-between">
+          <dt className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 mb-1.5">
+            <FileCheck2 className="w-4 h-4 text-[#002B49]" aria-hidden="true" />
+            <span>Identificador alumno</span>
           </dt>
           <dd className="text-sm sm:text-base font-mono font-bold text-slate-800 leading-snug">
             {codAlumno}

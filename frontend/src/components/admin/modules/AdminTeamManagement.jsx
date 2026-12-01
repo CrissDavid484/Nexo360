@@ -35,10 +35,7 @@ import {
   matchesRutQuery,
 } from '@utils/studentUtils';
 import { ADMIN_THEME } from '@components/admin/adminTheme';
-import { Card } from '@components/ui/Card';
-import { Badge } from '@components/ui/Badge';
 import { Button } from '@components/ui/Button';
-import { Table } from '@components/ui/Table';
 import { Modal } from '@components/ui/Modal';
 import {
   STAFF_ROLES,
@@ -376,18 +373,18 @@ function AdminTeamManagement({
           </div>
         </div>
 
-        {/* Staff Grid */}
+        {/* Staff List */}
         {isLoading ? (
           <div className="p-12 text-center text-neutral-400 font-bold space-y-2">
             <span className="animate-spin inline-block w-6 h-6 border-2 border-brand-navy border-t-transparent rounded-full" aria-hidden="true" />
             <span>Cargando equipo...</span>
           </div>
         ) : filteredStaff.length === 0 ? (
-          <Card variant="filled" padding="lg" className="text-center">
+          <div className="py-8 text-left text-sm text-slate-600 border-y border-slate-200">
             No se encontró personal con los criterios seleccionados.
-          </Card>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="divide-y divide-slate-200 border-y border-slate-200 bg-white">
             {filteredStaff.map((staff) => {
               const key = staff._id || staff.id || staff.email;
               const isSelected = selectedUserKey === key;
@@ -403,98 +400,86 @@ function AdminTeamManagement({
                   : (roleMeta.permissions || []);
 
               return (
-                <Card
+                <div
                   key={key}
-                  variant="interactive"
-                  padding="md"
                   onClick={() => setSelectedUserKey(key)}
-                  className={`flex flex-col space-y-3 border cursor-pointer ${isSelected ? 'ring-2 ring-brand-navy border-brand-navy' : 'border-neutral-200'}`}
+                  className={`p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 cursor-pointer transition-colors ${isSelected ? 'bg-slate-50 ring-2 ring-inset ring-brand-navy' : 'hover:bg-slate-50'}`}
                   {...getVoiceProps(`Ver ficha de ${staff.fullName || staff.nombre}, ${roleMeta.label}`)}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-black block truncate text-neutral-900">
-                          {staff.fullName || staff.nombre}
-                        </span>
-                        <Badge variant={roleMeta.color === 'amber' ? 'warning' : roleMeta.color === 'purple' ? 'warning' : 'success'} size="sm">
-                          {roleMeta.label}
-                        </Badge>
-                      </div>
-                      <span className="text-xs font-semibold block truncate text-neutral-500">
-                        {staffSede} • {staff.email}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bold text-slate-900">
+                        {staff.fullName || staff.nombre}
                       </span>
-                      {/* Active Badges Tags on Card */}
-                      <div className="flex flex-wrap gap-1 mt-1.5" aria-label="Tarjetas asignadas">
+                      <span className="text-xs font-semibold text-slate-700">
+                        ({roleMeta.label})
+                      </span>
+                    </div>
+                    <span className="text-xs font-medium block truncate text-slate-500">
+                      {staffSede} — {staff.email}
+                    </span>
+                    {activeBadges.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-600" aria-label="Tarjetas asignadas">
                         {activeBadges.map((badge) => (
                           <span
                             key={badge}
-                            className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200"
+                            className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700"
                           >
                             {badge}
                           </span>
                         ))}
                       </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-4 lg:gap-6 text-xs shrink-0">
+                    <div>
+                      <span className="text-[11px] text-slate-500 block">Sede</span>
+                      <span className="font-semibold text-slate-900">{staffSede}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className={`w-3.5 h-3.5 rounded-full transition-all ${roleMeta.color === 'amber' ? 'bg-amber-500' : roleMeta.color === 'purple' ? 'bg-purple-500' : roleMeta.color === 'blue' ? 'bg-blue-500' : roleMeta.color === 'emerald' ? 'bg-emerald-500' : roleMeta.color === 'slate' ? 'bg-slate-500' : 'bg-neutral-500'}`} aria-hidden="true" />
+                    <div>
+                      <span className="text-[11px] text-slate-500 block">Permisos</span>
+                      <span className="font-mono font-medium text-slate-700">{activePermissions.length}</span>
+                    </div>
+                    <div>
+                      <span className="text-[11px] text-slate-500 block">Estado</span>
+                      <span className="font-semibold text-emerald-800">Activo</span>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-neutral-100">
-                    <div className="text-center">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Rol</span>
-                      <span className="text-xs font-black truncate block text-neutral-900">{roleMeta.label}</span>
-                    </div>
-                    <div className="text-center">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Sede</span>
-                      <span className="text-xs font-black truncate block text-neutral-900">{staffSede}</span>
-                    </div>
-                    <div className="text-center">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Permisos</span>
-                      <span className="text-xs font-medium truncate block text-neutral-700">{activePermissions.length} permisos</span>
-                    </div>
-                    <div className="text-center">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Estado</span>
-                      <span className="text-xs font-black block text-neutral-900">Activo</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <Button
                       variant="secondary"
                       size="sm"
                       onClick={(e) => { e.stopPropagation(); handleOpenRoleModal(staff); }}
                       {...getVoiceProps('Gestionar permisos y badges de ' + (staff.fullName || staff.nombre))}
-                      className="text-xs flex-1 gap-1.5"
+                      className="text-xs gap-1.5"
                     >
                       <ShieldCheck className="w-3.5 h-3.5 text-brand-navy" aria-hidden="true" />
-                      <span>Permisos & Badges</span>
+                      <span>Permisos y Roles</span>
                     </Button>
-                    <div className="flex gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => { e.stopPropagation(); handleSendPasswordReset(staff); }}
-                        {...getVoiceProps('Enviar reset de contraseña a ' + (staff.fullName || staff.nombre))}
-                        className="text-xs"
-                        title="Enviar reset de contraseña"
-                      >
-                        <Key className="w-3.5 h-3.5" aria-hidden="true" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => { e.stopPropagation(); setDetailStaff(staff); }}
-                        {...getVoiceProps('Ver detalles de ' + (staff.fullName || staff.nombre))}
-                        className="text-xs"
-                        title="Ver detalles y permisos"
-                      >
-                        <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                      </Button>
-                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => { e.stopPropagation(); handleSendPasswordReset(staff); }}
+                      {...getVoiceProps('Enviar reset de contraseña a ' + (staff.fullName || staff.nombre))}
+                      className="text-xs"
+                      title="Enviar reset de contraseña"
+                    >
+                      <Key className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => { e.stopPropagation(); setDetailStaff(staff); }}
+                      {...getVoiceProps('Ver detalles de ' + (staff.fullName || staff.nombre))}
+                      className="text-xs"
+                      title="Ver detalles y permisos"
+                    >
+                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Button>
                   </div>
-                </Card>
+                </div>
               );
             })}
           </div>

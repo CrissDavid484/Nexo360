@@ -6,26 +6,18 @@ const http = require('node:http');
 const jwt = require('jsonwebtoken');
 const app = require('../server');
 const authService = require('../services/authService');
-const { request, setBaseUrl, getTestAuthHeaders } = require('./testHelper');
+const { request, getTestAuthHeaders, createTestServer } = require('./testHelper');
 
-let server;
-let baseUrl;
+let testServer;
 
 describe('AUDITORÍA ADMIN-REGISTRY: Registro Ley 21.719, Roles RBAC, CRUD Carreras/Sedes & Semáforo Predictivo', () => {
   before(async () => {
-    await new Promise((resolve) => {
-      server = http.createServer(app);
-      server.listen(0, () => {
-        baseUrl = `http://127.0.0.1:${server.address().port}`;
-        setBaseUrl(baseUrl);
-        resolve();
-      });
-    });
+    testServer = await createTestServer(app);
   });
 
   after(async () => {
-    if (server) {
-      await new Promise((resolve) => server.close(resolve));
+    if (testServer) {
+      await testServer.close();
     }
   });
 

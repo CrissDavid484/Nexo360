@@ -19,8 +19,6 @@ import { explainPredictiveRisk } from '@utils/satUtils';
 import { ExplainabilityPanel } from './ExplainabilityPanel';
 import { StudentDetailModal } from '@components/admin/StudentDetailModal';
 import { ADMIN_THEME } from '@components/admin/adminTheme';
-import { Card } from '@components/ui/Card';
-import { Badge } from '@components/ui/Badge';
 import { Button } from '@components/ui/Button';
 
 export { StudentDetailModal };
@@ -76,110 +74,104 @@ function StudentCard({ student, isSelected, onClick, onExplain, interventionsCou
     effectiveTraffic === 'red' ? 'rojo' : effectiveTraffic === 'yellow' ? 'amarillo' : effectiveTraffic === 'neutral' ? 'sin_datos' : 'verde';
   const trafficColor = TRAFFIC_LIGHT_COLOR_MAP[effectiveKey] || (effectiveKey === 'sin_datos' ? 'neutral' : 'green');
 
-  const cardClasses = `min-h-[140px] p-4 text-left rounded-2xl border transition-all cursor-pointer ${
+  const cardClasses = `p-4 text-left transition-colors ${
     isSelected
-      ? 'bg-brand-navy text-white border-brand-navy shadow-sm ring-2 ring-brand-gold'
-      : 'bg-white hover:bg-neutral-50 text-neutral-900 border-neutral-200 shadow-2xs'
+      ? 'bg-brand-navy text-white ring-2 ring-inset ring-brand-gold'
+      : 'bg-white hover:bg-slate-50 text-slate-900'
   }`;
 
   return (
     <article className={cardClasses}>
-      <div className="flex flex-col gap-3 h-full justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <button
           type="button"
           onClick={onClick}
           {...getVoiceProps(`Ver ficha de ${student.fullName || student.nombre}`)}
-          className="w-full text-left flex-1 flex flex-col gap-3 cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+          className="flex-1 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
         >
-        <div className="flex items-start justify-between gap-2 w-full">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className={`font-black block truncate ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
-                {student.fullName || student.nombre}
-              </span>
-              {!isStaff && student.isPaedis && (
-                <Badge variant="warning" size="sm">♿ PAEDIS</Badge>
-              )}
-              {isStaff && (
-                <Badge variant="info" size="sm">{student.roleLabel || student.role}</Badge>
-              )}
-            </div>
-            <span className={`text-xs font-semibold block truncate mt-0.5 ${isSelected ? 'text-brand-gold' : 'text-neutral-500'}`}>
-              {studentSede} • {isStaff ? student.email : (student.career || 'Ingeniería en Informática')}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className={`font-bold truncate ${isSelected ? 'text-white' : 'text-slate-900'}`}>
+              {student.fullName || student.nombre}
             </span>
+            {!isStaff && student.isPaedis && (
+              <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded border ${isSelected ? 'border-amber-300 text-amber-200' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
+                PAEDIS
+              </span>
+            )}
+            {isStaff && (
+              <span className={`text-xs font-medium ${isSelected ? 'text-slate-200' : 'text-slate-600'}`}>
+                ({student.roleLabel || student.role})
+              </span>
+            )}
           </div>
-          {!isStaff && (
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="flex items-center gap-1.5">
-                <span className={`w-3.5 h-3.5 rounded-full transition-all ${
-                  trafficColor === 'red' ? 'bg-rose-500' : trafficColor === 'yellow' ? 'bg-amber-400' : trafficColor === 'neutral' ? 'bg-neutral-400' : 'bg-emerald-500'
-                }`} aria-hidden="true" />
-                <span className={`text-xs font-black ${isSelected ? 'text-white' : 'text-neutral-700'}`}>
+          <span className={`text-xs font-medium block truncate mt-0.5 ${isSelected ? 'text-slate-200' : 'text-slate-500'}`}>
+            {studentSede} — {isStaff ? student.email : (student.career || 'Ingeniería en Informática')}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs shrink-0">
+          {isStaff ? (
+            <>
+              <div>
+                <span className={`block text-[11px] ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>Rol</span>
+                <span className={`font-semibold ${isSelected ? 'text-white' : 'text-slate-900'}`}>
+                  {student.roleLabel || student.role || 'Administrativo'}
+                </span>
+              </div>
+              <div>
+                <span className={`block text-[11px] ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>RUT</span>
+                <span className={`font-mono font-semibold ${isSelected ? 'text-white' : 'text-slate-900'}`}>
+                  {student.rut || '—'}
+                </span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <span className={`block text-[11px] ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>Asistencia</span>
+                <span className={`font-mono font-bold ${isSelected ? 'text-white' : 'text-slate-900'}`}>
+                  {student.attendanceRate !== undefined && student.attendanceRate !== null ? `${student.attendanceRate}%` : 'Sin datos'}
+                </span>
+              </div>
+              <div>
+                <span className={`block text-[11px] ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>Riesgo</span>
+                <span className={`font-bold ${
+                  isSelected
+                    ? 'text-white'
+                    : trafficColor === 'red'
+                      ? 'text-rose-700'
+                      : trafficColor === 'yellow'
+                        ? 'text-amber-800'
+                        : trafficColor === 'neutral'
+                          ? 'text-slate-600'
+                          : 'text-emerald-700'
+                }`}>
                   {effectiveTraffic === 'red' ? 'Alto' : effectiveTraffic === 'yellow' ? 'Medio' : effectiveTraffic === 'neutral' ? 'Sin datos' : 'Bajo'}
                 </span>
               </div>
-            </div>
+            </>
           )}
         </div>
-
-        {isStaff ? (
-          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-current/10">
-            <div className="text-center min-w-0">
-              <span className={`text-xs font-semibold uppercase tracking-wider block ${isSelected ? 'text-brand-gold/80' : 'text-neutral-500'}`}>Rol</span>
-              <span className={`text-xs font-bold truncate block ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
-                {student.roleLabel || student.role || 'Administrativo'}
-              </span>
-            </div>
-            <div className="text-center min-w-0">
-              <span className={`text-xs font-semibold uppercase tracking-wider block ${isSelected ? 'text-brand-gold/80' : 'text-neutral-500'}`}>Sede</span>
-              <span className={`text-xs font-bold truncate block ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
-                {studentSede}
-              </span>
-            </div>
-            <div className="text-center min-w-0">
-              <span className={`text-xs font-semibold uppercase tracking-wider block ${isSelected ? 'text-brand-gold/80' : 'text-neutral-500'}`}>RUT</span>
-              <span className={`text-xs font-bold truncate block ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
-                {student.rut || '—'}
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-current/10">
-            <div className="text-center min-w-0">
-              <span className={`text-xs font-semibold uppercase tracking-wider block ${isSelected ? 'text-brand-gold/80' : 'text-neutral-500'}`}>Carrera</span>
-              <span className={`text-xs font-bold truncate block ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
-                {student.career || 'Ingeniería en Informática'}
-              </span>
-            </div>
-            <div className="text-center min-w-0">
-              <span className={`text-xs font-semibold uppercase tracking-wider block ${isSelected ? 'text-brand-gold/80' : 'text-neutral-500'}`}>Sede</span>
-              <span className={`text-xs font-bold truncate block ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
-                {studentSede}
-              </span>
-            </div>
-            <div className="text-center min-w-0">
-              <span className={`text-xs font-semibold uppercase tracking-wider block ${isSelected ? 'text-brand-gold/80' : 'text-neutral-500'}`}>Asist. Global</span>
-              <span className={`text-xs font-bold block ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
-                {student.attendanceRate !== undefined && student.attendanceRate !== null ? `${student.attendanceRate}%` : 'Sin datos'}
-              </span>
-            </div>
-          </div>
-        )}
-
         </button>
 
-        <div className="flex items-center justify-between pt-2">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <Badge
-              variant={student.academicStatus === 'desercion' ? 'error' : student.academicStatus === 'titulado' ? 'warning' : 'success'}
-              size="sm"
-            >
+        <div className="flex items-center justify-end gap-3 shrink-0">
+          <div className="flex items-center gap-2 text-xs">
+            <span className={`font-semibold ${
+              isSelected
+                ? 'text-slate-200'
+                : student.academicStatus === 'desercion'
+                  ? 'text-rose-700'
+                  : student.academicStatus === 'titulado'
+                    ? 'text-amber-800'
+                    : 'text-emerald-800'
+            }`}>
               {student.academicStatus || 'activo'}
-            </Badge>
+            </span>
             {interventionsCount > 0 && (
-              <Badge variant="info" size="sm">
+              <span className={`text-xs font-medium ${isSelected ? 'text-slate-200' : 'text-slate-600'}`}>
                 Bitácora: {interventionsCount}
-              </Badge>
+              </span>
             )}
           </div>
           {!isStaff ? (
@@ -400,7 +392,7 @@ export const StudentDirectory = ({
       nba?.notes ||
       (nba?.action && nba?.title && nba.action !== nba.title
         ? nba.action
-        : `Prioridad ${nba?.priority || 1} • SLA ${nba?.slaHours || 48}h`);
+        : `Prioridad ${nba?.priority || 1}, SLA ${nba?.slaHours || 48}h`);
 
     setStatusFeedback(null);
 
@@ -476,15 +468,15 @@ export const StudentDirectory = ({
             </h2>
             <p className={ADMIN_THEME.moduleSubtitle}>
               {userSegment === 'staff'
-                ? 'Funcionarios, docentes, coordinación PAEDIS y administradores. Haz clic para ver su ficha.'
-                : 'Tarjetas con información escaneable. Haz clic para abrir ficha completa en modal con asistencia, semáforo predictivo y bitácora interna.'}
+                ? 'Funcionarios, docentes, coordinación PAEDIS y administradores. Selecciona una fila para ver su ficha.'
+                : 'Selecciona un estudiante para abrir su ficha completa con asistencia, semáforo predictivo y bitácora interna.'}
             </p>
           </div>
 
           <div
             role="group"
             aria-label="Tipo de usuarios registrados"
-            className="inline-flex items-center p-1 bg-neutral-100 border border-neutral-200 rounded-2xl gap-1 self-start lg:self-auto shrink-0"
+            className="inline-flex items-center p-1 bg-neutral-100 border border-neutral-200 rounded-lg gap-1 self-start lg:self-auto shrink-0"
           >
             <Button
               variant={userSegment === 'students' ? 'primary' : 'ghost'}
@@ -492,7 +484,7 @@ export const StudentDirectory = ({
               onClick={() => { setUserSegment('students'); setSelectedStudentKey(null); }}
               aria-pressed={userSegment === 'students'}
               {...getVoiceProps('Ver estudiantes registrados')}
-              className="min-h-[40px] px-4 rounded-xl text-xs font-bold"
+              className="min-h-[40px] px-4 rounded-md text-xs font-bold"
             >
               <GraduationCap className="w-4 h-4" aria-hidden="true" />
               <span>Estudiantes ({studentUsers.length})</span>
@@ -503,7 +495,7 @@ export const StudentDirectory = ({
               onClick={() => { setUserSegment('staff'); setSelectedStudentKey(null); }}
               aria-pressed={userSegment === 'staff'}
               {...getVoiceProps('Ver administrativos registrados')}
-              className="min-h-[40px] px-4 rounded-xl text-xs font-bold"
+              className="min-h-[40px] px-4 rounded-md text-xs font-bold"
             >
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               <span>Administrativos ({staffUsers.length})</span>
@@ -513,15 +505,15 @@ export const StudentDirectory = ({
 
         {/* Bitácora interna de intervenciones persistidas para el estudiante seleccionado */}
         {selectedStudent && !isStaffOrAdministrativeRole(selectedStudent.role) && (
-          <Card variant="outlined" padding="md" className="rounded-2xl space-y-3 bg-white border-neutral-200">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-2">
+          <div className="pb-5 border-b border-slate-200 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
               <div className="flex items-center gap-2">
                 <ClipboardList className="w-4 h-4 text-brand-navy" aria-hidden="true" />
                 <h3 className="text-xs sm:text-sm font-bold text-neutral-900">
-                  Bitácora Interna de Intervenciones • {selectedStudent.fullName || selectedStudent.nombre}
+                  Bitácora Interna de Intervenciones — {selectedStudent.fullName || selectedStudent.nombre}
                 </h3>
               </div>
-              <span className="text-[11px] font-semibold text-neutral-600 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+              <span className="text-xs font-medium text-amber-900">
                 Gestión manual requerida (sin derivación automática externa)
               </span>
             </div>
@@ -533,16 +525,16 @@ export const StudentDirectory = ({
                 No existen intervenciones registradas en bitácora interna para este estudiante.
               </p>
             ) : (
-              <ul className="space-y-2">
+              <ul className="divide-y divide-slate-200 border-y border-slate-200">
                 {selectedInterventions.map((item, idx) => (
                   <li
                     key={item._id || item.id || `${item.actionTitle}-${idx}`}
-                    className="p-3 rounded-xl bg-neutral-50 border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                    className="py-3 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                   >
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2 flex-wrap">
                         <strong className="text-neutral-900">{item.actionTitle}</strong>
-                        <Badge variant="info" size="sm">{item.status || 'REGISTRADA'}</Badge>
+                        <span className="text-[11px] font-semibold text-slate-700">({item.status || 'REGISTRADA'})</span>
                       </div>
                       {item.notes && <p className="text-neutral-600">{item.notes}</p>}
                       {(item.responsibleName || item.responsibleEmail) && (
@@ -561,7 +553,7 @@ export const StudentDirectory = ({
                 ))}
               </ul>
             )}
-          </Card>
+          </div>
         )}
 
         {/* Filters */}
@@ -662,11 +654,11 @@ export const StudentDirectory = ({
             <span>Cargando usuarios registrados...</span>
           </div>
         ) : filteredStudents.length === 0 ? (
-          <Card variant="filled" padding="lg" className="text-center">
+          <div className="py-8 text-left text-sm text-slate-600 border-y border-slate-200">
             No se encontraron {userSegment === 'staff' ? 'administrativos' : 'estudiantes'} registrados con los criterios seleccionados.
-          </Card>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="divide-y divide-slate-200 border-y border-slate-200 bg-white">
             {filteredStudents.map((student) => {
               const key = student._id || student.id || student.email;
               const isSelected = selectedStudentKey === key;

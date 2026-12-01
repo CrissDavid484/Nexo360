@@ -80,14 +80,15 @@ export const AcademicWeekBadge = ({ compact = false, className = '' }) => {
       : 'text-neutral-600';
 
   const iconClass = isWeekZero ? 'text-amber-700' : isExamsOrRecess ? 'text-indigo-700' : 'text-brand-navy';
-  const titleText = [status.label, status.detail, status.upperYearNote, status.calendarResolution]
+  const cleanLabel = (status.label || '').replace(/\s*•\s*/g, ', ');
+  const titleText = [cleanLabel, status.detail, status.upperYearNote, status.calendarResolution]
     .filter(Boolean)
-    .join(' • ');
+    .join(' — ');
 
-  const sepIdx = status.label.indexOf(' • ');
-  const hasLeadingWeek = sepIdx > 0 && status.label.startsWith('Semana ');
-  const primaryPart = hasLeadingWeek ? status.label.slice(0, sepIdx) : status.label;
-  const secondaryPart = hasLeadingWeek ? status.label.slice(sepIdx) : '';
+  const commaIdx = cleanLabel.indexOf(', ');
+  const hasLeadingWeek = commaIdx > 0 && cleanLabel.startsWith('Semana ');
+  const primaryPart = hasLeadingWeek ? cleanLabel.slice(0, commaIdx) : cleanLabel;
+  const secondaryPart = hasLeadingWeek ? cleanLabel.slice(commaIdx) : '';
 
   return (
     <div

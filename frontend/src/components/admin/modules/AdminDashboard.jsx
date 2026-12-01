@@ -1,17 +1,10 @@
 import React, { useMemo, useState, useRef, useCallback } from 'react';
 import {
-  Users,
-  HeartHandshake,
-  Laptop,
-  AlertTriangle,
-  BarChart2,
-  PieChart,
   TrendingUp,
   CheckCircle2,
   Clock,
   FileDown,
 } from 'lucide-react';
-import { Card } from '@components/ui/Card';
 import { Button } from '@components/ui/Button';
 import { ADMIN_THEME } from '@components/admin/adminTheme';
 
@@ -284,7 +277,7 @@ const CareerAlamedaBarChart = ({ items, getVoiceProps }) => {
     >
       {/* Legend for stacked bar colors */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-600 dark:text-neutral-400">
-        <span>{sortedItems.length} carreras oficiales • Duoc UC Sede Alameda</span>
+        <span>{sortedItems.length} carreras oficiales — Duoc UC Sede Alameda</span>
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5 font-semibold">
             <span className="w-2.5 h-2.5 rounded-sm bg-indigo-600 inline-block" aria-hidden="true" />
@@ -671,7 +664,7 @@ const HistoricalAdoptionChart = ({ data, getVoiceProps }) => {
         >
           <p className="font-bold text-amber-300">{safeData[hoveredIdx].label}</p>
           <p className="text-[11px] opacity-90 mt-0.5">
-            Iniciaron: {safeData[hoveredIdx].startedTotal} • Completaron: {safeData[hoveredIdx].completedTotal} ({safeData[hoveredIdx].completionRate}%)
+            Iniciaron: {safeData[hoveredIdx].startedTotal} | Completaron: {safeData[hoveredIdx].completedTotal} ({safeData[hoveredIdx].completionRate}%)
           </p>
         </div>
       )}
@@ -810,45 +803,37 @@ export const AdminDashboard = ({
   const executiveKpis = [
     {
       id: 'total-users',
-      label: 'Total Registrados',
+      label: 'Total registrados',
       value: metrics?.totalUsers ?? '...',
-      subtitle: `${metrics?.totalStudents ?? 0} estudiantes • ${metrics?.totalFaculty ?? 0} personal`,
-      icon: Users,
-      iconWrapperClass: 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-800',
-      valueClass: 'text-neutral-900 dark:text-white',
-      badgeClass: 'text-xs text-neutral-600 dark:text-neutral-400',
+      subtitle: `${metrics?.totalStudents ?? 0} estudiantes — ${metrics?.totalFaculty ?? 0} personal`,
+      valueClass: 'text-slate-900 dark:text-white',
+      badgeClass: 'text-xs text-slate-600 dark:text-slate-400',
     },
     {
       id: 'paedis-pop',
       label: 'Población PAEDIS',
       value: metrics?.paedisCount ?? '...',
       subtitle: `${metrics?.paedisPercentage ?? 0}% de los estudiantes`,
-      icon: HeartHandshake,
-      iconWrapperClass: 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-800',
-      valueClass: 'text-neutral-900 dark:text-white',
-      badgeClass: 'text-xs bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 px-2 py-0.5 rounded-md inline-block',
+      valueClass: 'text-slate-900 dark:text-white',
+      badgeClass: 'text-xs text-slate-600 dark:text-slate-400',
     },
     {
       id: 'sim-usage',
-      label: 'Uso del Simulador',
+      label: 'Uso del simulador',
       value: metrics?.simulatorUsersCount ?? '...',
       subtitle: metrics?.totalSimulatorInteractions
         ? `${metrics.totalSimulatorInteractions} sesiones registradas`
         : `${metrics?.simulatorUsersCount ?? 0} estudiantes activos`,
-      icon: Laptop,
-      iconWrapperClass: 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800',
-      valueClass: 'text-neutral-900 dark:text-white',
-      badgeClass: 'text-xs bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-800 px-2 py-0.5 rounded-md inline-block',
+      valueClass: 'text-slate-900 dark:text-white',
+      badgeClass: 'text-xs text-slate-600 dark:text-slate-400',
     },
     {
       id: 'alert-dropout',
-      label: 'En Alerta de Deserción',
+      label: 'En alerta de deserción',
       value: metrics?.riskSummary?.altoRiesgo ?? '...',
       subtitle: `${metrics?.riskSummary?.medioRiesgo ?? 0} en riesgo moderado`,
-      icon: AlertTriangle,
-      iconWrapperClass: 'bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-800',
-      valueClass: 'text-neutral-900 dark:text-white',
-      badgeClass: 'text-xs bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 border border-rose-100 dark:border-rose-800 px-2 py-0.5 rounded-md inline-block',
+      valueClass: 'text-slate-900 dark:text-white',
+      badgeClass: 'text-xs text-rose-700 dark:text-rose-300 font-medium',
     },
   ];
 
@@ -954,10 +939,10 @@ export const AdminDashboard = ({
       <div className={`${ADMIN_THEME.cardSurface} flex flex-wrap items-center justify-between gap-3`}>
         <div>
           <h2 id="kpis-heading" className={`${ADMIN_THEME.moduleTitle} dark:text-white`}>
-            Métricas Clave de Uso &amp; Matrícula • Duoc UC - Sede Alameda
+            Métricas Clave de Uso y Matrícula — Duoc UC Sede Alameda
           </h2>
           <span className={`${ADMIN_THEME.moduleSubtitle} dark:text-neutral-300 block`}>
-            Sincronización institucional vía MongoDB • Año {currentYear}
+            Periodo académico {currentYear}
           </span>
         </div>
 
@@ -973,34 +958,24 @@ export const AdminDashboard = ({
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {executiveKpis.map((kpi) => {
-          const KpiIcon = kpi.icon;
-          return (
-            <Card
-              key={kpi.id}
-              variant="interactive"
-              padding="md"
-              className="nexo-print-card rounded-2xl p-5 sm:p-6 flex items-center justify-between"
-              {...getVoiceProps(`${kpi.label}: ${kpi.value}. ${kpi.subtitle}`)}
-            >
-              <div className="space-y-1">
-                <span className={`${ADMIN_THEME.cardLabel} dark:text-neutral-400 block`}>
-                  {kpi.label}
-                </span>
-                <span className={`${ADMIN_THEME.kpiValue} block ${kpi.valueClass}`}>
-                  {kpi.value}
-                </span>
-                <span className={kpi.badgeClass}>
-                  {kpi.subtitle}
-                </span>
-              </div>
-              <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${kpi.iconWrapperClass}`}>
-                <KpiIcon className="w-6 h-6" aria-hidden="true" />
-              </div>
-            </Card>
-          );
-        })}
+      <div className="nexo-print-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-y border-slate-200 bg-white">
+        {executiveKpis.map((kpi) => (
+          <div
+            key={kpi.id}
+            className="p-5 sm:p-6 space-y-1 min-w-0"
+            {...getVoiceProps(`${kpi.label}: ${kpi.value}. ${kpi.subtitle}`)}
+          >
+            <span className={`${ADMIN_THEME.cardLabel} dark:text-neutral-400 block`}>
+              {kpi.label}
+            </span>
+            <span className={`${ADMIN_THEME.kpiValue} block ${kpi.valueClass}`}>
+              {kpi.value}
+            </span>
+            <span className={`${kpi.badgeClass} block`}>
+              {kpi.subtitle}
+            </span>
+          </div>
+        ))}
       </div>
 
       {/* Charts Section */}
@@ -1009,19 +984,15 @@ export const AdminDashboard = ({
           <h2 id="charts-heading" className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
             Visualizaciones de Datos Institucionales
           </h2>
-          <span className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
-            Pase el cursor sobre los gráficos para inspeccionar detalles exactos
-          </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pb-6 border-b border-slate-200">
           {/* 1. Risk Distribution Donut Chart (Legend on RIGHT + exact % hover tooltip) */}
-          <Card variant="interactive" padding="lg" className="nexo-print-card rounded-2xl p-5 sm:p-6 space-y-4" {...getVoiceProps('Distribución de riesgo de deserción estudiantil')}>
-            <div className="flex items-center justify-between">
+          <div className="nexo-print-card space-y-4" {...getVoiceProps('Distribución de riesgo de deserción estudiantil')}>
+            <div>
               <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
                 Distribución de Riesgo de Deserción
               </h3>
-              <PieChart className="w-5 h-5 text-neutral-400" aria-hidden="true" />
             </div>
 
             <DonutChart
@@ -1035,48 +1006,45 @@ export const AdminDashboard = ({
               getVoiceProps={getVoiceProps}
             />
 
-            <div className="grid grid-cols-3 gap-3 text-center pt-1">
-              <div className="p-2.5 bg-red-50 dark:bg-red-900/30 rounded-xl border border-red-200 dark:border-red-800">
+            <div className="grid grid-cols-3 gap-3 text-center pt-1 border-t border-slate-200">
+              <div className="pt-2.5">
                 <span className="text-xl font-black text-red-600 dark:text-red-400 block tabular-nums">
                   {metrics?.riskSummary?.altoRiesgo ?? 0}
                 </span>
                 <span className="text-xs font-semibold text-red-700 dark:text-red-300 block">Alto Riesgo</span>
               </div>
-              <div className="p-2.5 bg-amber-50 dark:bg-amber-900/30 rounded-xl border border-amber-200 dark:border-amber-800">
+              <div className="pt-2.5">
                 <span className="text-xl font-black text-amber-600 dark:text-amber-400 block tabular-nums">
                   {metrics?.riskSummary?.medioRiesgo ?? 0}
                 </span>
                 <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 block">Riesgo Moderado</span>
               </div>
-              <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl border border-emerald-200 dark:border-emerald-800">
+              <div className="pt-2.5">
                 <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 block tabular-nums">
                   {metrics?.riskSummary?.bajoRiesgo ?? 0}
                 </span>
                 <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 block">Bajo Riesgo</span>
               </div>
             </div>
-          </Card>
+          </div>
 
           {/* 2. Career Distribution Bar Chart (All Sede Alameda careers + year/PAEDIS hover breakdown) */}
-          <Card variant="interactive" padding="lg" className="nexo-print-card rounded-2xl p-5 sm:p-6 space-y-4" {...getVoiceProps('Matrícula por carrera Duoc UC Sede Alameda')}>
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
-                  Matrícula por Carrera • Sede Alameda
-                </h3>
-                <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
-                  Pase el cursor sobre una carrera para ver el desglose por año (1.° a 4.°) y PAEDIS vs Regulares
-                </p>
-              </div>
-              <BarChart2 className="w-5 h-5 text-neutral-400 shrink-0" aria-hidden="true" />
+          <div className="nexo-print-card space-y-4 lg:border-l lg:border-slate-200 lg:pl-8" {...getVoiceProps('Matrícula por carrera Duoc UC Sede Alameda')}>
+            <div>
+              <h3 className={`${ADMIN_THEME.sectionTitle} dark:text-white`}>
+                Matrícula por Carrera — Sede Alameda
+              </h3>
+              <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
+                Desglose por año (1.° a 4.°) y comparación PAEDIS vs Regulares
+              </p>
             </div>
 
             <CareerAlamedaBarChart items={careerBreakdownItems} getVoiceProps={getVoiceProps} />
-          </Card>
+          </div>
         </div>
 
         {/* 3. Selector de Semestre para Adopción en 18 Semanas Académicas */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-neutral-50 dark:bg-neutral-800/60 rounded-2xl border border-neutral-200 dark:border-neutral-700">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-neutral-700">
           <div>
             <h4 className="text-sm font-bold text-neutral-900 dark:text-white">
               Adopción Semanal del Simulador (18 Semanas Académicas Duoc UC)
@@ -1085,13 +1053,13 @@ export const AdminDashboard = ({
               Distribución por semana lectiva oficial según el Calendario Académico institucional de Sede Alameda
             </p>
           </div>
-          <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-700 shadow-sm">
+          <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-neutral-900 rounded-lg border border-slate-200 dark:border-neutral-700">
             <button
               type="button"
               onClick={() => setSelectedSemester('semestre1')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
                 selectedSemester === 'semestre1'
-                  ? 'bg-[#002B49] text-white shadow-sm'
+                  ? 'bg-[#002B49] text-white'
                   : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
               }`}
             >
@@ -1100,23 +1068,21 @@ export const AdminDashboard = ({
             <button
               type="button"
               onClick={() => setSelectedSemester('semestre2')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
                 selectedSemester === 'semestre2'
-                  ? 'bg-[#002B49] text-white shadow-sm'
+                  ? 'bg-[#002B49] text-white'
                   : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
               }`}
             >
-              2° Semestre (18 sem • Actual)
+              2° Semestre (18 sem, actual)
             </button>
           </div>
         </div>
 
         {/* Dos Gráficos Numéricos Distribuidos en 18 Semanas */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card
-            variant="interactive"
-            padding="lg"
-            className="nexo-print-card rounded-2xl p-5 sm:p-6 space-y-4"
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pb-6 border-b border-slate-200">
+          <div
+            className="nexo-print-card space-y-4"
             {...getVoiceProps(`Simulador: estudiantes que solo iniciaron y no completaron: ${startedOnlyTotal}`)}
           >
             <div className="flex items-start justify-between gap-3">
@@ -1128,12 +1094,10 @@ export const AdminDashboard = ({
                   Estudiantes que abrieron la simulación de Toma de Ramos sin finalizar el guardado de horario
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 shrink-0">
+              <span className="text-sm font-black text-amber-800 dark:text-amber-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                <span className="text-sm font-black text-amber-700 dark:text-amber-300 tabular-nums">
-                  {startedOnlyTotal}
-                </span>
-              </div>
+                {startedOnlyTotal}
+              </span>
             </div>
 
             <NumericSeriesChart
@@ -1147,12 +1111,10 @@ export const AdminDashboard = ({
             <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
               Conteo numérico a lo largo de las 18 semanas lectivas del {selectedSemester === 'semestre1' ? '1° Semestre' : '2° Semestre'} (valores enteros).
             </p>
-          </Card>
+          </div>
 
-          <Card
-            variant="interactive"
-            padding="lg"
-            className="nexo-print-card rounded-2xl p-5 sm:p-6 space-y-4"
+          <div
+            className="nexo-print-card space-y-4 lg:border-l lg:border-slate-200 lg:pl-8"
             {...getVoiceProps(`Simulador: estudiantes que completaron hasta el final: ${completedTotal}`)}
           >
             <div className="flex items-start justify-between gap-3">
@@ -1164,12 +1126,10 @@ export const AdminDashboard = ({
                   Estudiantes que completaron la simulación de Toma de Ramos y guardaron su horario final
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 shrink-0">
+              <span className="text-sm font-black text-emerald-800 dark:text-emerald-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                <span className="text-sm font-black text-emerald-700 dark:text-emerald-300 tabular-nums">
-                  {completedTotal}
-                </span>
-              </div>
+                {completedTotal}
+              </span>
             </div>
 
             <NumericSeriesChart
@@ -1183,14 +1143,12 @@ export const AdminDashboard = ({
             <p className={`${ADMIN_THEME.metaText} dark:text-neutral-400`}>
               Conteo numérico de finalizaciones en las 18 semanas del {selectedSemester === 'semestre1' ? '1° Semestre' : '2° Semestre'} (valores enteros).
             </p>
-          </Card>
+          </div>
         </div>
 
         {/* 4. Evolución Histórica de Adopción del Simulador */}
-        <Card
-          variant="interactive"
-          padding="lg"
-          className="nexo-print-card rounded-2xl p-5 sm:p-6 space-y-4"
+        <div
+          className="nexo-print-card pb-6 border-b border-slate-200 space-y-4"
           {...getVoiceProps('Evolución histórica de adopción del Simulador de Toma de Ramos')}
         >
           <div className="flex items-center justify-between gap-3">
@@ -1202,25 +1160,21 @@ export const AdminDashboard = ({
                 Comparativa multianual de adopción y tasa de finalización institucional por periodo académico (2024 al presente)
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-xs font-black text-emerald-700 dark:text-emerald-300 tabular-nums">
-                Multianual
-              </span>
-              <TrendingUp className="w-5 h-5 text-emerald-500" aria-hidden="true" />
-            </div>
+            <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
+              <TrendingUp className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+              Multianual
+            </span>
           </div>
 
           <HistoricalAdoptionChart
             data={historicalAdoptionData}
             getVoiceProps={getVoiceProps}
           />
-        </Card>
+        </div>
 
         {/* 4. PAEDIS Population Trend (12 Months Ene..Dic + Dynamic Current Year) */}
-        <Card
-          variant="interactive"
-          padding="lg"
-          className="nexo-print-card rounded-2xl p-5 sm:p-6 space-y-4"
+        <div
+          className="nexo-print-card space-y-4"
           {...getVoiceProps(`Evolución anual de población PAEDIS ${currentYear}`)}
         >
           <div className="flex items-center justify-between gap-3">
@@ -1232,12 +1186,10 @@ export const AdminDashboard = ({
                 Seguimiento mensual completo (Enero a Diciembre {currentYear}) de estudiantes con perfil PAEDIS activo
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 text-xs font-black text-indigo-700 dark:text-indigo-300 tabular-nums">
-                Año {currentYear}
-              </span>
-              <TrendingUp className="w-5 h-5 text-indigo-500" aria-hidden="true" />
-            </div>
+            <span className="text-xs font-semibold text-indigo-800 dark:text-indigo-300 tabular-nums shrink-0 inline-flex items-center gap-1.5">
+              <TrendingUp className="w-4 h-4 text-indigo-600" aria-hidden="true" />
+              Año {currentYear}
+            </span>
           </div>
 
           <PaedisLineChart
@@ -1247,7 +1199,7 @@ export const AdminDashboard = ({
             height={230}
             getVoiceProps={getVoiceProps}
           />
-        </Card>
+        </div>
       </section>
     </section>
   );

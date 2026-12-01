@@ -10,7 +10,6 @@ import {
   FileText,
   RotateCcw,
   Play,
-  ExternalLink,
   Lock,
   RefreshCw,
   ChevronUp,
@@ -1012,33 +1011,35 @@ export const TomaRamosSimulator = ({ onExit }) => {
   return (
     <section
       aria-label="Guía oficial y Simulador de Toma de Ramos y Modificación de Asignaturas"
-      className="space-y-6 pb-10 w-full max-w-full overflow-x-clip"
+      className="space-y-8 pb-10 w-full max-w-full"
     >
-      {/* 1. SECCIÓN SUPERIOR FIJA: VIDEO A LA IZQUIERDA + INSTRUCCIONES DERECHA */}
-      <div
-        ref={topGuideRef}
-        className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
-      >
-        <div className="px-6 sm:px-8 py-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#002B49] block">
-              Vida Académica Duoc UC • Sede Alameda
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 leading-tight">
-              Inscripción y Modificación de Asignaturas (Toma de Ramos)
-            </h2>
-            <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-              ¡Prepárate y practica tu toma de ramos! Revisa el video oficial paso a paso a la izquierda y las instrucciones clave a la derecha antes de simular tu horario.
+      {/* Banda Hero Estandarizada con Degradado Metalizado Duoc */}
+      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[216px] lg:min-h-[228px] flex flex-col justify-center px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
+        <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
+              <p className="text-xs font-semibold text-slate-200">
+                Vida académica — Sede Alameda
+              </p>
+            </div>
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              Inscripción y modificación de asignaturas (Toma de Ramos)
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-200 max-w-3xl leading-relaxed">
+              Prepárate y practica tu toma de ramos. Revisa el video oficial paso a paso a la izquierda y las instrucciones clave a la derecha antes de simular tu horario.
             </p>
 
             <div
               role="note"
               aria-label="Aviso legal de simulación formativa"
-              className="mt-3 p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs sm:text-sm font-medium flex items-center gap-2.5 shadow-xs"
+              className="mt-2 p-3.5 rounded-xl border border-white/15 bg-white/10 text-slate-100 text-xs sm:text-sm font-medium flex items-start gap-2.5"
             >
-              <Info className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+              <Info className="w-4 h-4 text-[#FFB800] shrink-0 mt-0.5" aria-hidden="true" />
               <span>
-                <strong>Simulador formativo sin efectos oficiales:</strong> Esta herramienta permite ejercitar la selección de asignaturas. <strong>No modifica la inscripción oficial en SICOL</strong> ni reserva cupos reales en el sistema curricular institucional.
+                <strong className="text-white">Simulador formativo sin efectos oficiales:</strong> Esta herramienta permite ejercitar la selección de asignaturas sin miedo a equivocarse. <strong className="text-white">No modifica la inscripción oficial en SICOL</strong> ni reserva cupos reales en el sistema curricular institucional.
               </span>
             </div>
           </div>
@@ -1048,7 +1049,7 @@ export const TomaRamosSimulator = ({ onExit }) => {
               type="button"
               onClick={handleScrollToSimulator}
               {...getVoiceProps('Simula tu toma de ramos, desplazarse al simulador')}
-              className="min-h-[44px] px-4 py-2.5 bg-[#FFB81C] hover:bg-amber-400 text-slate-950 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+              className="min-h-[44px] px-4 py-2.5 bg-[#FFB800] hover:bg-[#E6A500] text-[#001B2E] rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition-all motion-reduce:transition-none active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
             >
               <Play className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
               <span>Simula tu toma de ramos</span>
@@ -1059,15 +1060,20 @@ export const TomaRamosSimulator = ({ onExit }) => {
               target="_blank"
               rel="noopener noreferrer"
               {...getVoiceProps('Ir a Toma de Ramos Oficial en nueva pestaña')}
-              className="min-h-[44px] px-5 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition-all active:scale-[0.98]"
+              className="min-h-[44px] px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl font-bold text-xs sm:text-sm border border-white/20 flex items-center gap-2 transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
             >
               <span>Ir a Toma de Ramos Oficial</span>
-              <ExternalLink className="w-4 h-4 text-[#FFB81C] shrink-0" aria-hidden="true" />
+              <span className="sr-only"> (abre en nueva pestaña)</span>
             </a>
           </div>
         </div>
+      </div>
 
-        {/* Grilla Video Tutorial (Izquierda) + Instrucciones Paso a Paso (Derecha) */}
+      {/* 1. SECCIÓN SUPERIOR: VIDEO A LA IZQUIERDA + INSTRUCCIONES DERECHA */}
+      <div
+        ref={topGuideRef}
+        className="bg-white rounded-xl border border-slate-200 overflow-hidden"
+      >
         <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1108,7 +1114,7 @@ export const TomaRamosSimulator = ({ onExit }) => {
                 className="text-xs font-semibold text-[#002B49] hover:underline inline-flex items-center gap-1"
               >
                 <span>Ver en YouTube</span>
-                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
             </div>
 
@@ -1136,8 +1142,8 @@ export const TomaRamosSimulator = ({ onExit }) => {
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-slate-50/80 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
+          <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-200 bg-[#F7F8FA]">
               <div>
                 <h3 className="font-bold text-slate-900 text-sm sm:text-base">
                   Instrucciones para Tomar y Modificar Ramos
@@ -1146,40 +1152,40 @@ export const TomaRamosSimulator = ({ onExit }) => {
                   Pasos oficiales del portal institucional
                 </p>
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider bg-[#002B49] text-[#FFB81C] px-2.5 py-1 rounded-full">
-                6 Pasos
+              <span className="font-mono text-[11px] font-bold bg-[#001B2E] text-[#FFB800] px-2.5 py-1 rounded-md">
+                6 pasos
               </span>
             </div>
 
-            <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+            <ol className="divide-y divide-slate-200 max-h-[360px] overflow-y-auto">
               {TOMA_RAMOS_TUTORIAL_VIDEO.pasosClave.map((p, idx) => {
                 const stepTitle = p.paso.replace(/^\d+\.\s*/, '');
                 return (
-                  <div
+                  <li
                     key={p.paso}
                     {...getVoiceProps(`Paso ${idx + 1}: ${stepTitle}. ${p.descripcion}`)}
-                    className="p-3 bg-white rounded-xl border border-slate-200/90 shadow-2xs space-y-1"
+                    className="py-3 px-4 space-y-1 hover:bg-[#F7F8FA] transition-colors motion-reduce:transition-none"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-5 h-5 rounded-full bg-[#002B49] text-[#FFB81C] font-bold text-[11px] flex items-center justify-center shrink-0">
-                          {idx + 1}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-mono text-xs font-bold text-[#002B49] shrink-0">
+                          {String(idx + 1).padStart(2, '0')}
                         </span>
                         <span className="text-xs font-bold text-slate-900 leading-snug">
                           {stepTitle}
                         </span>
                       </div>
-                      <span className="text-[10px] font-mono font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-1.5 py-0.5 rounded shrink-0">
+                      <span className="text-[10px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200 px-1.5 py-0.5 rounded shrink-0">
                         {p.tiempo}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600 leading-relaxed pl-7">
+                    <p className="text-[11px] text-slate-600 leading-relaxed pl-6">
                       {p.descripcion}
                     </p>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           </div>
         </div>
       </div>

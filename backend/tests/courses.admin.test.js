@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const app = require('../server');
 const authService = require('../services/authService');
-const { request, setBaseUrl } = require('./testHelper');
+const { request, createTestServer } = require('./testHelper');
 
-let server;
+let testServer;
 
 describe('Catálogo de Asignaturas Alameda 2026, Permisos RBAC y Auditoría ActivityLog', () => {
   before(async () => {
@@ -16,19 +16,13 @@ describe('Catálogo de Asignaturas Alameda 2026, Permisos RBAC y Auditoría Acti
       role: 'tutor_par',
       tokenVersion: 0,
     });
-    await new Promise((resolve) => {
-      server = http.createServer(app);
-      server.listen(0, '127.0.0.1', () => {
-        setBaseUrl(`http://127.0.0.1:${server.address().port}`);
-        resolve();
-      });
-    });
+    testServer = await createTestServer(app);
   });
 
   after(async () => {
     authService.removeUserFromMemory('v.soto@duoc.cl');
-    if (server) {
-      await new Promise((resolve) => server.close(resolve));
+    if (testServer) {
+      await testServer.close();
     }
   });
 

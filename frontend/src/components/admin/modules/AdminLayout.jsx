@@ -85,7 +85,7 @@ const getStaffRoleBadge = (role) => {
 
 const ADMIN_SUB_TABS = [
   { id: 'dashboard', label: 'Panel', icon: BookOpen, iconColor: 'text-blue-400', announceMsg: 'Panel de métricas y KPIs seleccionado.', roles: ['admin', 'coordinador_paedis'] },
-  { id: 'estudiantes', label: 'Usuarios registrados', icon: Users, iconColor: 'text-amber-400', announceMsg: 'Directorio de usuarios registrados seleccionado.', roles: ['admin', 'coordinador_paedis'], showCount: true },
+  { id: 'estudiantes', label: 'Usuarios registrados', icon: Users, iconColor: 'text-amber-400', announceMsg: 'Directorio de usuarios registrados seleccionado.', roles: ['admin', 'coordinador_paedis'] },
   { id: 'equipo', label: 'Equipo y Permisos', icon: ShieldCheck, iconColor: 'text-emerald-400', announceMsg: 'Gestión de equipo administrativo y permisos.', roles: ['admin'] },
   { id: 'sat', label: 'Alerta Temprana (SAT)', icon: AlertOctagon, iconColor: 'text-rose-400', announceMsg: 'Sistema de Alerta Temprana (SAT) seleccionado.', roles: ['admin', 'coordinador_paedis'] },
   { id: 'paedis', label: 'Gestión PAEDIS', icon: HeartHandshake, iconColor: 'text-purple-400', announceMsg: 'Gestión PAEDIS y Ajustes Razonables seleccionada.', roles: ['coordinador_paedis'] },
@@ -165,26 +165,27 @@ export const AdminLayout = ({ onExit }) => {
 
   return (
     <div className="space-y-6 animate-fade-in pb-12 w-full max-w-full overflow-x-clip pt-2 sm:pt-4">
-      {/* Cabecera Institucional */}
-      <section aria-labelledby="admin-panel-title" className="bg-[#002B49] text-white border border-[#001D33] rounded-2xl p-5 sm:p-6 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-4xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/40">
-                <ShieldAlert className="w-3.5 h-3.5 text-brand-gold" aria-hidden="true" />
-                <span>{isAdmin ? 'Módulo Exclusivo Administrador • Duoc UC - Sede Alameda' : 'Módulo Coordinación PAEDIS • Duoc UC - Sede Alameda'}</span>
-              </div>
-              <AcademicWeekBadge className="!bg-white/10 !text-white !border-white/25 [&_svg]:!text-brand-gold [&_span]:!text-white" />
+      {/* Cabecera Institucional con Degradado Metalizado Duoc */}
+      <section aria-labelledby="admin-panel-title" className="duoc-banner-metallic relative min-h-[216px] lg:min-h-[228px] flex flex-col justify-center text-white rounded-xl px-6 py-7 lg:px-8 lg:py-8 shadow-none overflow-hidden">
+        <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2.5 max-w-4xl">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-slate-200">
+                {isAdmin ? `Administración Nexo360 — Duoc UC ${DEFAULT_CAMPUS}` : `Coordinación PAEDIS — Duoc UC ${DEFAULT_CAMPUS}`}
+              </span>
+              <AcademicWeekBadge className="!bg-white/10 !text-white !border-white/20 [&_svg]:!text-[#FFB800] [&_span]:!text-white" />
             </div>
-            <h1 id="admin-panel-title" className="text-xl font-bold tracking-tight text-white">Panel de Control & Analítica Predictiva</h1>
-            <p className="text-sm text-slate-100 font-normal leading-relaxed">Supervisión de métricas de retención en Duoc UC - Sede Alameda, modelo predictivo de deserción por asistencia reglamentaria (menos de 70% RI) y gestión institucional conforme a la Ley 21.719 de Protección de Datos.</p>
+            <h1 id="admin-panel-title" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Panel de Control y Analítica Predictiva</h1>
+            <p className="text-xs sm:text-sm text-slate-200 font-normal leading-relaxed">Supervisión de métricas de retención en Duoc UC - Sede Alameda, modelo predictivo de deserción por asistencia reglamentaria (menos de 70% RI) y gestión institucional conforme a la Ley N° 21.719 de Protección de Datos.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Button variant="secondary" size="sm" onClick={handleRefresh} disabled={isLoading} aria-label="Actualizar datos de la base de datos" {...getVoiceProps('Refrescar datos del panel de administración')} className="min-h-[42px] px-4 py-2 font-semibold text-xs !bg-white/15 hover:!bg-white/25 !text-white !border-white/30">
+            <Button variant="secondary" size="sm" onClick={handleRefresh} disabled={isLoading} aria-label="Actualizar datos de la base de datos" {...getVoiceProps('Refrescar datos del panel de administración')} className="min-h-[42px] px-4 py-2 font-semibold text-xs !bg-white/10 hover:!bg-white/15 !text-white !border-white/25 rounded-xl">
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
               <span>Refrescar</span>
             </Button>
-            <Button variant={canManageAdmin ? 'amber' : 'secondary'} size="sm" onClick={handleOpenCreateModal} disabled={!canManageAdmin} aria-disabled={!canManageAdmin} {...getVoiceProps('Registrar nuevo estudiante o usuario en Nexo360')} title={!canManageAdmin ? 'Acción restringida: Se requiere rol de Administrador o Coordinador PAEDIS' : 'Registrar nuevo estudiante o usuario'} className="min-h-[42px] px-5 py-2 font-bold text-xs sm:text-sm">
+            <Button variant={canManageAdmin ? 'amber' : 'secondary'} size="sm" onClick={handleOpenCreateModal} disabled={!canManageAdmin} aria-disabled={!canManageAdmin} {...getVoiceProps('Registrar nuevo estudiante o usuario en Nexo360')} title={!canManageAdmin ? 'Acción restringida: Se requiere rol de Administrador o Coordinador PAEDIS' : 'Registrar nuevo estudiante o usuario'} className="min-h-[42px] px-5 py-2 font-bold text-xs sm:text-sm rounded-xl">
               <UserPlus className="w-4 h-4" aria-hidden="true" />
               <span>Registrar Estudiante / Usuario</span>
             </Button>
@@ -193,34 +194,33 @@ export const AdminLayout = ({ onExit }) => {
       </section>
 
       {/* Feedback Alert */}
-      {statusFeedback && <div role="status" aria-live="polite" {...getVoiceProps(statusFeedback.text)} className={`p-4 rounded-2xl border flex items-center justify-between gap-3 text-xs sm:text-sm font-bold shadow-xs transition-all ${statusFeedback.type === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}`}><div className="flex items-center gap-2.5">{statusFeedback.type === 'success' ? <span className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true">✓</span> : <span className="w-5 h-5 text-rose-700 shrink-0" aria-hidden="true">⚠</span>}<span>{statusFeedback.text}</span>{statusFeedback.previewUrl && <a href={statusFeedback.previewUrl} className="underline font-black text-brand-navy hover:text-blue-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 rounded px-1">Abrir enlace de activación (dev)</a>}{statusFeedback.previewToken && <code className="px-2 py-0.5 rounded-lg bg-white border border-emerald-300 text-[11px] font-mono text-brand-navy">Token dev: {statusFeedback.previewToken}</code>}</div><button type="button" onClick={() => setStatusFeedback(null)} {...getVoiceProps('Cerrar notificación')} className="text-neutral-500 hover:text-neutral-900 p-1 rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400" aria-label="Cerrar notificación"><X className="w-4 h-4" /></button></div>}
+      {statusFeedback && <div role="status" aria-live="polite" {...getVoiceProps(statusFeedback.text)} className={`p-4 rounded-xl border flex items-center justify-between gap-3 text-xs sm:text-sm font-bold transition-all ${statusFeedback.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}`}><div className="flex items-center gap-2.5">{statusFeedback.type === 'success' ? <span className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true">✓</span> : <span className="w-5 h-5 text-rose-700 shrink-0" aria-hidden="true">⚠</span>}<span>{statusFeedback.text}</span>{statusFeedback.previewUrl && <a href={statusFeedback.previewUrl} className="underline font-black text-brand-navy hover:text-blue-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 rounded px-1">Abrir enlace de activación (dev)</a>}{statusFeedback.previewToken && <code className="px-2 py-0.5 rounded-lg bg-white border border-emerald-300 text-[11px] font-mono text-brand-navy">Token dev: {statusFeedback.previewToken}</code>}</div><button type="button" onClick={() => setStatusFeedback(null)} {...getVoiceProps('Cerrar notificación')} className="text-neutral-500 hover:text-neutral-900 p-1 rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400" aria-label="Cerrar notificación"><X className="w-4 h-4" /></button></div>}
 
-      {/* Sub-tabs Navigation */}
-      <nav aria-label="Secciones del Panel de Administración" className="flex items-center gap-2 border-b border-neutral-200 pb-2 overflow-x-auto w-full flex-nowrap sm:flex-wrap">
+      {/* Sub-tabs Navigation: barra horizontal plana con indicador inferior */}
+      <nav aria-label="Secciones del Panel de Administración" className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto w-full flex-nowrap">
         {visibleTabs.map((tab) => {
           const TabIcon = tab.icon;
           const isActive = adminSubTab === tab.id;
           return (
-            <Button
+            <button
               key={tab.id}
-              variant={isActive ? 'primary' : 'secondary'}
-              size="sm"
+              type="button"
               onClick={() => {
                 setAdminSubTab(tab.id);
                 navigate(`/panel-admin/${tab.id}`);
                 announce(tab.announceMsg, 'polite');
               }}
+              aria-current={isActive ? 'page' : undefined}
               {...getVoiceProps(tab.label)}
-              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${isActive ? 'bg-brand-navy text-white shadow-xs' : 'bg-white text-neutral-700 hover:bg-neutral-50 border border-neutral-200'}`}
+              className={`min-h-[44px] px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 -mb-px flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800] ${
+                isActive
+                  ? 'border-[#002B49] text-[#001B2E] font-bold'
+                  : 'border-transparent text-slate-600 hover:text-[#001B2E] hover:border-slate-300'
+              }`}
             >
-              <TabIcon className={`w-4 h-4 ${tab.iconColor}`} aria-hidden="true" />
+              <TabIcon className={`w-4 h-4 ${isActive ? 'text-[#002B49]' : 'text-slate-500'}`} aria-hidden="true" />
               <span>{tab.label}</span>
-              {tab.showCount && (
-                <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-brand-navy">
-                  {(userRole === 'coordinador_paedis' ? students.filter(s => !isStaffOrAdministrativeRole(s.role)) : students).length}
-                </span>
-              )}
-            </Button>
+            </button>
           );
         })}
       </nav>

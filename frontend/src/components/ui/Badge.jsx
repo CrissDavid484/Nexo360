@@ -34,7 +34,7 @@ export const Badge = React.forwardRef(
     const voiceProps = voiceLabel ? getVoiceProps(voiceLabel) : {};
 
     const combinedClassName = [
-      'inline-flex items-center gap-1.5 font-semibold rounded-full border transition-all duration-200',
+      'inline-flex items-center gap-1.5 font-semibold rounded-full border transition-all duration-180',
       variantStyles[variant],
       sizeStyles[size],
       className,

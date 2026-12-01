@@ -4,16 +4,16 @@ import { useAccessibility } from '../../context/AccessibilityContext';
 const variantStyles = {
   default: 'bg-white border-neutral-200 shadow-xs',
   elevated: 'bg-white border-neutral-200 shadow-md',
-  outlined: 'bg-white border-neutral-300 shadow-none',
+  outlined: 'bg-white border-neutral-200 shadow-none',
   filled: 'bg-neutral-50 border-neutral-200 shadow-none',
-  interactive: 'bg-white border-neutral-200 shadow-xs hover:shadow-md hover:border-brand-navy/40 transition-all duration-300',
+  interactive: 'bg-white border-neutral-200 shadow-xs hover:shadow-md hover:border-brand-navy/30 transition-all duration-180',
 };
 
 const paddingStyles = {
   none: '',
   sm: 'p-4',
-  md: 'p-6',
-  lg: 'p-8',
+  md: 'p-5 sm:p-6',
+  lg: 'p-6 sm:p-8',
 };
 
 export const Card = React.forwardRef(

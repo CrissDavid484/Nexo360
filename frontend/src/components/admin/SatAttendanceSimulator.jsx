@@ -56,7 +56,7 @@ function getTrafficLightMeta(pct, isJustified, minRequired = DUOC_ATTENDANCE_THR
   if (num >= regularMin) {
     return {
       status: 'normal',
-      label: `Verde • Asistencia Regular (≥${regularMin}%)`,
+      label: `Verde: Asistencia Regular (≥${regularMin}%)`,
       sublabel: 'Cumple normativa institucional',
       badgeClass: 'bg-emerald-100 text-emerald-950 border-emerald-300',
       badgeDot: 'bg-emerald-600',
@@ -71,7 +71,7 @@ function getTrafficLightMeta(pct, isJustified, minRequired = DUOC_ATTENDANCE_THR
   if (num >= minRequired) {
     return {
       status: 'preventive',
-      label: `Amarillo • Zona Preventiva (${minRequired}% - ${(regularMin - 0.1).toFixed(1)}%)`,
+      label: `Amarillo: Zona Preventiva (${minRequired}% - ${(regularMin - 0.1).toFixed(1)}%)`,
       sublabel: 'Margen Crítico Restante',
       badgeClass: 'bg-amber-100 text-amber-950 border-amber-300',
       badgeDot: 'bg-amber-500',
@@ -322,10 +322,9 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
       {/* Barra superior de encabezado y reset exacto */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-100">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 text-[#002B49] border border-neutral-200">
-            <Sliders className="w-3.5 h-3.5 text-[#002B49]" aria-hidden="true" />
-            <span>Simulador Interactivo de Asistencia SAT • Duoc UC</span>
-          </div>
+          <span className="text-xs font-medium text-slate-600 block">
+            Simulador interactivo de asistencia SAT — Duoc UC
+          </span>
           <h3 id="sat-simulator-title" className={`${ADMIN_THEME.sectionTitle} text-lg text-neutral-900`}>
             Simulador de Cumplimiento Académico & Proyección RI
           </h3>
@@ -435,8 +434,8 @@ export const SatAttendanceSimulator = React.memo(function SatAttendanceSimulator
               </span>
             </div>
             <p className="text-xs text-neutral-500">
-              {baseAbsences} inasistencia(s) acumulada(s) • {baseConsecutiveAbsences} consecutiva(s)
-              {remainingPendingSessions !== null && ` • ${remainingPendingSessions} sesión(es) pendiente(s)`}
+              {baseAbsences} inasistencia(s) acumulada(s), {baseConsecutiveAbsences} consecutiva(s)
+              {remainingPendingSessions !== null && `, ${remainingPendingSessions} sesión(es) pendiente(s)`}
             </p>
           </div>
 

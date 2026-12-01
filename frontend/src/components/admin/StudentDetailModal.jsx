@@ -223,7 +223,7 @@ export function StudentDetailModal({
                   </Badge>
                 </div>
                 <p className="text-xs text-neutral-500 font-medium mt-0.5">
-                  Estudiante: <strong className="text-neutral-800">{student.fullName || student.nombre}</strong> • {studentSede}
+                  Estudiante: <strong className="text-neutral-800">{student.fullName || student.nombre}</strong> — {studentSede}
                 </p>
               </div>
             </div>
@@ -250,11 +250,11 @@ export function StudentDetailModal({
               <h3 className="text-lg sm:text-xl font-black text-neutral-900">{student.fullName || student.nombre}</h3>
               <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-neutral-500">
                 <span className="font-semibold">{studentSede}</span>
-                <span>•</span>
+                <span aria-hidden="true">|</span>
                 <span>{isStaff ? (student.roleLabel || student.role) : (student.career || 'Ingeniería en Informática')}</span>
-                <span>•</span>
+                <span aria-hidden="true">|</span>
                 <span>{student.email}</span>
-                <span>•</span>
+                <span aria-hidden="true">|</span>
                 <span>RUT: {student.rut || 'Sin RUT'}</span>
               </div>
             </div>
@@ -342,7 +342,7 @@ export function StudentDetailModal({
                           render: (v, row) =>
                             'Sec. ' +
                             (row.seccion || row.section || '001D') +
-                            ' • ' +
+                            ' — ' +
                             (row.sala || row.room || studentSede),
                         },
                         {
@@ -414,7 +414,7 @@ export function StudentDetailModal({
                     <ul className="space-y-1 text-xs text-neutral-600 pt-1 border-t border-neutral-200/50">
                       {pred.factors.map((f, idx) => (
                         <li key={idx} className="flex items-start gap-1.5">
-                          <span className="text-neutral-400 font-bold">•</span>
+                          <span className="text-neutral-400 font-bold">—</span>
                           <span>{f}</span>
                         </li>
                       ))}

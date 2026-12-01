@@ -8,8 +8,6 @@ import {
   AlertTriangle,
   RotateCcw,
   Search,
-  BookOpen,
-  HeartHandshake,
   Download,
   ShieldCheck,
   Save,
@@ -20,7 +18,6 @@ import { useAccessibleModal } from '@hooks/useAccessibleModal';
 import { useOnClickOutside } from '@hooks/useOnClickOutside';
 import { DEFAULT_CAMPUS } from '@utils/studentUtils';
 import { ADMIN_THEME } from '@components/admin/adminTheme';
-import { Card } from '@components/ui/Card';
 import { Button } from '@components/ui/Button';
 import { Input } from '@components/ui/Input';
 import { Select } from '@components/ui/Select';
@@ -312,82 +309,67 @@ function buildDocenteConfidentialText(
 
 function PaedisAnalyticsHeader({ analytics, getVoiceProps }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-      <Card
-        variant="interactive"
-        padding="md"
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-y border-slate-200 bg-white">
+      <div
         {...getVoiceProps(
           `Total estudiantes PAEDIS: ${analytics.total}. Cobertura de ajustes: ${analytics.coveragePct} por ciento.`
         )}
-        className="bg-white rounded-2xl border border-neutral-300 border-t-4 border-t-brand-navy p-4 shadow-xs space-y-2"
+        className="p-5 space-y-2"
       >
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-600">
-            Estudiantes PAEDIS Activos
-          </span>
-          <HeartHandshake className="w-4 h-4 text-brand-navy" aria-hidden="true" />
-        </div>
+        <span className={`${ADMIN_THEME.cardLabel} block`}>
+          Estudiantes PAEDIS activos
+        </span>
         <div className="flex items-baseline gap-2">
-          <span className="text-3xl font-black text-neutral-900">{analytics.total}</span>
-          <span className="text-xs font-semibold text-neutral-600">estudiantes activos</span>
+          <span className={ADMIN_THEME.kpiValue}>{analytics.total}</span>
+          <span className="text-xs font-medium text-neutral-600">estudiantes activos</span>
         </div>
-        <div className="grid grid-cols-2 gap-1 text-[11px] text-neutral-700 pt-1 border-t border-neutral-100">
+        <div className="grid grid-cols-2 gap-1 text-xs text-neutral-700 pt-2 border-t border-slate-100">
           <span>Visual: <strong>{analytics.barrierCounts['Visual / Sensorial'] || 0}</strong></span>
           <span>Auditiva: <strong>{analytics.barrierCounts['Auditiva / LSCh'] || 0}</strong></span>
           <span>Motora: <strong>{analytics.barrierCounts['Física / Motora'] || 0}</strong></span>
           <span>Neurodivergencia: <strong>{analytics.barrierCounts['Neurodivergencia'] || 0}</strong></span>
         </div>
-      </Card>
+      </div>
 
-      <Card
-        variant="interactive"
-        padding="md"
+      <div
         {...getVoiceProps(
           `Cobertura de ajustes razonables: ${analytics.coveragePct} por ciento. ${analytics.notifiedCount} fichas docentes enviadas o entregadas.`
         )}
-        className="bg-white rounded-2xl border border-neutral-300 border-t-4 border-t-emerald-600 p-4 shadow-xs space-y-2"
+        className="p-5 space-y-2"
       >
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-600">
-            Tasa de Cobertura de Ajustes
-          </span>
-          <ShieldCheck className="w-4 h-4 text-emerald-700" aria-hidden="true" />
-        </div>
+        <span className={`${ADMIN_THEME.cardLabel} block`}>
+          Tasa de cobertura de ajustes
+        </span>
         <div className="flex items-baseline gap-2">
-          <span className="text-3xl font-black text-emerald-950">{analytics.coveragePct}%</span>
-          <span className="text-xs font-semibold text-neutral-600">
+          <span className={`${ADMIN_THEME.kpiValue} text-emerald-950`}>{analytics.coveragePct}%</span>
+          <span className="text-xs font-medium text-neutral-600">
             ({analytics.withAdjustments}/{analytics.total}) con ajustes
           </span>
         </div>
-        <p className="text-[11px] text-neutral-600 pt-1 border-t border-neutral-100">
+        <p className="text-xs text-neutral-600 pt-2 border-t border-slate-100">
           {analytics.notifiedCount} ficha(s) docente(s) en estado Enviada, Entregada o Acusada.
         </p>
-      </Card>
+      </div>
 
-      <Card
-        variant="interactive"
-        padding="md"
+      <div
         {...getVoiceProps(
           `Adopción del simulador: ${analytics.simAdopted} de ${analytics.total} estudiantes lo han utilizado.`
         )}
-        className="bg-white rounded-2xl border border-neutral-300 border-t-4 border-t-amber-500 p-4 shadow-xs space-y-2 sm:col-span-2 lg:col-span-1"
+        className="p-5 space-y-2 sm:col-span-2 lg:col-span-1"
       >
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-600">
-            Simulador Toma de Ramos
-          </span>
-          <BookOpen className="w-4 h-4 text-amber-800" aria-hidden="true" />
-        </div>
+        <span className={`${ADMIN_THEME.cardLabel} block`}>
+          Simulador Toma de Ramos
+        </span>
         <div className="flex items-baseline gap-2">
-          <span className="text-3xl font-black text-amber-950">{analytics.simAdopted}</span>
-          <span className="text-xs font-semibold text-neutral-600">de {analytics.total} usan el simulador</span>
+          <span className={`${ADMIN_THEME.kpiValue} text-amber-950`}>{analytics.simAdopted}</span>
+          <span className="text-xs font-medium text-neutral-600">de {analytics.total} usan el simulador</span>
         </div>
-        <p className="text-[11px] text-neutral-600 pt-1 border-t border-neutral-100">
+        <p className="text-xs text-neutral-600 pt-2 border-t border-slate-100">
           {analytics.simAtRisk > 0
             ? `${analytics.simAtRisk} estudiante(s) en alerta temprana utilizan la herramienta.`
             : 'Fomenta la inscripción oportuna y sin choques de horario.'}
         </p>
-      </Card>
+      </div>
     </div>
   );
 }
@@ -405,9 +387,9 @@ function PaedisStudentList({
         <span className="text-neutral-500 font-semibold">{students.length} registrados</span>
       </div>
 
-      <div className="space-y-1.5 max-h-[580px] overflow-y-auto pr-1">
+      <div className="divide-y divide-slate-200 border-y border-slate-200 bg-white max-h-[580px] overflow-y-auto">
         {students.length === 0 ? (
-          <div className="p-6 text-center text-xs text-neutral-600 bg-white rounded-2xl border border-neutral-300">
+          <div className="p-6 text-left text-xs text-neutral-600">
             No se encontraron estudiantes para este filtro.
           </div>
         ) : (
@@ -429,21 +411,19 @@ function PaedisStudentList({
                 {...getVoiceProps(
                   `Estudiante ${s.fullName || s.nombre}, barrera ${barrier}, ${adjustmentsCount} ajustes, ficha ${stateMeta.label}, periodo ${semester}`
                 )}
-                className={`w-full min-h-[44px] text-left block p-3.5 rounded-2xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold ${
+                className={`w-full min-h-[44px] text-left block p-3.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-gold ${
                   isSelected
-                    ? 'bg-brand-navy text-white border-brand-navy shadow-sm ring-2 ring-brand-gold'
-                    : 'bg-white hover:bg-neutral-50 text-neutral-900 border-neutral-200 shadow-2xs'
+                    ? 'bg-brand-navy text-white'
+                    : 'bg-white hover:bg-slate-50 text-neutral-900'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`text-xs font-black truncate ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
+                  <span className={`text-xs font-bold truncate ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
                     {s.fullName || s.nombre}
                   </span>
                   <span
-                    className={`text-xs font-bold uppercase px-2 py-0.5 rounded ${
-                      isSelected
-                        ? 'bg-white/20 text-brand-gold'
-                        : 'bg-neutral-100 text-neutral-700 border border-neutral-200'
+                    className={`text-xs font-mono font-semibold ${
+                      isSelected ? 'text-brand-gold' : 'text-slate-600'
                     }`}
                   >
                     {semester}
@@ -452,14 +432,14 @@ function PaedisStudentList({
 
                 <div className="flex items-center justify-between gap-2 mt-1">
                   <span
-                    className={`text-xs font-semibold truncate ${
-                      isSelected ? 'text-amber-300' : 'text-neutral-600'
+                    className={`text-xs font-medium truncate ${
+                      isSelected ? 'text-amber-200' : 'text-neutral-600'
                     }`}
                   >
                     {barrier}
                   </span>
                   <span
-                    className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${
+                    className={`text-[11px] font-semibold px-1.5 py-0.5 rounded border ${
                       isSelected ? 'bg-white/15 text-white border-white/30' : stateMeta.badgeClass
                     }`}
                   >
@@ -468,7 +448,7 @@ function PaedisStudentList({
                 </div>
 
                 <div className={`text-xs truncate mt-1 ${isSelected ? 'text-neutral-300' : 'text-neutral-500'}`}>
-                  {s.career || s.carrera} • {adjustmentsCount} ajuste(s)
+                  {s.career || s.carrera} — {adjustmentsCount} ajuste(s)
                 </div>
               </button>
             );
@@ -492,10 +472,10 @@ function PaedisAdjustmentsManager({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-800">
-          Ajustes Razonables Aprobados ({adjustments.length}) • Periodo {currentSemester}
+        <h4 className="text-xs font-bold text-neutral-800">
+          Ajustes razonables aprobados ({adjustments.length}) — Periodo {currentSemester}
         </h4>
-        <span className="text-[11px] text-neutral-500">
+        <span className="text-xs text-neutral-500">
           Aprobación rápida por botón o medida pedagógica personalizada
         </span>
       </div>
@@ -671,12 +651,12 @@ function DocenteSheetModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Ficha Docente Confidencial • ${currentSemester}`}
+      title={`Ficha Docente Confidencial — ${currentSemester}`}
       size="xl"
       initialFocusRef={closeBtnRef}
     >
       <div className="space-y-5">
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex items-start justify-between gap-3 flex-wrap">
+        <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex items-start justify-between gap-3 flex-wrap">
           <div className="flex items-start gap-2.5 flex-1 min-w-[240px]">
             <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
@@ -685,20 +665,20 @@ function DocenteSheetModal({
               exhibiendo solo las adecuaciones pedagógicas aplicables en aula y certámenes (Capa 2).
             </div>
           </div>
-          <span className={`text-xs font-bold px-2.5 py-1 rounded-full border shrink-0 ${currentMeta.badgeClass}`}>
+          <span className={`text-xs font-bold px-2.5 py-1 rounded border shrink-0 ${currentMeta.badgeClass}`}>
             Estado actual: {currentMeta.label} ({currentMeta.code})
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-lg bg-neutral-50 border border-neutral-200 text-xs">
           <div>
             <span className="text-neutral-500 font-semibold block">Estudiante</span>
             <strong className="text-neutral-900">{student.fullName || student.nombre}</strong>
           </div>
           <div>
-            <span className="text-neutral-500 font-semibold block">RUT • Sede</span>
+            <span className="text-neutral-500 font-semibold block">RUT y Sede</span>
             <strong className="text-neutral-900">
-              {student.rut || 'Sin RUT'} • {student.campus || DEFAULT_CAMPUS}
+              {student.rut || 'Sin RUT'} — {student.campus || DEFAULT_CAMPUS}
             </strong>
           </div>
           <div>
@@ -897,11 +877,11 @@ function DocenteSheetModal({
                 <li key={`${h.estado}-${h.fecha}-${idx}`} className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <strong className="text-brand-navy">{h.estado}</strong>
-                    {h.medioEntrega && <span className="text-neutral-600"> • {h.medioEntrega}</span>}
+                    {h.medioEntrega && <span className="text-neutral-600"> — {h.medioEntrega}</span>}
                     {h.evidencia && <p className="text-neutral-600 mt-0.5">{h.evidencia}</p>}
                   </div>
                   <span className="text-[11px] text-neutral-500">
-                    {h.actorEmail || ''} {h.fecha ? `• ${new Date(h.fecha).toLocaleString('es-CL')}` : ''}
+                    {h.actorEmail || ''} {h.fecha ? `— ${new Date(h.fecha).toLocaleString('es-CL')}` : ''}
                   </span>
                 </li>
               ))}
@@ -1214,14 +1194,13 @@ export const PaedisManagement = ({
   return (
     <section aria-labelledby="paedis-ops-heading" className="space-y-6 w-full max-w-full overflow-x-clip">
       {/* CABECERA */}
-      <div className={`${ADMIN_THEME.cardSurface} border-t-4 border-t-brand-navy flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
+      <div className={`${ADMIN_THEME.cardSurface} flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-900 border border-purple-200">
-            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Centro de Operaciones PAEDIS • Gestión en 2 Capas (Ley N° 21.719)</span>
-          </div>
+          <span className="text-xs font-medium text-slate-600 block">
+            Centro de Operaciones PAEDIS — Gestión en 2 Capas (Ley N° 21.719)
+          </span>
           <h2 id="paedis-ops-heading" className={ADMIN_THEME.moduleTitle}>
-            Gestión PAEDIS & Ajustes Razonables ({DEFAULT_CAMPUS})
+            Gestión PAEDIS y Ajustes Razonables ({DEFAULT_CAMPUS})
           </h2>
           <p className={ADMIN_THEME.moduleSubtitle}>
             Segregación estricta entre expediente clínico confidencial (Capa 1) y adecuaciones pedagógicas de aula por semestre (Capa 2).
@@ -1230,14 +1209,14 @@ export const PaedisManagement = ({
 
         {selectedStudent && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${selectedSheetMeta.badgeClass}`}>
+            <span className={`text-xs font-semibold px-2.5 py-1 rounded border ${selectedSheetMeta.badgeClass}`}>
               Ficha: {selectedSheetMeta.label}
             </span>
             <Button
               type="button"
               onClick={() => setIsDocenteModalOpen(true)}
               {...getVoiceProps('Abrir Ficha Docente Confidencial de Ajustes Razonables')}
-              className="min-h-[42px] px-4 py-2.5 bg-brand-navy hover:bg-brand-navyDark text-white rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer shadow-xs shrink-0 focus-visible:ring-4 focus-visible:ring-amber-400"
+              className="min-h-[42px] px-4 py-2.5 bg-brand-navy hover:bg-brand-navyDark text-white rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer shrink-0 focus-visible:ring-4 focus-visible:ring-amber-400"
             >
               <FileText className="w-4 h-4 text-brand-gold" aria-hidden="true" />
               <span>Ver Ficha Docente ({formState.vigenciaSemestrePaedis || '2026-1'})</span>
@@ -1248,7 +1227,7 @@ export const PaedisManagement = ({
 
       <PaedisAnalyticsHeader analytics={analytics} getVoiceProps={getVoiceProps} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* PANEL IZQUIERDO: LISTA DE ESTUDIANTES */}
         <div className="lg:col-span-4 space-y-3">
           <div className="relative">
@@ -1276,7 +1255,7 @@ export const PaedisManagement = ({
                 size="sm"
                 onClick={() => setCaseFilter(f.id)}
                 {...getVoiceProps(`Filtrar por ${f.label}`)}
-                className={`min-h-[42px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[42px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                   caseFilter === f.id
                     ? 'bg-brand-navy text-white border-brand-navy'
                     : 'bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50'
@@ -1296,29 +1275,29 @@ export const PaedisManagement = ({
         </div>
 
         {/* PANEL DERECHO: EXPEDIENTE EN 2 CAPAS */}
-        <div className={`lg:col-span-8 ${ADMIN_THEME.cardSurface} space-y-6`}>
+        <div className="lg:col-span-8 lg:border-l lg:border-slate-200 lg:pl-6 space-y-6">
           {!selectedStudent ? (
-            <div className="p-12 text-center text-neutral-500 font-bold">
+            <div className="p-12 text-left text-neutral-500 font-semibold border-y border-slate-200">
               Selecciona un estudiante de la lista para gestionar su expediente.
             </div>
           ) : (
             <>
               {/* ENCABEZADO DEL CASO */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
                 <div>
                   <span className={`${ADMIN_THEME.cardLabel} text-brand-navy block`}>
-                    Expediente Estudiantil • {selectedStudent.rut || 'Sin RUT'}
+                    Expediente estudiantil — {selectedStudent.rut || 'Sin RUT'}
                   </span>
                   <h3 className={ADMIN_THEME.sectionTitle}>
                     {selectedStudent.fullName || selectedStudent.nombre}
                   </h3>
                   <p className={ADMIN_THEME.metaText}>
-                    {selectedStudent.career || selectedStudent.carrera} • {selectedStudent.email}
+                    {selectedStudent.career || selectedStudent.carrera} — {selectedStudent.email}
                   </p>
                 </div>
 
                 <span
-                  className={`text-xs font-bold px-3 py-1.5 rounded-xl border ${
+                  className={`text-xs font-bold px-3 py-1.5 rounded-lg border ${
                     Number(selectedStudent.attendanceRate ?? 100) < 70
                       ? 'bg-rose-50 text-rose-800 border-rose-300'
                       : 'bg-emerald-50 text-emerald-800 border-emerald-300'
@@ -1332,7 +1311,7 @@ export const PaedisManagement = ({
                 <div
                   role={statusFeedback.type === 'error' ? 'alert' : 'status'}
                   aria-live={statusFeedback.type === 'error' ? 'assertive' : 'polite'}
-                  className={`p-3.5 rounded-xl border text-xs font-bold flex items-center gap-2 ${
+                  className={`p-3.5 rounded-lg border text-xs font-bold flex items-center gap-2 ${
                     statusFeedback.type === 'success'
                       ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
                       : 'bg-rose-50 border-rose-300 text-rose-950'
@@ -1348,23 +1327,18 @@ export const PaedisManagement = ({
               )}
 
               {/* CAPA 1: EXPEDIENTE CONFIDENCIAL */}
-              <div className="p-5 rounded-2xl bg-purple-50/50 border border-purple-200 space-y-4">
-                <div className="flex items-center justify-between border-b border-purple-200/80 pb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-purple-200 text-purple-950">
-                      <Lock className="w-4 h-4" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <span className="text-xs font-black uppercase tracking-wider text-purple-950 block">
-                        Capa 1: Expediente Clínico y Confidencial (Ley N° 21.719)
-                      </span>
-                      <span className="text-[11px] font-medium text-neutral-600 block">
-                        Exclusivo de Coordinación PAEDIS • Resguardo clínico estricto
-                      </span>
-                    </div>
+              <div className="border-l-4 border-purple-700 bg-purple-50/40 pl-4 pr-4 py-4 space-y-4">
+                <div className="flex items-center justify-between border-b border-purple-200 pb-3">
+                  <div>
+                    <span className="text-xs font-bold text-purple-950 block">
+                      Capa 1: Expediente Clínico y Confidencial (Ley N° 21.719)
+                    </span>
+                    <span className="text-xs font-normal text-neutral-600 block">
+                      Exclusivo de Coordinación PAEDIS — Resguardo clínico estricto
+                    </span>
                   </div>
-                  <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-purple-200 text-purple-950 border border-purple-300">
-                    Solo Coordinación
+                  <span className="text-xs font-semibold text-purple-950">
+                    Solo coordinación
                   </span>
                 </div>
 
@@ -1476,26 +1450,21 @@ export const PaedisManagement = ({
               </div>
 
               {/* CAPA 2: AJUSTES RAZONABLES OPERATIVOS */}
-              <div className="p-5 rounded-2xl bg-white border-2 border-neutral-200 space-y-4 shadow-2xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-100 pb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-blue-100 text-brand-navy">
-                      <BookOpen className="w-4 h-4" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <span className="text-xs font-black uppercase tracking-wider text-brand-navy block">
-                        Capa 2: Ajustes Razonables Operativos (Aula & Evaluación)
-                      </span>
-                      <span className="text-[11px] text-neutral-600 font-medium">
-                        Medidas pedagógicas sin datos clínicos • Emitidas en Ficha Docente
-                      </span>
-                    </div>
+              <div className="pt-5 border-t border-slate-200 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                  <div>
+                    <span className="text-xs font-bold text-brand-navy block">
+                      Capa 2: Ajustes Razonables Operativos (Aula y Evaluación)
+                    </span>
+                    <span className="text-xs text-neutral-600 font-normal">
+                      Medidas pedagógicas sin datos clínicos — Emitidas en Ficha Docente
+                    </span>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="text-right">
-                      <span className="text-[10px] font-bold text-neutral-500 uppercase block">Vigencia</span>
-                      <span className="text-xs font-black text-brand-navy px-2.5 py-0.5 rounded bg-blue-50 border border-blue-200">
+                    <div className="text-left sm:text-right">
+                      <span className="text-[11px] font-medium text-neutral-500 block">Vigencia</span>
+                      <span className="text-xs font-bold text-brand-navy font-mono">
                         {formState.vigenciaSemestrePaedis || '2026-1'}
                       </span>
                     </div>

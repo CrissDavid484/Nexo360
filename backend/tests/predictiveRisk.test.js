@@ -63,16 +63,7 @@ describe('Motor Predictivo de Deserción v2 — Tests Unitarios', () => {
       prog(90, 18),
       mat(88, 17),
     ],
-    courseAttendanceHistory: [
-      { courses: [{ attendancePercentage: 88 }] },
-      { courses: [{ attendancePercentage: 89 }] },
-      { courses: [{ attendancePercentage: 90 }] },
-      { courses: [{ attendancePercentage: 91 }] },
-      { courses: [{ attendancePercentage: 89 }] },
-      { courses: [{ attendancePercentage: 90 }] },
-      { courses: [{ attendancePercentage: 92 }] },
-      { courses: [{ attendancePercentage: 91 }] },
-    ],
+    ...makeAttendanceHistory([88, 89, 90, 91, 89, 90, 92, 91]),
   };
 
   const studentPaedisNoTutor = {
@@ -251,18 +242,7 @@ describe('Motor Predictivo de Deserción v2 — Tests Unitarios', () => {
   // Tests de Tendencia y Carga Académica
   // ============================================================
   test('calculateTrend detecta tendencia estable', () => {
-    const student = {
-      courseAttendanceHistory: [
-        { courses: [{ attendancePercentage: 85 }] },
-        { courses: [{ attendancePercentage: 86 }] },
-        { courses: [{ attendancePercentage: 85 }] },
-        { courses: [{ attendancePercentage: 86 }] },
-        { courses: [{ attendancePercentage: 85 }] },
-        { courses: [{ attendancePercentage: 86 }] },
-        { courses: [{ attendancePercentage: 85 }] },
-        { courses: [{ attendancePercentage: 86 }] },
-      ],
-    };
+    const student = makeAttendanceHistory([85, 86, 85, 86, 85, 86, 85, 86]);
     const { trend, direction } = calculateTrend(student);
     assert.ok(Math.abs(trend) <= 1);
     assert.equal(direction, 'stable');
@@ -528,18 +508,7 @@ describe('Motor Predictivo de Deserción v2 — Tests Unitarios', () => {
   // ============================================================
 
   test('calculateTrend detecta tendencia mejorando (improving)', () => {
-    const student = {
-      courseAttendanceHistory: [
-        { courses: [{ attendancePercentage: 70 }] },
-        { courses: [{ attendancePercentage: 72 }] },
-        { courses: [{ attendancePercentage: 74 }] },
-        { courses: [{ attendancePercentage: 76 }] },
-        { courses: [{ attendancePercentage: 80 }] },
-        { courses: [{ attendancePercentage: 82 }] },
-        { courses: [{ attendancePercentage: 85 }] },
-        { courses: [{ attendancePercentage: 88 }] },
-      ],
-    };
+    const student = makeAttendanceHistory([70, 72, 74, 76, 80, 82, 85, 88]);
     const { trend, direction } = calculateTrend(student);
     assert.ok(trend > 1);
     assert.equal(direction, 'improving');

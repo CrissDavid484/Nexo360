@@ -115,7 +115,7 @@ export const CoursesCatalogTable = ({
                           </span>
                         </div>
                         <div className="text-slate-700 font-medium text-[10px] mt-0.5">
-                          {sec.profesor} • <em>{sec.horarioTexto}</em>
+                          {sec.profesor} — <em>{sec.horarioTexto}</em>
                         </div>
                       </div>
                     ))}

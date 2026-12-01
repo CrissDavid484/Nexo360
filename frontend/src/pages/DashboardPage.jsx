@@ -11,6 +11,7 @@ import {
 import { DEFAULT_CAMPUS, getStudentDisplayName } from '../utils/studentUtils';
 import { PURPOSE_GROUPS, analyzeDashboardSearch } from '../utils/dashboardSearchUtils';
 import { lazyLoad } from '../utils/lazyLoad';
+import { runViewTransition } from '../utils/viewTransition';
 import { ModuleCard } from '../components/dashboard/ModuleCard';
 import { ModuleModal } from '../components/dashboard/ModuleModal';
 import { SearchBar } from '../components/dashboard/SearchBar';
@@ -32,13 +33,14 @@ import {
   BookOpen,
   ShieldAlert,
   Compass,
-  ExternalLink,
   FileText,
   Layers,
   Package,
   GraduationCap,
   Globe,
   X,
+  Phone,
+  Mail,
 } from 'lucide-react';
 
 // Vistas complementarias con Code-Splitting (React.lazy)
@@ -183,7 +185,7 @@ function IntentPortalBanner({ tag, title, description, children, getVoiceProps }
 
 export const DashboardPage = () => {
   const { user } = useAuth();
-  const { announce, getVoiceProps } = useAccessibility();
+  const { announce, getVoiceProps, reducedMotion } = useAccessibility();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -196,7 +198,12 @@ export const DashboardPage = () => {
   const handleTabChange = (targetTab) => {
     const nextPath = TAB_TO_PATH[targetTab] || `/${targetTab}`;
     if (location.pathname !== nextPath && !location.pathname.startsWith(`${nextPath}/`)) {
-      navigate(nextPath);
+      runViewTransition(
+        () => {
+          navigate(nextPath);
+        },
+        { reducedMotion, mode: 'crossfade' }
+      );
     }
   };
 
@@ -210,6 +217,7 @@ export const DashboardPage = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedSubmodule, setSelectedSubmodule] = useState(null);
   const [selectedArticle, setSelectedArticle] = useState(null);
+  const [transitionCategoryId, setTransitionCategoryId] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [purposeFilter, setPurposeFilter] = useState('all');
   const [faqExpanded, setFaqExpanded] = useState(null);
@@ -280,22 +288,37 @@ export const DashboardPage = () => {
     document.title = title;
   }, [activeTab]);
 
+  const openGuideModalWithTransition = useCallback(
+    (category, submodule = null, article = null) => {
+      if (!category) return;
+      runViewTransition(
+        () => {
+          setSelectedCategory(category);
+          setSelectedSubmodule(submodule);
+          setSelectedArticle(article);
+        },
+        {
+          reducedMotion,
+          mode: 'shared',
+          beforeCapture: () => {
+            setTransitionCategoryId(category.id);
+          },
+        }
+      );
+    },
+    [reducedMotion]
+  );
+
   const handleOpenCategory = (category) => {
-    setSelectedCategory(category);
-    setSelectedSubmodule(null);
-    setSelectedArticle(null);
+    openGuideModalWithTransition(category, null, null);
   };
 
   const handleOpenSubmodule = (category, submodule) => {
-    setSelectedCategory(category);
-    setSelectedSubmodule(submodule);
-    setSelectedArticle(null);
+    openGuideModalWithTransition(category, submodule, null);
   };
 
   const handleOpenArticleDirectly = (category, submodule, article) => {
-    setSelectedCategory(category);
-    setSelectedSubmodule(submodule);
-    setSelectedArticle(article);
+    openGuideModalWithTransition(category, submodule, article);
   };
 
   const handleSelectIntentShortcut = (shortcut) => {
@@ -303,9 +326,7 @@ export const DashboardPage = () => {
     if (!cat) return;
     const sub = cat.submodules.find((s) => s.id === shortcut.submoduleId) || null;
     if (!sub) return;
-    setSelectedCategory(cat);
-    setSelectedSubmodule(sub);
-    setSelectedArticle(null);
+    openGuideModalWithTransition(cat, sub, null);
   };
 
   const handleOpenPromotedArticle = (promoted) => {
@@ -342,11 +363,10 @@ export const DashboardPage = () => {
   );
 
   const userName = user?.fullName || user?.nombre || getStudentDisplayName(user);
-  const userCareer = user?.career || user?.carrera || 'Ingeniería en Informática';
-  const userCampus = `Duoc UC - ${DEFAULT_CAMPUS}`;
+  const userCampus = DEFAULT_CAMPUS;
 
   return (
-    <div className="min-h-screen flex flex-col bg-neutral-50 text-neutral-900 transition-colors w-full max-w-full overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-slate-900 transition-colors w-full max-w-full overflow-x-clip">
       {/* 1. Barra de Preferencias de Lectura y Visualización (Limpia y Amigable) */}
       <AccessibilityBar />
 
@@ -358,33 +378,37 @@ export const DashboardPage = () => {
         id="main-content"
         tabIndex="-1"
         aria-label="Contenido principal de Nexo360"
-        className="flex-1 w-full max-w-none pt-4 sm:pt-6 lg:pt-8 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-10 focus:outline-none"
+        className={`flex-1 w-full max-w-none pt-0 px-4 sm:px-6 lg:px-10 focus:outline-none ${
+          activeTab === 'centro-ayuda' ? 'pb-0' : 'pb-20 sm:pb-24'
+        }`}
       >
         {activeTab === 'centro-ayuda' && (
-          <div className="space-y-8 animate-fade-in-up">
-            {/* BIENVENIDA + BUSCADOR INTEGRADO Y CALENDARIO ACADÉMICO 2026 ACCESIBLE */}
+          <div key={activeTab} className={`flex flex-col ${!reducedMotion ? 'nexo-view-crossfade' : ''}`}>
+            {/* BANDA 1: HERO INMERSIVO CON DEGRADADO METALIZADO DUOC */}
             <section
               aria-labelledby="main-summary-heading"
-              className="bg-white rounded-3xl p-6 sm:p-8 lg:p-9 border border-neutral-200/90 border-t-4 border-t-brand-navy shadow-sm relative overflow-hidden transition-all"
+              className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-10 sm:pt-12 lg:pt-14 pb-12 lg:pb-14 text-white overflow-hidden"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                {/* Columna izquierda: Saludo, descripción en lenguaje claro, buscador y temas frecuentes (7 columnas) */}
+              <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
+
+              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                {/* Columna izquierda: Identidad editorial, H1 protagonista, Spotlight Search y accesos directos (7 columnas) */}
                 <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-neutral-600 mb-3">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 text-brand-navy border border-neutral-200/80 font-bold">
-                        <GraduationCap className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
-                        <span>{userCareer}</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200/80 font-normal">
-                        <span>{userCampus}</span>
+                    <div className="flex flex-wrap items-center gap-2.5 mb-3">
+                      <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
+                      <p className="text-xs font-semibold text-slate-200">
+                        Duoc UC — Sede Alameda • Portal de Orientación Estudiantil
+                      </p>
+                      <span className="font-mono text-[11px] font-semibold text-[#FFB800] border border-white/20 bg-white/10 px-2 py-0.5 rounded-md">
+                        2026
                       </span>
                     </div>
 
                     <h1
                       id="main-summary-heading"
-                      {...getVoiceProps(`Bienvenido a Nexo360, ${userName}. ${userCareer}, ${userCampus}`)}
-                      className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-neutral-900 leading-tight text-left"
+                      {...getVoiceProps(`Bienvenido a Nexo360, ${userName}. Duoc UC ${userCampus}, Portal de Orientación Estudiantil`)}
+                      className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-white leading-[1.08] text-left"
                     >
                       Bienvenido a Nexo360, {userName}
                     </h1>
@@ -393,25 +417,13 @@ export const DashboardPage = () => {
                       {...getVoiceProps(
                         'Nexo360 es la plataforma oficial de orientación, trámites estudiantiles, accesibilidad PAEDIS y simulación académica de Duoc UC - Sede Alameda. Encuentra guías paso a paso, requisitos, simuladores prácticos y enlaces directos a tus servicios estudiantiles.'
                       )}
-                      className="mt-2.5 text-neutral-600 text-sm sm:text-base leading-relaxed text-left font-normal"
+                      className="mt-3.5 text-slate-200 text-sm sm:text-base max-w-2xl leading-relaxed text-left font-normal"
                     >
                       Nexo360 es la plataforma oficial de orientación, trámites estudiantiles, accesibilidad PAEDIS y simulación académica de Duoc UC - Sede Alameda. Encuentra guías paso a paso, requisitos, simuladores prácticos y enlaces directos a tus servicios estudiantiles.
                     </p>
-
-                    <div
-                      role="note"
-                      aria-label="Indicación para comenzar búsqueda de trámites"
-                      {...getVoiceProps('¡Comienza la búsqueda de tus trámites aquí!')}
-                      className="mt-4 inline-flex items-center gap-2.5 text-brand-navy"
-                    >
-                      <Compass className="w-5 h-5 text-brand-navy shrink-0" aria-hidden="true" />
-                      <p className="text-base sm:text-lg font-bold text-brand-navy leading-snug tracking-tight text-left">
-                        ¡Comienza la búsqueda de tus trámites aquí!
-                      </p>
-                    </div>
                   </div>
 
-                  <div className="pt-4 border-t border-neutral-100">
+                  <div className="pt-1">
                     <SearchBar
                       searchTerm={searchTerm}
                       onSearchChange={setSearchTerm}
@@ -420,20 +432,71 @@ export const DashboardPage = () => {
                       matchedArticlesCount={searchAnalysis.matchedArticles.length}
                     />
                   </div>
+
+                  {/* Franja compacta de 3 accesos directos destacados */}
+                  <nav
+                    aria-label="Accesos directos a servicios estudiantiles"
+                    className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1"
+                  >
+                    {[
+                      {
+                        tab: 'toma-ramos',
+                        label: 'Simulador Toma de Ramos',
+                        Icon: Package,
+                        voice: 'Ir al Simulador Toma de Ramos',
+                      },
+                      {
+                        tab: 'biblioteca',
+                        label: 'Reserva Biblioteca',
+                        Icon: BookOpen,
+                        voice: 'Ir a Reserva Biblioteca',
+                      },
+                      {
+                        tab: 'tickets',
+                        label: 'Soporte Técnico',
+                        Icon: Laptop,
+                        voice: 'Ir a Soporte Técnico',
+                      },
+                    ].map(({ tab, label, Icon, voice }) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => handleTabChange(tab)}
+                        {...getVoiceProps(voice)}
+                        className="group min-h-[56px] px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 hover:border-[#FFB800]/70 flex items-center justify-between gap-2.5 text-left transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Icon className="w-4 h-4 text-[#FFB800] shrink-0" aria-hidden="true" />
+                          <span className="text-xs font-bold text-white leading-snug">
+                            {label}
+                          </span>
+                        </div>
+                        <ArrowRight
+                          className="w-4 h-4 text-slate-300 group-hover:text-[#FFB800] group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none shrink-0"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    ))}
+                  </nav>
                 </div>
 
-                {/* Columna derecha: Calendario Académico 2026 accesible (5 columnas) */}
+                {/* Columna derecha: Calendario Académico 2026 elevado en blanco (5 columnas) */}
                 <div className="lg:col-span-5 flex flex-col justify-start">
-                  <AcademicMonthCalendar />
+                  <div className="rounded-2xl bg-white text-slate-900 p-1.5 border border-white/10 shadow-2xl shadow-black/25">
+                    <AcademicMonthCalendar />
+                  </div>
                 </div>
               </div>
             </section>
+
+            {/* BANDA 2: RESULTADOS DE BÚSQUEDA + GUÍAS DESTACADAS + CONSULTAS RÁPIDAS (#F7F8FA) */}
+            <div className="py-12 lg:py-14 space-y-12">
 
             {/* RESULTADOS DIRECTOS DE BÚSQUEDA */}
             {searchTerm.trim() !== '' && (
               <section
                 aria-labelledby="direct-search-results-heading"
-                className="bg-white rounded-2xl p-6 sm:p-7 border border-neutral-200/80 shadow-sm space-y-6 animate-fade-in-up"
+                className="bg-white rounded-2xl p-6 sm:p-7 border border-neutral-200/80 space-y-6"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-100 pb-4">
                   <div>
@@ -461,7 +524,7 @@ export const DashboardPage = () => {
                 {/* Banner de Intencionalidad Específica: Certificados de Notas Vivo Duoc */}
                 {searchAnalysis.isCertificadoNotasIntent && (
                   <IntentPortalBanner
-                    tag="Acceso Oficial Directo • Vivo Duoc"
+                    tag="Acceso Oficial Directo — Vivo Duoc"
                     title="Portal de Certificados y Concentración de Notas"
                     description="Descarga de forma inmediata tu Certificado de Notas, Concentración de Calificaciones y Alumno Regular con firma electrónica avanzada y código QR oficial."
                     getVoiceProps={getVoiceProps}
@@ -470,11 +533,12 @@ export const DashboardPage = () => {
                       href="https://experienciavivo.duoc.cl/alumnos/certificados"
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label="Abrir portal oficial de Certificados Vivo Duoc (nueva pestaña)"
                       {...getVoiceProps('Ir a Certificados Vivo Duoc')}
                       className="min-h-[44px] px-5 py-2.5 bg-brand-navy hover:bg-brand-navyDark text-white font-medium text-xs sm:text-sm rounded-xl inline-flex items-center gap-2 shadow-xs transition-transform active:scale-95 shrink-0"
                     >
                       <span>Ir a Certificados Vivo Duoc</span>
-                      <ExternalLink className="w-4 h-4 text-brand-gold" aria-hidden="true" />
+                      <span className="sr-only"> (abre en nueva pestaña)</span>
                     </a>
                   </IntentPortalBanner>
                 )}
@@ -482,7 +546,7 @@ export const DashboardPage = () => {
                 {/* Banner de Intencionalidad Específica: Toma de Ramos Oficial Duoc UC */}
                 {searchAnalysis.isTomaRamosIntent && (
                   <IntentPortalBanner
-                    tag="Portal Oficial Directo • SICOL WebDynpro"
+                    tag="Portal Oficial Directo — SICOL WebDynpro"
                     title="Inscripción de Asignaturas (Toma de Ramos)"
                     description="Accede directamente a la plataforma oficial de Duoc UC - Sede Alameda para inscribir tus asignaturas, revisar secciones y confirmar tu carga horaria del semestre."
                     getVoiceProps={getVoiceProps}
@@ -492,11 +556,12 @@ export const DashboardPage = () => {
                         href="https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi#"
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label="Abrir Portal Oficial de Inscripción de Asignaturas (Toma de Ramos) (nueva pestaña)"
                         {...getVoiceProps('Ir a Toma de Ramos Oficial')}
                         className="min-h-[44px] px-5 py-2.5 bg-brand-navy hover:bg-brand-navyDark text-white font-medium text-xs sm:text-sm rounded-xl inline-flex items-center gap-2 shadow-xs transition-transform active:scale-95"
                       >
                         <span>Ir a Toma de Ramos Oficial</span>
-                        <ExternalLink className="w-4 h-4 text-brand-gold" aria-hidden="true" />
+                        <span className="sr-only"> (abre en nueva pestaña)</span>
                       </a>
                       <button
                         type="button"
@@ -576,17 +641,17 @@ export const DashboardPage = () => {
                                   className="min-h-[44px] px-4 py-2 bg-brand-navy hover:bg-brand-navyDark text-white font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
                                 >
                                   <span>Ver pasos</span>
-                                  <ArrowRight className="w-3.5 h-3.5 text-brand-gold" aria-hidden="true" />
                                 </button>
                                 <a
                                   href={submodule.link}
                                   target="_blank"
                                   rel="noopener noreferrer"
+                                  aria-label={`${submodule.actionLabel} para ${submodule.title} (abre en nueva pestaña)`}
                                   {...getVoiceProps(`${submodule.actionLabel} para ${submodule.title}`)}
                                   className="min-h-[44px] px-3.5 py-2 bg-white hover:bg-neutral-100 text-neutral-700 font-semibold text-xs rounded-xl border border-neutral-200/90 inline-flex items-center gap-1.5 transition-colors"
                                 >
                                   <span>{submodule.actionLabel}</span>
-                                  <ExternalLink className="w-3 h-3 text-neutral-400" aria-hidden="true" />
+                                  <span className="sr-only"> (abre en nueva pestaña)</span>
                                 </a>
                               </div>
                             </div>
@@ -648,7 +713,6 @@ export const DashboardPage = () => {
                                   className="min-h-[44px] px-3.5 py-2 bg-white hover:bg-neutral-100 text-brand-navy font-semibold text-xs rounded-xl border border-neutral-200/90 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                                 >
                                   <span>Ver trámite</span>
-                                  <ArrowRight className="w-3 h-3" aria-hidden="true" />
                                 </button>
                               </div>
                             </div>
@@ -663,18 +727,18 @@ export const DashboardPage = () => {
 
 
 
-            {/* GUÍAS DESTACADAS (centroayuda.duoc.cl) */}
-            <section aria-labelledby="promoted-articles-heading" className="space-y-3.5">
-              <div className="flex items-center justify-between gap-3">
+            {/* GUÍAS DESTACADAS (BENTO EDITORIAL ASIMÉTRICO) */}
+            <section aria-labelledby="promoted-articles-heading" className="space-y-4">
+              <div className="flex items-end justify-between gap-3">
                 <div>
                   <h2
                     id="promoted-articles-heading"
                     {...getVoiceProps('Guías destacadas basadas en el Centro de Ayuda de Duoc UC.')}
-                    className="text-lg sm:text-xl font-bold text-neutral-900 tracking-tight text-left"
+                    className="text-lg sm:text-xl font-bold text-[#001B2E] tracking-tight text-left"
                   >
                     Guías destacadas
                   </h2>
-                  <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 leading-relaxed text-left font-normal">
+                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed text-left font-normal">
                     Guías clave basadas en el Centro de Ayuda de Duoc UC.
                   </p>
                 </div>
@@ -684,92 +748,118 @@ export const DashboardPage = () => {
                   rel="noopener noreferrer"
                   aria-label="Ver portal oficial del Centro de Ayuda centroayuda.duoc.cl (abre en nueva pestaña)"
                   {...getVoiceProps('Ver portal de ayuda oficial')}
-                  className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-brand-navy hover:underline"
+                  className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#002B49] dark:text-sky-300 underline underline-offset-4 hover:text-[#001B2E] dark:hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
                 >
                   <span>centroayuda.duoc.cl</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-neutral-400" aria-hidden="true" />
                   <span className="sr-only"> (abre en nueva pestaña)</span>
                 </a>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {PROMOTED_ARTICLES.map((promoted) => (
-                  <div
-                    key={promoted.id}
-                    className="p-5 rounded-2xl bg-white border border-neutral-200/90 hover:border-slate-300 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-3 group"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-bold bg-amber-100/70 text-slate-900 px-2.5 py-0.5 rounded-full border border-amber-200">
-                          {promoted.badge}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                {PROMOTED_ARTICLES[0] && (
+                  <article className="lg:col-span-6 bg-[#001B2E] text-white rounded-2xl p-6 sm:p-8 border border-[#002B49] flex flex-col justify-between gap-6 shadow-[0_14px_32px_-14px_rgba(0,27,46,0.35)]">
+                    <div className="space-y-3">
+                      <span className="inline-block font-mono text-[11px] font-bold tracking-wider text-[#FFB800]">
+                        01 · {PROMOTED_ARTICLES[0].badge}
+                      </span>
+                      <h3 className="text-lg sm:text-xl font-bold text-white leading-snug text-left">
+                        {PROMOTED_ARTICLES[0].title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal text-left">
+                        {PROMOTED_ARTICLES[0].summary}
+                      </p>
+                    </div>
+
+                    <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenPromotedArticle(PROMOTED_ARTICLES[0])}
+                        {...getVoiceProps(`Leer guía de ${PROMOTED_ARTICLES[0].title}`)}
+                        className="min-h-[42px] px-4 py-2 bg-[#FFB800] hover:bg-[#E6A500] text-[#001B2E] text-xs font-bold rounded-xl inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <BookOpen className="w-3.5 h-3.5 text-[#001B2E]" aria-hidden="true" />
+                        <span>Leer guía</span>
+                      </button>
+                      <a
+                        href={PROMOTED_ARTICLES[0].url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Ir al portal oficial de ${PROMOTED_ARTICLES[0].title} (abre en nueva pestaña)`}
+                        {...getVoiceProps(`Ir al artículo oficial: ${PROMOTED_ARTICLES[0].title}`)}
+                        className="text-xs font-medium text-slate-200 hover:text-[#FFB800] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm inline-flex items-center gap-1 transition-colors"
+                      >
+                        <span>Ir al portal oficial</span>
+                        <span className="sr-only"> (abre en nueva pestaña)</span>
+                      </a>
+                    </div>
+                  </article>
+                )}
+
+                <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl divide-y divide-slate-200/80 flex flex-col justify-between">
+                  {PROMOTED_ARTICLES.slice(1).map((promoted, idx) => (
+                    <article
+                      key={promoted.id}
+                      className="p-6 flex-1 flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-1.5">
+                        <span className="inline-block font-mono text-[11px] font-semibold text-slate-500">
+                          {String(idx + 2).padStart(2, '0')} · {promoted.badge}
                         </span>
+                        <h3 className="text-sm sm:text-base font-bold text-[#001B2E] leading-snug text-left">
+                          {promoted.title}
+                        </h3>
+                        <p className="text-xs text-slate-600 leading-relaxed font-normal text-left">
+                          {promoted.summary}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenPromotedArticle(promoted)}
+                          {...getVoiceProps(`Leer guía de ${promoted.title}`)}
+                          className="min-h-[38px] px-3.5 py-1.5 bg-[#001B2E] hover:bg-[#002B49] text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <BookOpen className="w-3.5 h-3.5 text-[#FFB800]" aria-hidden="true" />
+                          <span>Leer guía</span>
+                        </button>
                         <a
                           href={promoted.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          title={`Abrir artículo en centroayuda.duoc.cl: ${promoted.title} (abre en nueva pestaña)`}
-                          aria-label={`Abrir artículo en centroayuda.duoc.cl: ${promoted.title} (abre en nueva pestaña)`}
-                          {...getVoiceProps(`Abrir ${promoted.title} en centroayuda.duoc.cl`)}
-                          className="text-neutral-400 hover:text-brand-navy p-1 rounded-md"
+                          aria-label={`Ir al portal oficial de ${promoted.title} (abre en nueva pestaña)`}
+                          {...getVoiceProps(`Ir al artículo oficial: ${promoted.title}`)}
+                          className="text-xs font-medium text-[#002B49] dark:text-sky-300 underline underline-offset-4 hover:text-[#001B2E] dark:hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm inline-flex items-center gap-1 transition-colors"
                         >
-                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Ir al portal oficial</span>
                           <span className="sr-only"> (abre en nueva pestaña)</span>
                         </a>
                       </div>
-                      <h3 className="text-sm font-bold text-neutral-900 group-hover:text-brand-navy transition-colors leading-snug text-left">
-                        {promoted.title}
-                      </h3>
-                      <p className="text-xs text-neutral-600 leading-relaxed font-normal text-left">
-                        {promoted.summary}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-neutral-100 flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenPromotedArticle(promoted)}
-                        {...getVoiceProps(`Leer guía de ${promoted.title}`)}
-                        className="min-h-[38px] px-3.5 py-1.5 bg-brand-navy hover:bg-brand-navyDark text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <BookOpen className="w-3.5 h-3.5 text-brand-gold" aria-hidden="true" />
-                        <span>Leer guía en Nexo360</span>
-                      </button>
-                      <a
-                        href={promoted.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Ir al portal oficial de ${promoted.title} (abre en nueva pestaña)`}
-                        {...getVoiceProps(`Ir al artículo oficial: ${promoted.title}`)}
-                        className="text-xs font-semibold text-neutral-600 hover:text-brand-navy inline-flex items-center gap-1"
-                      >
-                        <span>Oficial</span>
-                        <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                        <span className="sr-only"> (abre en nueva pestaña)</span>
-                      </a>
-                    </div>
-                  </div>
-                ))}
+                    </article>
+                  ))}
+                </div>
               </div>
             </section>
 
-            {/* CONSULTAS FRECUENTES (accesos directos limpios) */}
+            {/* CONSULTAS RÁPIDAS (GRILLA EDITORIAL NUMERADA 3x3) */}
             <section aria-labelledby="intent-shortcuts-heading" className="space-y-4">
               <div>
                 <h2
                   id="intent-shortcuts-heading"
                   {...getVoiceProps('Consultas rápidas. Elige una situación para ver directamente los requisitos y pasos a seguir.')}
-                  className="text-lg sm:text-xl font-bold text-neutral-900 tracking-tight"
+                  className="text-lg sm:text-xl font-bold text-[#001B2E] tracking-tight"
                 >
                   Consultas rápidas
                 </h2>
-                <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                   Elige una situación para ver directamente los requisitos y pasos a seguir.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {INTENT_SHORTCUTS.map((shortcut) => {
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 bg-white border border-slate-200/90 rounded-2xl overflow-hidden">
+                {INTENT_SHORTCUTS.map((shortcut, idx) => {
                   const IconComp = INTENT_ICON_MAP[shortcut.iconName] || Compass;
+                  const itemNumber = String(idx + 1).padStart(2, '0');
                   return (
                     <button
                       key={shortcut.id}
@@ -777,58 +867,69 @@ export const DashboardPage = () => {
                       onClick={() => handleSelectIntentShortcut(shortcut)}
                       aria-haspopup="dialog"
                       {...getVoiceProps(`${shortcut.question}. ${shortcut.subtitle}`)}
-                      className="p-5 sm:p-6 rounded-3xl bg-white hover:bg-neutral-50/70 border border-neutral-200/90 hover:border-slate-300 shadow-xs hover:shadow-md text-left flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 group active:scale-[0.99] cursor-pointer"
+                      className="relative p-5 sm:p-6 border-b border-r border-slate-200/80 hover:bg-[#F7F8FA] transition-colors motion-reduce:transition-none text-left flex flex-col justify-between group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                     >
+                      {/* Barra lateral izquierda dorada en hover/focus */}
+                      <span
+                        className="absolute inset-y-0 left-0 w-[3px] bg-transparent group-hover:bg-[#FFB800] group-focus-visible:bg-[#FFB800] transition-colors duration-200 motion-reduce:transition-none"
+                        aria-hidden="true"
+                      />
                       <div>
-                        <div className="flex items-center justify-between gap-2 mb-3.5">
-                          <div
-                            className="w-10 h-10 rounded-2xl bg-neutral-100 text-brand-navy group-hover:bg-brand-navy group-hover:text-brand-gold flex items-center justify-center transition-colors duration-200 shrink-0"
-                            aria-hidden="true"
-                          >
-                            <IconComp className="w-5 h-5" aria-hidden="true" />
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <div className="flex items-center gap-2.5">
+                            <span className="font-mono text-xs font-bold text-slate-500 group-hover:text-[#002B49] transition-colors">
+                              {itemNumber}
+                            </span>
+                            <div
+                              className="w-8 h-8 rounded-lg bg-[#F7F8FA] border border-slate-200/80 text-[#002B49] group-hover:bg-[#001B2E] group-hover:text-[#FFB800] group-hover:border-[#001B2E] flex items-center justify-center transition-colors duration-200 motion-reduce:transition-none shrink-0"
+                              aria-hidden="true"
+                            >
+                              <IconComp className="w-4 h-4" aria-hidden="true" />
+                            </div>
                           </div>
-                          <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-100 px-2.5 py-0.5 rounded-full border border-neutral-200/80">
+                          <span className="text-[11px] font-medium text-slate-600">
                             {shortcut.badge}
                           </span>
                         </div>
-                        <h3 className="text-sm font-bold text-neutral-900 group-hover:text-brand-navy transition-colors leading-snug">
+                        <h3 className="text-sm font-bold text-[#001B2E] group-hover:text-[#002B49] transition-colors leading-snug">
                           {shortcut.question}
                         </h3>
-                        <p className="text-xs text-neutral-600 mt-1.5 leading-relaxed font-normal">
+                        <p className="text-xs text-slate-600 mt-1.5 leading-relaxed font-normal">
                           {shortcut.subtitle}
                         </p>
-                      </div>
-
-                      <div className="pt-3.5 mt-3.5 border-t border-neutral-100 flex items-center justify-between text-xs font-semibold text-brand-navy">
-                        <span>Ver pasos</span>
-                        <ArrowRight
-                          className="w-3.5 h-3.5 text-neutral-400 group-hover:text-brand-navy transition-transform duration-200 group-hover:translate-x-0.5"
-                          aria-hidden="true"
-                        />
                       </div>
                     </button>
                   );
                 })}
               </div>
             </section>
+            </div>
 
-            {/* CATEGORÍAS DEL CENTRO DE AYUDA */}
-            <section aria-labelledby="modules-grid-heading" className="space-y-5">
+            {/* BANDA 3: CATEGORÍAS DE AYUDA (FONDO BLANCO PURO DE ANCHO COMPLETO) */}
+            <section
+              aria-labelledby="modules-grid-heading"
+              className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 py-14 bg-white border-y border-slate-200/80 space-y-8"
+            >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
-                  <h2
-                    id="modules-grid-heading"
-                    {...getVoiceProps('Categorías de ayuda. Explora por área o selecciona directamente uno de los trámites de cada tarjeta.')}
-                    className="text-lg sm:text-xl font-bold text-neutral-900 tracking-tight"
-                  >
-                    Categorías de ayuda
-                  </h2>
-                  <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
+                  <div className="flex items-center gap-2.5">
+                    <h2
+                      id="modules-grid-heading"
+                      {...getVoiceProps('Categorías de ayuda. Explora por área o selecciona directamente uno de los trámites de cada tarjeta.')}
+                      className="text-lg sm:text-xl font-bold text-[#001B2E] tracking-tight"
+                    >
+                      Categorías de ayuda
+                    </h2>
+                    <span className="font-mono text-[11px] font-semibold text-slate-600 bg-[#F7F8FA] border border-slate-200/90 px-2 py-0.5 rounded-md">
+                      {searchAnalysis.categories.length} áreas
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                     Explora por área o selecciona directamente uno de los trámites de cada tarjeta.
                   </p>
                 </div>
 
-                {/* Filtro limpio tipo píldora */}
+                {/* Filtro limpio tipo editorial */}
                 <div
                   role="group"
                   aria-label="Filtrar categorías por área"
@@ -848,10 +949,10 @@ export const DashboardPage = () => {
                         {...getVoiceProps(
                           `Filtrar categorías: ${group.label}${isSelected ? ', seleccionado' : ''}`
                         )}
-                        className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold border transition-all duration-200 active:scale-[0.98] ${
+                        className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold border transition-all duration-200 motion-reduce:transition-none active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800] ${
                           isSelected
-                            ? 'bg-brand-navy text-white border-brand-navy shadow-xs'
-                            : 'bg-white hover:bg-neutral-50 text-neutral-600 hover:text-neutral-900 border-neutral-200'
+                            ? 'bg-[#001B2E] text-white border-[#001B2E] shadow-xs'
+                            : 'bg-[#F7F8FA] hover:bg-slate-100 text-slate-700 hover:text-[#001B2E] border-slate-200/90'
                         }`}
                       >
                         {group.label}
@@ -863,7 +964,7 @@ export const DashboardPage = () => {
 
               {isLoadingCategories ? (
                 <div
-                  className="text-center py-12 bg-white rounded-2xl border border-neutral-200 p-8 shadow-xs"
+                  className="text-center py-12 bg-[#F7F8FA] rounded-2xl border border-neutral-200 p-8"
                   role="status"
                   aria-live="polite"
                 >
@@ -872,7 +973,7 @@ export const DashboardPage = () => {
                 </div>
               ) : categoriesError ? (
                 <div
-                  className="text-center py-12 bg-white rounded-2xl border border-red-200 p-8 shadow-xs"
+                  className="text-center py-12 bg-[#F7F8FA] rounded-2xl border border-red-200 p-8"
                   role="alert"
                 >
                   <ShieldAlert className="w-10 h-10 text-red-500 mx-auto mb-2.5" aria-hidden="true" />
@@ -887,13 +988,13 @@ export const DashboardPage = () => {
                   </button>
                 </div>
               ) : categories.length === 0 ? (
-                <div className="text-center py-12 bg-white rounded-2xl border border-neutral-200 p-8 shadow-xs">
+                <div className="text-center py-12 bg-[#F7F8FA] rounded-2xl border border-neutral-200 p-8">
                   <HelpCircle className="w-10 h-10 text-neutral-400 mx-auto mb-2.5" aria-hidden="true" />
                   <h3 className="text-base font-bold text-neutral-900">No hay trámites publicados disponibles</h3>
                   <p className="text-xs text-neutral-500 mt-1">El Centro de Ayuda no registra procedimientos vigentes en este momento.</p>
                 </div>
               ) : searchAnalysis.categories.length === 0 ? (
-                <div className="text-center py-12 bg-white rounded-2xl border border-neutral-200 p-8 shadow-xs">
+                <div className="text-center py-12 bg-[#F7F8FA] rounded-2xl border border-neutral-200 p-8">
                   <HelpCircle
                     className="w-10 h-10 text-neutral-400 mx-auto mb-2.5"
                     aria-hidden="true"
@@ -922,162 +1023,172 @@ export const DashboardPage = () => {
                     <ModuleCard
                       key={category.id}
                       category={category}
+                      isTransitionSource={!selectedCategory && transitionCategoryId === category.id}
                       onSelect={handleOpenCategory}
                       onSelectSubmodule={handleOpenSubmodule}
                     />
                   ))}
                 </div>
               )}
-            </section>
 
-            {/* ACCESO DIRECTO DISCRETO: CENTRO DE AYUDA PARA ESTUDIANTES ONLINE */}
-            <section
-              aria-label="Centro de Ayuda para estudiantes Online"
-              className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs"
-            >
-              <div className="flex items-center gap-3.5">
-                <div
-                  className="w-10 h-10 rounded-2xl bg-[#002B49] text-[#FFB81C] flex items-center justify-center shrink-0 shadow-xs"
-                  aria-hidden="true"
-                >
-                  <Globe className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    ¿Estudias en modalidad 100% online o Campus Virtual?
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    {DUOC_ONLINE_HELP_CENTER.description}
-                  </p>
-                </div>
-              </div>
-              <a
-                href={DUOC_ONLINE_HELP_CENTER.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                {...getVoiceProps('Ir al Centro de Ayuda para estudiantes Online')}
-                className="min-h-[44px] px-4 py-2 bg-white hover:bg-slate-100 text-[#002B49] border border-slate-300 text-xs font-bold rounded-xl inline-flex items-center gap-2 transition-colors shrink-0 shadow-xs"
+              {/* ACCESO DIRECTO DISCRETO: CENTRO DE AYUDA PARA ESTUDIANTES ONLINE */}
+              <div
+                role="region"
+                aria-label="Centro de Ayuda para estudiantes Online"
+                className="bg-[#F7F8FA] border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
               >
-                <span>{DUOC_ONLINE_HELP_CENTER.title}</span>
-                <ExternalLink className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-              </a>
-            </section>
-
-            {/* PREGUNTAS FRECUENTES */}
-            <section
-              aria-labelledby="faqs-heading"
-              className="bg-white rounded-2xl p-6 sm:p-8 border border-neutral-200/80 shadow-xs space-y-4"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-100 pb-4">
-                <div>
-                  <h2
-                    id="faqs-heading"
-                    {...getVoiceProps('Preguntas frecuentes. Respuestas rápidas a las dudas más habituales del semestre.')}
-                    className="text-lg sm:text-xl font-bold text-neutral-900"
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className="w-10 h-10 rounded-xl bg-[#002B49] text-[#FFB81C] flex items-center justify-center shrink-0 shadow-xs"
+                    aria-hidden="true"
                   >
-                    Preguntas frecuentes
-                  </h2>
-                  <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
-                    Respuestas rápidas a las dudas más habituales del semestre en Sede Alameda.
-                  </p>
+                    <Globe className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900">
+                      ¿Estudias en modalidad 100% online o Campus Virtual?
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      {DUOC_ONLINE_HELP_CENTER.description}
+                    </p>
+                  </div>
                 </div>
                 <a
-                  href="https://centroayuda.duoc.cl/hc/es-419"
+                  href={DUOC_ONLINE_HELP_CENTER.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  {...getVoiceProps('Ir a centroayuda.duoc.cl')}
-                  className="min-h-[44px] px-4 py-2 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 text-xs font-semibold rounded-xl border border-neutral-200/80 inline-flex items-center gap-1.5 self-start sm:self-center transition-colors"
+                  aria-label={`${DUOC_ONLINE_HELP_CENTER.title} (abre en nueva pestaña)`}
+                  {...getVoiceProps('Ir al Centro de Ayuda para estudiantes Online')}
+                  className="min-h-[44px] px-4 py-2 bg-white hover:bg-slate-100 text-[#002B49] border border-slate-300 text-xs font-bold rounded-xl inline-flex items-center gap-2 transition-colors shrink-0 shadow-xs focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                 >
-                  <span>Ir a centroayuda.duoc.cl</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-neutral-400" aria-hidden="true" />
+                  <span>{DUOC_ONLINE_HELP_CENTER.title}</span>
+                  <span className="sr-only"> (abre en nueva pestaña)</span>
                 </a>
               </div>
+            </section>
 
-              <div className="divide-y divide-slate-100">
-                {OFFICIAL_DUOC_FAQS.map((faq, idx) => {
-                  const isOpen = faqExpanded === idx;
-                  const buttonId = `faq-btn-${idx}`;
-                  const panelId = `faq-panel-${idx}`;
+            {/* BANDA 4: PREGUNTAS FRECUENTES (FONDO #F1F5F9 EN 2 COLUMNAS DESKTOP) */}
+            <section
+              aria-labelledby="faqs-heading"
+              className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 py-14 bg-[#F1F5F9]"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                {/* Columna izquierda fija en desktop: título, descripción y CTA a centroayuda.duoc.cl */}
+                <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+                  <div>
+                    <span className="inline-block w-8 h-1 bg-[#FFB800] mb-3 rounded-full" aria-hidden="true" />
+                    <h2
+                      id="faqs-heading"
+                      {...getVoiceProps('Preguntas frecuentes. Respuestas rápidas a las dudas más habituales del semestre.')}
+                      className="text-xl sm:text-2xl font-extrabold text-[#001B2E] tracking-tight"
+                    >
+                      Preguntas frecuentes
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                      Respuestas rápidas a las dudas más habituales del semestre en Sede Alameda.
+                    </p>
+                  </div>
+                  <a
+                    href="https://centroayuda.duoc.cl/hc/es-419"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Ir a centroayuda.duoc.cl (abre en nueva pestaña)"
+                    {...getVoiceProps('Ir a centroayuda.duoc.cl')}
+                    className="min-h-[44px] px-4 py-2.5 bg-white hover:bg-slate-50 text-[#001B2E] text-xs font-bold rounded-xl border border-slate-300/90 inline-flex items-center gap-2 shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                  >
+                    <span>Ir a centroayuda.duoc.cl</span>
+                    <span className="sr-only"> (abre en nueva pestaña)</span>
+                  </a>
+                </div>
 
-                  return (
-                    <div key={faq.submoduleId} className="py-3.5">
-                      <button
-                        id={buttonId}
-                        type="button"
-                        onClick={() => setFaqExpanded(isOpen ? null : idx)}
-                        aria-expanded={isOpen}
-                        aria-controls={panelId}
-                        {...getVoiceProps(faq.q)}
-                        className="w-full min-h-[44px] flex items-center justify-between text-left gap-4 font-semibold text-neutral-800 hover:text-brand-navy text-sm sm:text-base rounded-lg py-2 transition-colors cursor-pointer"
-                      >
-                        <span>{faq.q}</span>
-                        <ChevronDown
-                          className={`w-4 h-4 text-neutral-400 shrink-0 transition-transform duration-200 ${
-                            isOpen ? 'rotate-180 text-brand-navy' : ''
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </button>
+                {/* Columna derecha: acordeón limpio en tarjeta blanca con divisores */}
+                <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-200/80 px-5 sm:px-7 py-2 shadow-xs">
+                  {OFFICIAL_DUOC_FAQS.map((faq, idx) => {
+                    const isOpen = faqExpanded === idx;
+                    const buttonId = `faq-btn-${idx}`;
+                    const panelId = `faq-panel-${idx}`;
 
-                      {isOpen && (
-                        <div
-                          id={panelId}
-                          role="region"
-                          aria-labelledby={buttonId}
-                          className="mt-2.5 pl-4 border-l-2 border-brand-gold space-y-3 animate-fade-in"
+                    return (
+                      <div key={faq.submoduleId} className="py-3.5">
+                        <button
+                          id={buttonId}
+                          type="button"
+                          onClick={() => setFaqExpanded(isOpen ? null : idx)}
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          {...getVoiceProps(faq.q)}
+                          className="w-full min-h-[44px] flex items-center justify-between text-left gap-4 font-semibold text-slate-800 hover:text-[#001B2E] text-sm sm:text-base rounded-lg py-2 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
                         >
-                          <p
-                            {...getVoiceProps(faq.a)}
-                            className="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-[75ch]"
+                          <span>{faq.q}</span>
+                          <ChevronDown
+                            className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
+                              isOpen ? 'rotate-180 text-[#001B2E]' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+
+                        {isOpen && (
+                          <div
+                            id={panelId}
+                            role="region"
+                            aria-labelledby={buttonId}
+                            className="mt-2.5 pl-4 border-l-2 border-[#FFB800] space-y-3 animate-fade-in"
                           >
-                            {faq.a}
-                          </p>
-                          <div className="flex flex-wrap items-center gap-2 pt-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const cat = categories.find((c) => c.id === faq.categoryId);
-                                const sub = cat?.submodules.find((s) => s.id === faq.submoduleId);
-                                const art = sub?.articles.find((a) => a.url === faq.articleUrl);
-                                if (cat && sub && art) {
-                                  handleOpenArticleDirectly(cat, sub, art);
-                                } else if (cat && sub) {
-                                  handleOpenSubmodule(cat, sub);
+                            <p
+                              {...getVoiceProps(faq.a)}
+                              className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-[75ch]"
+                            >
+                              {faq.a}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const cat = categories.find((c) => c.id === faq.categoryId);
+                                  const sub = cat?.submodules.find((s) => s.id === faq.submoduleId);
+                                  const art = sub?.articles.find((a) => a.url === faq.articleUrl);
+                                  if (cat && sub && art) {
+                                    handleOpenArticleDirectly(cat, sub, art);
+                                  } else if (cat && sub) {
+                                    handleOpenSubmodule(cat, sub);
+                                  }
+                                }}
+                                {...getVoiceProps(`Leer guía en Nexo360: ${faq.q}`)}
+                                className="min-h-[44px] px-4 py-2 bg-[#001B2E] hover:bg-[#002B49] text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                              >
+                                <BookOpen className="w-3.5 h-3.5 text-[#FFB800]" aria-hidden="true" />
+                                <span>Leer guía en Nexo360</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleSelectIntentShortcut({
+                                    categoryId: faq.categoryId,
+                                    submoduleId: faq.submoduleId,
+                                  })
                                 }
-                              }}
-                              {...getVoiceProps(`Leer guía en Nexo360: ${faq.q}`)}
-                              className="min-h-[44px] px-4 py-2 bg-brand-navy hover:bg-brand-navyDark text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                            >
-                              <BookOpen className="w-3.5 h-3.5 text-brand-gold" aria-hidden="true" />
-                              <span>Leer guía en Nexo360</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleSelectIntentShortcut({
-                                  categoryId: faq.categoryId,
-                                  submoduleId: faq.submoduleId,
-                                })
-                              }
-                              {...getVoiceProps('Ver pasos del trámite')}
-                              className="min-h-[44px] px-4 py-2 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 text-xs font-semibold rounded-xl border border-neutral-200/80 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                            >
-                              <span>Ver pasos del trámite</span>
-                              <ArrowRight className="w-3.5 h-3.5 text-brand-navy" aria-hidden="true" />
-                            </button>
+                                {...getVoiceProps('Ver pasos del trámite')}
+                                className="min-h-[44px] px-4 py-2 bg-[#F7F8FA] hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200/90 inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                              >
+                                <span>Ver pasos del trámite</span>
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </section>
           </div>
         )}
 
-        {/* Vistas secundarias con animación de entrada suave */}
-        <Suspense
+        {/* Vistas secundarias con crossfade suave */}
+        {activeTab !== 'centro-ayuda' && (
+          <div key={activeTab} className={!reducedMotion ? 'nexo-view-crossfade' : ''}>
+            <Suspense
           fallback={
             <div
               role="status"
@@ -1093,7 +1204,7 @@ export const DashboardPage = () => {
               <div
                 role="alert"
                 aria-live="assertive"
-                className="max-w-2xl mx-auto my-12 p-8 bg-white border border-slate-300 border-t-4 border-t-[#FFB81C] rounded-2xl shadow-sm text-center space-y-5 animate-fade-in-up"
+                className="max-w-2xl mx-auto my-12 p-8 bg-white border border-slate-200 rounded-2xl text-center space-y-5"
               >
                 <div className="w-16 h-16 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto shadow-xs">
                   <ShieldAlert className="w-8 h-8" aria-hidden="true" />
@@ -1121,23 +1232,23 @@ export const DashboardPage = () => {
                 </div>
               </div>
             ) : (
-              <div className="animate-fade-in-up">
+              <div>
                 <TomaRamosSimulator onExit={() => handleTabChange('centro-ayuda')} />
               </div>
             )
           )}
 
           {activeTab === 'biblioteca' && (
-            <div className="animate-fade-in-up">
+            <div>
               <BibliotecaView />
             </div>
           )}
 
           {activeTab === 'vivo-duoc' && (
-            <div className="animate-fade-in-up space-y-6">
-              {/* Selector de subvista: Panel Académico Oficial vs Manual y Guía de Servicios */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-2 shadow-xs flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-1.5" role="tablist" aria-label="Modo de visualización Experiencia Vivo">
+            <div className="flex flex-col">
+              {/* Barra horizontal plana de subvistas Experiencia Vivo */}
+              <div className="-mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 bg-white border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-1" role="tablist" aria-label="Modo de visualización Experiencia Vivo">
                   <button
                     type="button"
                     role="tab"
@@ -1145,13 +1256,16 @@ export const DashboardPage = () => {
                     aria-selected={vivoViewMode === 'academic'}
                     aria-controls="panel-vivo-academic"
                     onClick={() => setVivoViewMode('academic')}
-                    className={`min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
+                    className={`min-h-[44px] min-w-[44px] px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 -mb-px flex items-center gap-2 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800] ${
                       vivoViewMode === 'academic'
-                        ? 'bg-brand-navy text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                        ? 'border-[#002B49] text-[#001B2E] font-bold'
+                        : 'border-transparent text-slate-600 hover:text-[#001B2E] hover:border-slate-300'
                     }`}
                   >
-                    <GraduationCap className="w-4 h-4 text-amber-400" aria-hidden="true" />
+                    <GraduationCap
+                      className={`w-4 h-4 ${vivoViewMode === 'academic' ? 'text-[#002B49]' : 'text-slate-500'}`}
+                      aria-hidden="true"
+                    />
                     <span>Mi Panel Académico</span>
                   </button>
 
@@ -1162,18 +1276,21 @@ export const DashboardPage = () => {
                     aria-selected={vivoViewMode === 'manual'}
                     aria-controls="panel-vivo-manual"
                     onClick={() => setVivoViewMode('manual')}
-                    className={`min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
+                    className={`min-h-[44px] min-w-[44px] px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 -mb-px flex items-center gap-2 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800] ${
                       vivoViewMode === 'manual'
-                        ? 'bg-brand-navy text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                        ? 'border-[#002B49] text-[#001B2E] font-bold'
+                        : 'border-transparent text-slate-600 hover:text-[#001B2E] hover:border-slate-300'
                     }`}
                   >
-                    <BookOpen className="w-4 h-4 text-amber-400" aria-hidden="true" />
+                    <BookOpen
+                      className={`w-4 h-4 ${vivoViewMode === 'manual' ? 'text-[#002B49]' : 'text-slate-500'}`}
+                      aria-hidden="true"
+                    />
                     <span>Manual y Guía de Servicios</span>
                   </button>
                 </div>
 
-                <span className="text-xs text-slate-500 px-2 hidden md:inline">
+                <span className="text-xs text-slate-500 py-2 hidden md:inline">
                   {vivoViewMode === 'academic'
                     ? 'Datos oficiales y analítica en tiempo real'
                     : 'Instrucciones y accesos directos al portal'}
@@ -1197,20 +1314,20 @@ export const DashboardPage = () => {
           )}
 
           {activeTab === 'tickets' && (
-            <div className="animate-fade-in-up">
+            <div>
               <ServiciosDigitalesTicketsView />
             </div>
           )}
 
           {activeTab === 'perfil' && (
-            <div className="animate-fade-in-up">
+            <div>
               <PerfilView />
             </div>
           )}
 
           {activeTab === 'admin-panel' && (
             isAdminOrCoordinator ? (
-              <div className="w-full animate-fade-in">
+              <div className="w-full">
                 <AdminLayout onExit={() => handleTabChange('centro-ayuda')} />
               </div>
             ) : (
@@ -1218,6 +1335,8 @@ export const DashboardPage = () => {
             )
           )}
         </Suspense>
+          </div>
+        )}
       </main>
 
       {/* Modal de Categorías y Trámites */}
@@ -1226,10 +1345,22 @@ export const DashboardPage = () => {
           category={selectedCategory}
           initialSubmodule={selectedSubmodule}
           initialArticle={selectedArticle}
+          hasSharedTitleTransition={Boolean(transitionCategoryId)}
           onClose={() => {
-            setSelectedCategory(null);
-            setSelectedSubmodule(null);
-            setSelectedArticle(null);
+            runViewTransition(
+              () => {
+                setSelectedCategory(null);
+                setSelectedSubmodule(null);
+                setSelectedArticle(null);
+              },
+              {
+                reducedMotion,
+                mode: 'shared',
+                onFinish: () => {
+                  setTransitionCategoryId(null);
+                },
+              }
+            );
           }}
         />
       )}
@@ -1240,7 +1371,7 @@ export const DashboardPage = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="sat-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
         >
           <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
@@ -1278,60 +1409,105 @@ export const DashboardPage = () => {
         </div>
       )}
 
-      {/* Pie de Página Institucional Duoc UC - Sede Alameda */}
-      <footer className="bg-white text-neutral-500 pt-8 pb-20 sm:pb-16 px-4 sm:px-6 lg:px-10 border-t border-neutral-200/90 mt-12 text-xs">
-        <div className="w-full max-w-none flex flex-col md:flex-row items-start md:items-center justify-between gap-6 lg:pr-12">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-neutral-900 text-sm">
-                Nexo360 • Centro de Ayuda y Servicios Duoc UC - Sede Alameda
-              </span>
-            </div>
-            <p className="text-neutral-600 leading-relaxed font-normal">
+      {/* BANDA 5: PIE DE PÁGINA INSTITUCIONAL DUOC UC - SEDE ALAMEDA */}
+      <footer
+        className={`bg-[#001B2E] text-slate-300 border-t-2 border-[#FFB800] pt-10 pb-20 sm:pb-14 px-4 sm:px-6 lg:px-10 text-xs ${
+          activeTab === 'centro-ayuda' ? 'mt-0' : 'mt-14'
+        }`}
+      >
+        <div className="w-full max-w-none grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+          {/* Col 1: Nexo360 — Sede Alameda + Ley N° 21.719 + base en www.duoc.cl */}
+          <div className="space-y-2.5">
+            <span className="font-bold text-white text-sm tracking-tight block">
+              Nexo360 — Sede Alameda
+            </span>
+            <p className="text-slate-300 leading-relaxed font-normal">
               Plataforma de inducción y orientación accesible para la comunidad estudiantil de Sede Alameda.
               Gestión institucional conforme a la normativa de protección de datos (Ley N° 21.719).
             </p>
-            <div className="pt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="text-neutral-500">¿Estudias en modalidad 100% online?</span>
-              <a
-                href={DUOC_ONLINE_HELP_CENTER.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                {...getVoiceProps('Ir al Centro de Ayuda para estudiantes Online')}
-                className="font-semibold text-brand-navy hover:underline inline-flex items-center gap-1"
-              >
-                <span>{DUOC_ONLINE_HELP_CENTER.title}</span>
-                <ExternalLink className="w-3 h-3 text-neutral-400" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-          <div className="text-left md:text-right shrink-0 space-y-1">
-            <p className="font-medium text-neutral-700">
-              Contacto Sede Alameda:{' '}
-              <a
-                href="mailto:ayuda.alameda@duoc.cl"
-                {...getVoiceProps('Enviar correo a ayuda.alameda@duoc.cl')}
-                className="font-bold text-brand-navy hover:underline rounded px-1"
-              >
-                ayuda.alameda@duoc.cl
-              </a>
-            </p>
-            <p className="text-[11px] text-neutral-500">
-              Teléfonos Mesa de Servicios: <a href="tel:+56233844555" className="font-bold text-brand-navy hover:underline">+56 2 3384 4555</a> | WhatsApp: <a href="https://wa.me/56232394230" target="_blank" rel="noopener noreferrer" className="font-bold text-brand-navy hover:underline">+56 2 3239 4230</a> | Llamadas salientes: <span className="font-bold text-brand-navy">+56 600 088 2100</span>
-            </p>
-            <p className="text-[11px] text-neutral-500 leading-relaxed text-left md:text-right">
+            <p className="text-[11px] text-slate-300">
               Guías de orientación basadas en portales oficiales de{' '}
               <a
                 href="https://www.duoc.cl"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Sitio web oficial www.duoc.cl (abre en nueva pestaña)"
-                className="hover:underline text-brand-navy font-semibold"
+                className="font-semibold text-[#FFB800] underline underline-offset-4 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
               >
                 www.duoc.cl
                 <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
             </p>
+          </div>
+
+          {/* Col 2: Correo y teléfonos */}
+          <div className="space-y-2">
+            <span className="font-bold text-white text-sm tracking-tight block">
+              Contacto y Mesa de Servicios
+            </span>
+            <p className="text-slate-300">
+              Correo Sede Alameda:{' '}
+              <a
+                href="mailto:ayuda.alameda@duoc.cl"
+                {...getVoiceProps('Enviar correo a ayuda.alameda@duoc.cl')}
+                className="font-mono font-medium text-white underline underline-offset-4 hover:text-[#FFB800] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+              >
+                ayuda.alameda@duoc.cl
+              </a>
+            </p>
+            <p className="text-[11px] text-slate-300">
+              Mesa de Servicios:{' '}
+              <a
+                href="tel:+56233844555"
+                className="font-mono font-medium text-white underline underline-offset-4 hover:text-[#FFB800] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+              >
+                +56 2 3384 4555
+              </a>
+            </p>
+            <p className="text-[11px] text-slate-300">
+              WhatsApp:{' '}
+              <a
+                href="https://wa.me/56232394230"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp institucional Duoc UC (abre en nueva pestaña)"
+                className="font-mono font-medium text-white underline underline-offset-4 hover:text-[#FFB800] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm transition-colors"
+              >
+                +56 2 3239 4230
+                <span className="sr-only"> (abre en nueva pestaña)</span>
+              </a>
+            </p>
+            <p className="text-[11px] text-slate-300">
+              Llamadas salientes:{' '}
+              <span className="font-mono font-bold text-[#FFB800]">+56 600 088 2100</span>
+            </p>
+          </div>
+
+          {/* Col 3: Botón Apoyo Inclusión PAEDIS */}
+          <div className="space-y-2.5 md:text-right flex flex-col md:items-end">
+            <span className="font-bold text-white text-sm tracking-tight block">
+              Inclusión y Acompañamiento
+            </span>
+            <p className="text-xs text-slate-300">
+              Programa de Apoyo a Estudiantes con Discapacidad o Necesidades Específicas.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                const cat = categories.find((c) => c.id === 'convivencia-inclusion' || c.id === 'beneficios-estudiantiles');
+                const sub = cat?.submodules.find((s) => s.id === 'paedis-discapacidad' || s.id === 'paedis-modulo');
+                if (cat && sub) {
+                  handleOpenSubmodule(cat, sub);
+                } else if (cat) {
+                  handleOpenCategory(cat);
+                }
+              }}
+              {...getVoiceProps('Contactar apoyo de inclusión PAEDIS')}
+              className="min-h-[44px] px-4 py-2.5 bg-[#FFB800] hover:bg-[#E6A500] text-[#001B2E] font-bold text-xs sm:text-sm rounded-xl inline-flex items-center gap-2 transition-colors cursor-pointer shadow-xs mt-1"
+            >
+              <HeartHandshake className="w-4 h-4 text-[#001B2E] shrink-0" aria-hidden="true" />
+              <span>Apoyo Inclusión (PAEDIS)</span>
+            </button>
           </div>
         </div>
       </footer>

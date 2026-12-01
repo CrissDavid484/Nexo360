@@ -62,7 +62,7 @@ export const Toggle = React.forwardRef(
           />
           <label
             htmlFor={toggleId}
-            className={`inline-flex items-center cursor-pointer transition-all duration-200 rounded-full border-2 ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${sizeStyles[size]}`}
+            className={`inline-flex items-center cursor-pointer transition-all duration-180 rounded-full border-2 ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${sizeStyles[size]}`}
             style={{
               backgroundColor: checked ? '#002B49' : '#CBD5E1',
               borderColor: checked ? '#002B49' : '#CBD5E1',
@@ -70,7 +70,7 @@ export const Toggle = React.forwardRef(
           >
             <span className="sr-only">{label || 'Interruptor'}</span>
             <span
-              className={`transition-transform duration-200 rounded-full bg-white shadow-sm ${thumbSizeStyles[size]} ${
+              className={`transition-transform duration-180 rounded-full bg-white shadow-sm ${thumbSizeStyles[size]} ${
                 checked ? 'translate-x-full' : 'translate-x-0'
               }`}
               aria-hidden="true"

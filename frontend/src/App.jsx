@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
+import { useAccessibility } from './context/AccessibilityContext';
 import { lazyLoad } from './utils/lazyLoad';
 import { SkipLink } from './components/common/SkipLink';
 import { LiveAnnouncer } from './components/common/LiveAnnouncer';
@@ -85,6 +86,9 @@ const RootRoute = () => {
 };
 
 export const App = () => {
+  const location = useLocation();
+  const { reducedMotion } = useAccessibility();
+
   return (
     <div className="min-h-screen flex flex-col bg-[#EEF2F6] text-slate-900 transition-colors duration-200 w-full max-w-full overflow-x-clip">
       {/* 1. Salto de accesibilidad para teclado (WCAG 2.4.1) */}
@@ -152,7 +156,11 @@ export const App = () => {
       </svg>
 
       {/* 3. Contenido Principal Rutas */}
-      <div id="nexo-cb-canvas" className="flex-1 flex flex-col w-full min-w-0">
+      <div
+        id="nexo-cb-canvas"
+        key={location.pathname.split('/')[1] || 'root'}
+        className={`flex-1 flex flex-col w-full min-w-0 ${!reducedMotion ? 'nexo-view-crossfade' : ''}`}
+      >
         <Suspense
           fallback={
             <div className="flex-1 flex items-center justify-center p-12" role="status" aria-live="polite">

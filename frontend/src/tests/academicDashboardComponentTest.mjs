@@ -164,10 +164,8 @@ console.log('\n--- 2. Grades Logic & Zero vs Null Differentiation ---');
 
 function formatGradeHelper(val) {
   if (val === 0 || val === '0' || val === 0.0) return '0.0';
-  if (val === null || val === undefined || val === '') return '—';
-  const num = Number(val);
-  if (Number.isNaN(num)) return '—';
-  return num.toFixed(1);
+  const num = val != null && val !== '' ? Number(val) : NaN;
+  return Number.isNaN(num) ? '—' : num.toFixed(1);
 }
 
 function evaluateGradeStatus(val) {
@@ -220,6 +218,7 @@ const filesToCheck = [
   '../components/dashboard/academic/AcademicGrades.jsx',
   '../components/dashboard/academic/AcademicSchedule.jsx',
   '../components/dashboard/academic/AcademicProgress.jsx',
+  '../components/dashboard/AcademicMonthCalendar.jsx',
   '../pages/DashboardPage.jsx',
 ];
 
@@ -271,6 +270,14 @@ for (const relPath of filesToCheck) {
       ['avanceEsperado?.alDia === true', true, 'AcademicProgress solo debe mostrar Trayectoria al Día si alDia es estrictamente true'],
       ['alDia !== false', false, 'AcademicProgress no debe asumir alDia como true cuando es undefined'],
       ["'No disponible'", true, 'AcademicProgress debe mostrar No disponible cuando falten créditos'],
+    ]],
+    ['AcademicMonthCalendar.jsx', [
+      ['ACADEMIC_EVENTS_2027', true, 'AcademicMonthCalendar debe definir ACADEMIC_EVENTS_2027'],
+      ['2027-01-04', true, 'AcademicMonthCalendar debe incluir inicio TAV 2027'],
+      ['2027-03-08', true, 'AcademicMonthCalendar debe incluir inicio de clases 1° Semestre 2027'],
+      ['2027-12-22', true, 'AcademicMonthCalendar debe incluir cierre de actas 2° Semestre 2027'],
+      ['mergeDeduplicatedEvents', true, 'AcademicMonthCalendar debe deduplicar eventos 2026-2027'],
+      ['Calendario Académico {viewYear}', true, 'AcademicMonthCalendar debe mostrar año dinámico'],
     ]],
     ['DashboardPage.jsx', [
       ['AcademicDashboardSection', true, 'DashboardPage debe importar y renderizar AcademicDashboardSection'],

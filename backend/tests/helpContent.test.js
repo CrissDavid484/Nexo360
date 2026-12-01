@@ -19,27 +19,7 @@ const jwt = require('jsonwebtoken');
 const app = require('../server');
 const helpContentService = require('../services/helpContentService');
 const authService = require('../services/authService');
-const { createHttpCallMock } = require('./testHelper');
-
-const JWT_SECRET = process.env.JWT_SECRET || 'nexo360_duoc_paedis_secret_key_wcag_2026';
-
-function generateTestToken(user) {
-  return jwt.sign(
-    {
-      id: user.id || 'test_user_id',
-      email: user.email,
-      role: user.role,
-      permissions: user.permissions || [],
-      tokenVersion: 0,
-    },
-    JWT_SECRET,
-    {
-      expiresIn: '1h',
-      issuer: 'nexo360-api',
-      audience: 'nexo360-client',
-    }
-  );
-}
+const { createHttpCallMock, generateTestToken, JWT_SECRET } = require('./testHelper');
 
 const ADMIN_USER = {
   id: 'admin_123',

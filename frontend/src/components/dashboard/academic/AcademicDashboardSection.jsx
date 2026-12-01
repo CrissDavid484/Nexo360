@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   GraduationCap,
   Calendar,
@@ -9,12 +9,11 @@ import {
   CheckCircle2,
   AlertCircle,
   RefreshCw,
-  ExternalLink,
   ShieldAlert,
   HelpCircle,
-  Clock,
   Sparkles,
 } from 'lucide-react';
+import { useAuth } from '../../../context/AuthContext';
 import { useAcademicDashboard, ACADEMIC_STATUS } from '../../../hooks/useAcademicDashboard';
 import { AcademicOverview } from './AcademicOverview';
 import { AcademicAttendance } from './AcademicAttendance';
@@ -49,6 +48,9 @@ export const AcademicDashboardSection = ({
 }) => {
   const [activeSubTab, setActiveSubTab] = useState(initialTab);
 
+  const auth = useAuth() || {};
+  const currentUser = auth.user || null;
+
   // Si se provee un override (para testing o inyección directa), usarlo; de lo contrario invocar hook
   const hookResult = useAcademicDashboard({
     autoFetch: !dashboardOverride,
@@ -61,13 +63,52 @@ export const AcademicDashboardSection = ({
     source,
     isSimulated,
     data,
-    sections,
-    sat,
-    predictiveRisk,
     meta,
     error,
     reload,
   } = dashboardOverride ? { ...hookResult, ...dashboardOverride, loading: false } : hookResult;
+
+  // Fallback informativo desde el perfil local de MongoDB cuando no hay conexión en vivo con Vivo Duoc
+  const localFallback = useMemo(() => {
+    if (data || !currentUser) return null;
+    const role = String(currentUser.role || '').toLowerCase();
+    const isAdminAccount = role === 'admin' || role === 'administrador' || role === 'coordinador_paedis';
+    const campusLabel = currentUser.campus || currentUser.sede || 'Sede Alameda';
+    const rawCourses = Array.isArray(currentUser.enrolledCourses) ? currentUser.enrolledCourses : [];
+
+    return {
+      isAdminAccount,
+      matricula: {
+        carrera: currentUser.career || currentUser.carrera || (isAdminAccount ? 'Gestión Institucional Nexo360' : undefined),
+        codigoCarrera: currentUser.careerCode || currentUser.codigoCarrera || undefined,
+        sede: campusLabel,
+        periodo: '2026-1',
+        estado: currentUser.academicStatus || (isAdminAccount ? 'Cuenta Administrativa' : 'Registro local Nexo360'),
+        codAlumno: currentUser.studentId || currentUser.codAlumno || (isAdminAccount ? 'Perfil Institucional' : undefined),
+        rut: currentUser.rut || undefined,
+      },
+      perfilAcademico: {
+        carrera: currentUser.career || currentUser.carrera || (isAdminAccount ? 'Gestión Institucional Nexo360' : undefined),
+        codigoCarrera: currentUser.careerCode || currentUser.codigoCarrera || undefined,
+      },
+      infoPersona: {
+        nombreCompleto: currentUser.fullName || currentUser.nombre || null,
+        rut: currentUser.rut || undefined,
+      },
+      asistencias: rawCourses.map((c) => ({
+        courseCode: c.courseCode || c.codigo || '—',
+        courseName: c.courseName || c.nombre || 'Asignatura inscrita',
+        totalSessions: c.totalSessions ?? null,
+        attendedSessions: c.attendedSessions ?? null,
+        attendancePercentage: c.attendancePercentage ?? null,
+      })),
+    };
+  }, [data, currentUser]);
+
+  const effectiveMatricula = data?.matricula || localFallback?.matricula || null;
+  const effectivePerfilAcademico = data?.perfilAcademico || localFallback?.perfilAcademico || null;
+  const effectiveInfoPersona = data?.infoPersona || localFallback?.infoPersona || null;
+  const effectiveAsistencias = data?.asistencias || localFallback?.asistencias || [];
 
   const formatDate = (isoStr) => {
     if (!isoStr) return 'Reciente';
@@ -82,115 +123,129 @@ export const AcademicDashboardSection = ({
     }
   };
 
+  const statusHeadline = isSimulated ? (
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFB800]">
+      <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <span>Modo Simulación / Demo</span>
+    </span>
+  ) : !isSimulated && (status === 'complete' || status === 'partial') && source === 'vivo_duoc' ? (
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <span>Conexión Institucional Oficial</span>
+    </span>
+  ) : status === 'not_configured' ? (
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+      <AlertCircle className="w-3.5 h-3.5 text-[#FFB800] shrink-0" aria-hidden="true" />
+      <span>
+        {localFallback ? 'Integración No Habilitada • Vista local Nexo360' : 'Integración No Habilitada'}
+      </span>
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200">
+      <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <span>Sin Conexión Académica</span>
+    </span>
+  );
+
   return (
     <section
       role="region"
       aria-label="Panel de Información Académica Oficial Vivo Duoc"
       className="space-y-6"
     >
-      {/* 1. Encabezado principal y metadata institucional */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-navy text-white">
-                <GraduationCap className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-                <span>Vivo Duoc UC</span>
-              </span>
+      {/* 1. Banda Hero Estandarizada con Degradado Metalizado Duoc */}
+      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[216px] lg:min-h-[228px] flex flex-col justify-center px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
+        <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-              {isSimulated ? (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
-                  <Sparkles className="w-3 h-3 mr-1 text-amber-700" aria-hidden="true" />
-                  Modo Simulación / Demo
+        <div className="relative z-10 space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-2 max-w-3xl">
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
+                <span className="font-semibold text-slate-200">
+                  Vivo Duoc UC
                 </span>
-              ) : !isSimulated && (status === 'complete' || status === 'partial') && source === 'vivo_duoc' ? (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                  <CheckCircle2 className="w-3 h-3 mr-1 text-emerald-600" aria-hidden="true" />
-                  Conexión Institucional Oficial
-                </span>
-              ) : status === 'not_configured' ? (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-300">
-                  <AlertCircle className="w-3 h-3 mr-1 text-slate-600" aria-hidden="true" />
-                  Integración No Habilitada
-                </span>
-              ) : (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200">
-                  <AlertCircle className="w-3 h-3 mr-1 text-rose-600" aria-hidden="true" />
-                  Sin Conexión Académica
-                </span>
-              )}
+                <span className="text-slate-400" aria-hidden="true">/</span>
+                {statusHeadline}
+                {meta?.cached && (
+                  <span className="font-mono text-[11px] text-slate-300 border border-white/15 bg-white/10 px-2 py-0.5 rounded-md">
+                    Caché
+                  </span>
+                )}
+              </div>
 
-              {meta?.cached && (
-                <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                  Caché optimizada
-                </span>
-              )}
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                Panel Académico Integrado
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">
+                Consulta tu matrícula, asistencias oficiales, calificaciones parciales y horario semanal directamente desde los sistemas de Duoc UC.
+              </p>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-black text-[#002B49] mt-2">
-              Panel Académico Integrado
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
-              Consulta en tiempo real tu matrícula, asistencias oficiales, calificaciones parciales y horario semanal directamente desde los sistemas de Duoc UC.
-            </p>
-          </div>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="text-left md:text-right text-xs text-slate-300 hidden sm:block mr-2">
+                <span className="block font-medium text-white">
+                  Origen:{' '}
+                  {source === 'vivo_duoc'
+                    ? 'API Oficial Duoc'
+                    : source === 'mock_demo'
+                    ? 'Simulador Institucional'
+                    : localFallback
+                    ? 'Perfil local Nexo360'
+                    : 'Sin conexión'}
+                </span>
+                <span className="font-mono text-[11px] text-slate-300">
+                  Sincronizado: {formatDate(meta?.generatedAt)}
+                </span>
+              </div>
 
-          <div className="flex items-center gap-3 self-start md:self-center">
-            <div className="text-left md:text-right text-xs text-slate-500 hidden sm:block">
-              <span className="block font-medium text-slate-700">
-                Origen: {source === 'vivo_duoc' ? 'API Oficial Duoc' : source === 'mock_demo' ? 'Simulador Institucional' : 'Sin conexión'}
-              </span>
-              <span>Sincronizado: {formatDate(meta?.generatedAt)}</span>
+              <button
+                type="button"
+                onClick={reload}
+                disabled={loading}
+                className="inline-flex items-center justify-center p-2.5 min-h-[44px] min-w-[44px] rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/15 transition-colors motion-reduce:transition-none disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                aria-label="Actualizar información académica"
+                title="Actualizar información"
+              >
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#FFB800]' : ''}`} aria-hidden="true" />
+              </button>
+
+              {typeof onNavigateToManual === 'function' && (
+                <button
+                  type="button"
+                  onClick={onNavigateToManual}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-[#FFB800] hover:bg-[#E6A500] text-[#001B2E] transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                  aria-label="Ver manual y guía de servicios de Experiencia Vivo Duoc"
+                >
+                  <HelpCircle className="w-4 h-4 text-[#001B2E]" aria-hidden="true" />
+                  <span>Guía de Servicios</span>
+                </button>
+              )}
+
+              {typeof onNavigateToHelpCenter === 'function' && (
+                <button
+                  type="button"
+                  onClick={onNavigateToHelpCenter}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/20 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+                  aria-label="Ir al Centro de Ayuda institucional"
+                  title="Centro de Ayuda"
+                >
+                  <HelpCircle className="w-4 h-4 text-[#FFB800]" aria-hidden="true" />
+                  <span className="hidden sm:inline">Centro de Ayuda</span>
+                </button>
+              )}
             </div>
-
-            <button
-              type="button"
-              onClick={reload}
-              disabled={loading}
-              className="inline-flex items-center justify-center p-2.5 min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
-              aria-label="Actualizar información académica"
-              title="Actualizar información"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand-navy' : ''}`} aria-hidden="true" />
-            </button>
-
-            {typeof onNavigateToHelpCenter === 'function' && (
-              <button
-                type="button"
-                onClick={onNavigateToHelpCenter}
-                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer border border-slate-200"
-                aria-label="Ir al Centro de Ayuda institucional"
-                title="Centro de Ayuda"
-              >
-                <HelpCircle className="w-4 h-4 text-brand-navy" aria-hidden="true" />
-                <span className="hidden sm:inline">Centro de Ayuda</span>
-              </button>
-            )}
-
-            {typeof onNavigateToManual === 'function' && (
-              <button
-                type="button"
-                onClick={onNavigateToManual}
-                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-semibold text-brand-navy hover:bg-slate-100 transition-colors cursor-pointer border border-slate-200"
-                aria-label="Ver manual y guía de servicios de Experiencia Vivo Duoc"
-              >
-                <HelpCircle className="w-4 h-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Guía de Servicios</span>
-              </button>
-            )}
           </div>
-        </div>
 
-        {/* 2. Banner de estado contextual según respuesta del backend */}
-        <div className="mt-4 pt-4 border-t border-slate-100">
-          {!loading && isSimulated && (
+          {/* 2. Banner de estado contextual según respuesta del backend */}
+          {(!loading && isSimulated) && (
             <div
               role="alert"
-              className="p-3.5 mb-3 bg-amber-50 border border-amber-300 rounded-xl flex items-start gap-3 text-xs sm:text-sm text-amber-900"
+              className="p-3.5 bg-amber-500/15 border border-[#FFB800]/40 rounded-xl flex items-start gap-3 text-xs sm:text-sm text-amber-100"
             >
-              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <AlertTriangle className="w-4 h-4 text-[#FFB800] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <strong className="font-bold">Modo de Demostración / Simulación Activo:</strong> Los datos visualizados en este panel corresponden a un entorno de pruebas y no representan registros oficiales de Vivo Duoc UC.
+                <strong className="font-bold text-white">Modo de Demostración / Simulación Activo:</strong> Los datos visualizados en este panel corresponden a un entorno de pruebas y no representan registros oficiales de Vivo Duoc UC.
               </div>
             </div>
           )}
@@ -199,9 +254,9 @@ export const AcademicDashboardSection = ({
             <div
               role="status"
               aria-live="polite"
-              className="p-3.5 bg-blue-50/80 border border-blue-200 rounded-xl flex items-center gap-3 text-xs sm:text-sm text-blue-900"
+              className="p-3.5 bg-white/10 border border-white/15 rounded-xl flex items-center gap-3 text-xs sm:text-sm text-slate-100"
             >
-              <RefreshCw className="w-4 h-4 animate-spin text-blue-600 shrink-0" aria-hidden="true" />
+              <RefreshCw className="w-4 h-4 animate-spin text-[#FFB800] shrink-0" aria-hidden="true" />
               <span>Sincronizando información académica con Experiencia Vivo Duoc...</span>
             </div>
           )}
@@ -209,11 +264,11 @@ export const AcademicDashboardSection = ({
           {!loading && status === ACADEMIC_STATUS.PARTIAL && (
             <div
               role="alert"
-              className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3 text-xs sm:text-sm text-amber-900"
+              className="p-3.5 bg-amber-500/15 border border-[#FFB800]/40 rounded-xl flex items-start gap-3 text-xs sm:text-sm text-amber-100"
             >
-              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <AlertTriangle className="w-4 h-4 text-[#FFB800] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <strong className="font-bold">Información parcial disponible:</strong> Algunas secciones presentaron intermitencia temporal en el servidor institucional. Las secciones disponibles se muestran a continuación.
+                <strong className="font-bold text-white">Información parcial disponible:</strong> Algunas secciones presentaron intermitencia temporal en el servidor institucional. Las secciones disponibles se muestran a continuación.
               </div>
             </div>
           )}
@@ -221,24 +276,42 @@ export const AcademicDashboardSection = ({
           {!loading && status === ACADEMIC_STATUS.NOT_CONFIGURED && (
             <div
               role="status"
-              className="p-4 bg-slate-100/90 border border-slate-200 rounded-xl flex items-start gap-3 text-xs sm:text-sm text-slate-700"
+              className="p-4 bg-white/10 border border-white/15 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-slate-100"
             >
-              <AlertCircle className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <strong className="font-bold text-slate-900">Integración en preparación:</strong> La conexión en vivo con Experiencia Vivo Duoc no está habilitada para este entorno o sede. Puedes consultar el catálogo oficial o los simuladores disponibles.
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-4 h-4 text-[#FFB800] shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <strong className="font-bold text-white">
+                    {localFallback?.isAdminAccount
+                      ? 'Vista informativa para cuenta institucional:'
+                      : 'Modo local activo:'}
+                  </strong>{' '}
+                  {localFallback?.isAdminAccount
+                    ? 'Tu sesión corresponde a un perfil de administración o coordinación sin matrícula académica personal en Vivo Duoc. Se muestra la ficha institucional local y puedes consultar el manual interactivo del portal.'
+                    : 'La conexión en vivo con Experiencia Vivo Duoc no está habilitada en este entorno local. Se muestran los datos guardados de tu perfil en Nexo360.'}
+                </div>
               </div>
+              {typeof onNavigateToManual === 'function' && (
+                <button
+                  type="button"
+                  onClick={onNavigateToManual}
+                  className="min-h-[38px] px-3.5 py-1.5 bg-[#FFB800] hover:bg-[#E6A500] text-[#001B2E] font-bold text-xs rounded-lg shrink-0 cursor-pointer transition-colors"
+                >
+                  Abrir Manual Vivo Duoc
+                </button>
+              )}
             </div>
           )}
 
           {!loading && status === ACADEMIC_STATUS.UNAUTHORIZED && (
             <div
               role="alert"
-              className="p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-start justify-between gap-3 text-xs sm:text-sm text-rose-900"
+              className="p-4 bg-rose-500/20 border border-rose-300/40 rounded-xl flex items-start justify-between gap-3 text-xs sm:text-sm text-rose-100"
             >
               <div className="flex items-start gap-3">
-                <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+                <ShieldAlert className="w-5 h-5 text-rose-300 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <strong className="font-bold block text-sm">Sesión de Vivo Duoc expirada</strong>
+                  <strong className="font-bold block text-sm text-white">Sesión de Vivo Duoc expirada</strong>
                   <span>Tu token institucional ha caducado. Vuelve a iniciar sesión para renovar tus credenciales seguras.</span>
                 </div>
               </div>
@@ -246,7 +319,7 @@ export const AcademicDashboardSection = ({
               <button
                 type="button"
                 onClick={reload}
-                className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold shrink-0 cursor-pointer transition-colors"
+                className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold shrink-0 cursor-pointer transition-colors"
               >
                 Reconectar
               </button>
@@ -256,20 +329,24 @@ export const AcademicDashboardSection = ({
           {!loading && status === ACADEMIC_STATUS.UNAVAILABLE && (
             <div
               role="alert"
-              className="p-4 bg-rose-50/80 border border-rose-200 rounded-xl flex items-start justify-between gap-3 text-xs sm:text-sm text-rose-900"
+              className="p-4 bg-rose-500/20 border border-rose-300/40 rounded-xl flex items-start justify-between gap-3 text-xs sm:text-sm text-rose-100"
             >
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertCircle className="w-5 h-5 text-rose-300 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <strong className="font-bold block text-sm">Servicio no disponible temporalmente</strong>
-                  <span>{error || 'No se pudo contactar al servidor de Experiencia Vivo Duoc. Por favor intenta más tarde.'}</span>
+                  <strong className="font-bold block text-sm text-white">Servicio no disponible temporalmente</strong>
+                  <span>
+                    {localFallback
+                      ? 'No se pudo contactar a Experiencia Vivo Duoc en este momento; se muestra tu información local disponible en Nexo360.'
+                      : error || 'No se pudo contactar al servidor de Experiencia Vivo Duoc. Por favor intenta más tarde.'}
+                  </span>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={reload}
-                className="px-3 py-1.5 bg-white border border-rose-300 hover:bg-rose-100 text-rose-800 rounded-lg text-xs font-semibold shrink-0 cursor-pointer transition-colors"
+                className="px-3 py-1.5 bg-white text-[#001B2E] hover:bg-slate-100 rounded-lg text-xs font-bold shrink-0 cursor-pointer transition-colors"
               >
                 Reintentar
               </button>
@@ -278,12 +355,12 @@ export const AcademicDashboardSection = ({
         </div>
       </div>
 
-      {/* 3. Barra de Navegación por Pestañas (WCAG 2.2 AA Tablist) */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-2 shadow-sm">
+      {/* 3. Barra de Navegación por Pestañas Plana con Indicador Inferior (WCAG 2.2 AA Tablist) */}
+      <div className="border-b border-slate-200">
         <div
           role="tablist"
           aria-label="Pestañas de información académica"
-          className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0"
+          className="flex items-center gap-1 overflow-x-auto"
         >
           {SUB_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -298,13 +375,13 @@ export const AcademicDashboardSection = ({
                 aria-controls={`panel-${tab.id}`}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setActiveSubTab(tab.id)}
-                className={`min-h-[44px] min-w-[44px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
+                className={`min-h-[44px] min-w-[44px] px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 -mb-px flex items-center gap-2 whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800] ${
                   isSelected
-                    ? 'bg-brand-navy text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'border-[#002B49] text-[#001B2E] font-bold'
+                    : 'border-transparent text-slate-600 hover:text-[#001B2E] hover:border-slate-300'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isSelected ? 'text-amber-400' : 'text-slate-500'}`} aria-hidden="true" />
+                <Icon className={`w-4 h-4 ${isSelected ? 'text-[#002B49]' : 'text-slate-500'}`} aria-hidden="true" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -323,9 +400,9 @@ export const AcademicDashboardSection = ({
           className={activeSubTab === 'overview' ? 'animate-fade-in' : 'hidden'}
         >
           <AcademicOverview
-            matricula={data?.matricula}
-            perfilAcademico={data?.perfilAcademico}
-            infoPersona={data?.infoPersona}
+            matricula={effectiveMatricula}
+            perfilAcademico={effectivePerfilAcademico}
+            infoPersona={effectiveInfoPersona}
             isSimulated={isSimulated}
             source={source}
           />
@@ -340,7 +417,7 @@ export const AcademicDashboardSection = ({
           className={activeSubTab === 'attendance' ? 'animate-fade-in' : 'hidden'}
         >
           <AcademicAttendance
-            asistencias={data?.asistencias || []}
+            asistencias={effectiveAsistencias}
             onNavigateToSat={onNavigateToSat}
             onNavigateToHelpCenter={onNavigateToHelpCenter}
           />
@@ -376,7 +453,7 @@ export const AcademicDashboardSection = ({
           hidden={activeSubTab !== 'progress'}
           className={activeSubTab === 'progress' ? 'animate-fade-in' : 'hidden'}
         >
-          <AcademicProgress perfilAcademico={data?.perfilAcademico} />
+          <AcademicProgress perfilAcademico={effectivePerfilAcademico} />
         </div>
       </div>
     </section>

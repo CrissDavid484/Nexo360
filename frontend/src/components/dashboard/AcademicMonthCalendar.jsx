@@ -42,6 +42,54 @@ export const ACADEMIC_EVENTS_2026 = [
   { date: '2026-12-23', title: 'Cierre de actas finales 2° Semestre', type: 'deadline' },
 ];
 
+/**
+ * Hitos oficiales del Calendario Académico Duoc UC 2027 (Resolución N°17/2026 — Vicerrectoría Académica).
+ */
+export const ACADEMIC_EVENTS_2027 = [
+  { date: '2027-01-04', title: 'Inicio Temporada Académica de Verano (TAV)', type: 'period' },
+  { date: '2027-02-05', title: 'Término Temporada Académica de Verano (TAV)', type: 'deadline' },
+  { date: '2027-02-08', title: 'Cierre de actas TAV', type: 'deadline' },
+  { date: '2027-03-01', title: 'Inicio Semana Cero e inducción estudiantes 1° año', type: 'milestone' },
+  { date: '2027-03-06', title: 'Término Semana Cero 1° año', type: 'milestone' },
+  { date: '2027-03-08', title: 'Inicio oficial de clases regulares 1° Semestre', type: 'classes' },
+  { date: '2027-04-10', title: 'Último día de renuncia de asignaturas 1° Semestre', type: 'deadline' },
+  { date: '2027-05-24', title: 'Inicio Encuesta de Evaluación Docente 1° Semestre', type: 'survey' },
+  { date: '2027-06-12', title: 'Término Encuesta de Evaluación Docente 1° Semestre', type: 'survey' },
+  { date: '2027-07-03', title: 'Cierre de asistencias y registro de RI 1° Semestre', type: 'deadline' },
+  { date: '2027-07-05', title: 'Inicio período de exámenes finales 1° Semestre', type: 'exams' },
+  { date: '2027-07-20', title: 'Término de clases y exámenes 1° Semestre', type: 'classes' },
+  { date: '2027-07-21', title: 'Cierre de actas finales 1° Semestre', type: 'deadline' },
+  { date: '2027-07-22', title: 'Inicio Receso de Invierno institucional', type: 'recess' },
+  { date: '2027-08-02', title: 'Período de preparación académica 2° Semestre', type: 'milestone' },
+  { date: '2027-08-08', title: 'Término Receso de Invierno institucional', type: 'recess' },
+  { date: '2027-08-09', title: 'Inicio oficial de clases regulares 2° Semestre', type: 'classes' },
+  { date: '2027-09-11', title: 'Último día de renuncia de asignaturas 2° Semestre', type: 'deadline' },
+  { date: '2027-10-25', title: 'Inicio Encuesta de Evaluación Docente 2° Semestre', type: 'survey' },
+  { date: '2027-11-13', title: 'Término Encuesta de Evaluación Docente 2° Semestre', type: 'survey' },
+  { date: '2027-12-04', title: 'Cierre de asistencias y registro de RI 2° Semestre', type: 'deadline' },
+  { date: '2027-12-06', title: 'Inicio período de exámenes finales 2° Semestre', type: 'exams' },
+  { date: '2027-12-21', title: 'Término de clases y exámenes 2° Semestre', type: 'classes' },
+  { date: '2027-12-22', title: 'Cierre de actas finales 2° Semestre', type: 'deadline' },
+];
+
+function mergeDeduplicatedEvents(events) {
+  const seen = new Set();
+  const unique = [];
+  for (const ev of events) {
+    const key = `${ev.date}|${ev.title}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(ev);
+    }
+  }
+  return unique.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export const ACADEMIC_EVENTS = mergeDeduplicatedEvents([
+  ...ACADEMIC_EVENTS_2026,
+  ...ACADEMIC_EVENTS_2027,
+]);
+
 const MONTH_NAMES = [
   'Enero',
   'Febrero',
@@ -113,8 +161,9 @@ export const AcademicMonthCalendar = ({ className = '' }) => {
     api
       .getCurrentAcademicCalendar(todayYmd)
       .then((res) => {
-        if (isMounted && res?.academicWeek) {
-          setAcademicWeekInfo(res.academicWeek);
+        const info = res?.current || res?.academicWeek;
+        if (isMounted && info) {
+          setAcademicWeekInfo(info);
         }
       })
       .catch(() => {
@@ -125,10 +174,10 @@ export const AcademicMonthCalendar = ({ className = '' }) => {
     };
   }, [todayYmd]);
 
-  // Indexar eventos por fecha YYYY-MM-DD
+  // Indexar eventos 2026-2027 por fecha YYYY-MM-DD
   const eventsByDate = useMemo(() => {
     const map = new Map();
-    ACADEMIC_EVENTS_2026.forEach((ev) => {
+    ACADEMIC_EVENTS.forEach((ev) => {
       if (!map.has(ev.date)) {
         map.set(ev.date, []);
       }
@@ -139,8 +188,7 @@ export const AcademicMonthCalendar = ({ className = '' }) => {
 
   // Próximo evento a partir de la fecha seleccionada
   const nextUpcomingEvent = useMemo(() => {
-    const sorted = [...ACADEMIC_EVENTS_2026].sort((a, b) => a.date.localeCompare(b.date));
-    return sorted.find((ev) => ev.date >= selectedYmd) || sorted[0] || null;
+    return ACADEMIC_EVENTS.find((ev) => ev.date >= selectedYmd) || ACADEMIC_EVENTS[0] || null;
   }, [selectedYmd]);
 
   // Días del mes y alineación lunes a domingo
@@ -279,13 +327,15 @@ export const AcademicMonthCalendar = ({ className = '' }) => {
             <div className="min-w-0">
               <h2
                 id="academic-calendar-card-heading"
-                {...getVoiceProps('Calendario Académico Duoc UC 2026')}
+                {...getVoiceProps(`Calendario Académico Duoc UC ${viewYear}`)}
                 className="text-sm sm:text-base font-bold text-neutral-900 leading-tight truncate"
               >
-                Calendario Académico 2026
+                Calendario Académico {viewYear}
               </h2>
               <p className="text-[11px] text-neutral-500 leading-relaxed truncate">
-                {academicWeekInfo?.label || 'Sede Alameda • Fechas oficiales'}
+                {academicWeekInfo?.label
+                  ? academicWeekInfo.label.replace(/\s*•\s*/g, ' — ')
+                  : 'Sede Alameda — Fechas oficiales'}
               </p>
             </div>
           </div>
@@ -446,7 +496,7 @@ export const AcademicMonthCalendar = ({ className = '' }) => {
               <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200/70 text-[11px] leading-relaxed">
                 <div className="flex items-center gap-1.5 font-bold text-[#002B49] mb-0.5">
                   <CalendarDays className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
-                  <span>Próximo evento académico 2026:</span>
+                  <span>Próximo evento académico {nextUpcomingEvent.date.slice(0, 4)}:</span>
                 </div>
                 <p className="text-neutral-800 font-medium">
                   {nextUpcomingEvent.title}

@@ -432,10 +432,10 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
   }, [selectedStudentForIntervention, interventionForm, announce, loadSatAlerts]);
 
   const kpiCards = [
-    { id: 'kpi-monitored', label: 'Alumnos Monitoreados', value: satData.metrics?.totalMonitored ?? 0, icon: BookOpen, color: 'text-neutral-900', bgColor: 'bg-blue-50', borderColor: 'border-blue-100', subtitle: 'Carga académica inscrita activa' },
-    { id: 'kpi-critical', label: 'Nivel 2: Crítico (<70% / 3 Faltas)', value: satData.metrics?.criticalCount ?? 0, icon: AlertOctagon, color: 'text-rose-700', bgColor: 'bg-rose-50', borderColor: 'border-rose-100', subtitle: 'En causal inminente de RI • Duoc UC - ' + DEFAULT_CAMPUS },
-    { id: 'kpi-preventive', label: 'Nivel 1: Preventivo (70-74.9%)', value: satData.metrics?.preventiveCount ?? 0, icon: AlertTriangle, color: 'text-amber-700', bgColor: 'bg-amber-50', borderColor: 'border-amber-100', subtitle: 'Margen mínimo de faltas restante' },
-    { id: 'kpi-justified', label: 'Excepción / PAEDIS Justificado', value: satData.metrics?.paedisJustifiedCount ?? 0, icon: ShieldCheck, color: 'text-purple-700', bgColor: 'bg-purple-50', borderColor: 'border-purple-100', subtitle: 'Ajuste médico o curricular formal' },
+    { id: 'kpi-monitored', label: 'Alumnos Monitoreados', value: satData.metrics?.totalMonitored ?? 0, color: 'text-neutral-900', subtitle: 'Carga académica inscrita activa' },
+    { id: 'kpi-critical', label: 'Nivel 2: Crítico (<70% / 3 Faltas)', value: satData.metrics?.criticalCount ?? 0, color: 'text-rose-700', subtitle: 'En causal inminente de RI — Duoc UC ' + DEFAULT_CAMPUS },
+    { id: 'kpi-preventive', label: 'Nivel 1: Preventivo (70-74.9%)', value: satData.metrics?.preventiveCount ?? 0, color: 'text-amber-800', subtitle: 'Margen mínimo de faltas restante' },
+    { id: 'kpi-justified', label: 'Excepción / PAEDIS Justificado', value: satData.metrics?.paedisJustifiedCount ?? 0, color: 'text-purple-800', subtitle: 'Ajuste médico o curricular formal' },
   ];
 
   return (
@@ -443,15 +443,14 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
       <section aria-labelledby="sat-header-title" className={`${ADMIN_THEME.cardSurface} space-y-3`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 text-neutral-700 border border-neutral-200">
-              <ShieldCheck className="w-3.5 h-3.5 text-neutral-500" aria-hidden="true" />
-              <span>Sistema de Alerta Temprana (SAT) • Duoc UC - Sede Alameda</span>
-            </div>
+            <span className="text-xs font-semibold text-slate-600 block">
+              Sistema de Alerta Temprana (SAT) — Duoc UC {DEFAULT_CAMPUS}
+            </span>
             <h2 id="sat-header-title" className={ADMIN_THEME.moduleTitle}>
-              Monitoreo Determinista de Asistencia & Ficha de Intervención de Ciclo Cerrado
+              Monitoreo Determinista de Asistencia y Ficha de Intervención de Ciclo Cerrado
             </h2>
             <p className={`${ADMIN_THEME.moduleSubtitle} max-w-3xl`}>
-              Cumplimiento normativo en <strong>Duoc UC - Sede Alameda</strong> (mínimo <strong>70% de asistencia por asignatura</strong> para evitar Reprobación por Inasistencia - RI) con trazabilidad de ciclo cerrado e integración a ajustes PAEDIS.
+              Cumplimiento normativo en <strong>Duoc UC - {DEFAULT_CAMPUS}</strong> (mínimo <strong>70% de asistencia por asignatura</strong> para evitar Reprobación por Inasistencia - RI) con trazabilidad de ciclo cerrado e integración a ajustes PAEDIS.
             </p>
           </div>
           <Button
@@ -477,7 +476,7 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
           role="status"
           aria-live="polite"
           {...getVoiceProps(statusFeedback.text)}
-          className={`p-4 rounded-2xl border flex items-center justify-between gap-3 text-xs sm:text-sm font-bold shadow-2xs transition-all ${statusFeedback.type === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}`}
+          className={`p-4 rounded-xl border flex items-center justify-between gap-3 text-xs sm:text-sm font-bold transition-all ${statusFeedback.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}`}
         >
           <div className="flex items-center gap-2.5">
             {statusFeedback.type === 'success' ? (
@@ -501,28 +500,18 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
 
       <section aria-labelledby="sat-kpis-title" className="space-y-3">
         <h3 id="sat-kpis-title" className="sr-only">Métricas Clave del Sistema de Alerta Temprana</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {kpiCards.map((kpi) => {
-            const Icon = kpi.icon;
-            return (
-              <Card
-                key={kpi.id}
-                variant="interactive"
-                padding="md"
-                className="rounded-2xl p-5 sm:p-6 flex items-center justify-between"
-                {...getVoiceProps(kpi.label + ': ' + kpi.value + '. ' + kpi.subtitle)}
-              >
-                <div className="space-y-1">
-                  <span className={`${ADMIN_THEME.cardLabel} block`}>{kpi.label}</span>
-                  <span className={`${ADMIN_THEME.kpiValue} block ${kpi.color}`}>{kpi.value}</span>
-                  <span className={`${ADMIN_THEME.metaText} block`}>{kpi.subtitle}</span>
-                </div>
-                <div className={`w-12 h-12 rounded-2xl ${kpi.bgColor} border ${kpi.borderColor} flex items-center justify-center shrink-0`}>
-                  <Icon className={`w-6 h-6 ${kpi.color}`} aria-hidden="true" />
-                </div>
-              </Card>
-            );
-          })}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-y border-slate-200 bg-white">
+          {kpiCards.map((kpi) => (
+            <div
+              key={kpi.id}
+              className="p-5 sm:p-6 space-y-1 min-w-0"
+              {...getVoiceProps(kpi.label + ': ' + kpi.value + '. ' + kpi.subtitle)}
+            >
+              <span className={`${ADMIN_THEME.cardLabel} block`}>{kpi.label}</span>
+              <span className={`${ADMIN_THEME.kpiValue} block ${kpi.color}`}>{kpi.value}</span>
+              <span className={`${ADMIN_THEME.metaText} block`}>{kpi.subtitle}</span>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -645,7 +634,7 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
                         )}
                       </div>
                       <p className="text-xs text-neutral-500 truncate">
-                        {student.career} • {studentCampus}
+                        {student.career} — {studentCampus}
                       </p>
                     </div>
 
@@ -705,7 +694,7 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
         {selectedStudentForIntervention && (
           <form onSubmit={handleSaveIntervention} className="space-y-4 text-xs sm:text-sm">
             <p className="text-xs text-neutral-500">
-              {selectedStudentForIntervention.email} • {selectedStudentForIntervention.career}
+              {selectedStudentForIntervention.email} — {selectedStudentForIntervention.career}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

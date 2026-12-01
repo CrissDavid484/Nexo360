@@ -103,7 +103,7 @@ export const ExplainabilityContent = React.memo(({
                 <div key={key} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="text-neutral-500">{factorIcons[key?.toLowerCase()] || '•'}</span>
+                      <span className="text-neutral-500">{factorIcons[key?.toLowerCase()] || '—'}</span>
                       <span className="font-semibold text-neutral-900">{label}</span>
                       <Badge variant="default" size="sm">{weightPct}% peso</Badge>
                     </div>
@@ -141,7 +141,7 @@ export const ExplainabilityContent = React.memo(({
             <ul className="space-y-2" role="list">
               {factors.map((factor, idx) => (
                 <li key={idx} className="flex items-start gap-2 text-xs text-neutral-700 leading-relaxed">
-                  <span className="text-neutral-400 font-bold mt-0.5">•</span>
+                  <span className="text-neutral-400 font-bold">—</span>
                   <span>{factor}</span>
                 </li>
               ))}

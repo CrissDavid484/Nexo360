@@ -285,13 +285,31 @@ bData.forEach((cat) => {
     countSuppB++;
 
     const eq = SEMANTIC_EQUIVALENCES.find((e) => e.bId === procedureId);
-    const steps = [
-      {
-        stepNumber: 1,
-        title: 'Acceso al portal o servicio',
-        instruction: `Ingresar con credenciales institucionales al servicio de ${sub.title}.`,
-      },
-    ];
+    const normalizedB = normalizeInstructions(sub.steps || sub.instructions);
+    const steps =
+      normalizedB.steps.length > 0
+        ? normalizedB.steps
+        : [
+            {
+              stepNumber: 1,
+              title: 'Ingresa al portal estudiantil',
+              instruction: `Accede a Experiencia Vivo o al Centro de Ayuda con tu correo institucional @duocuc.cl y busca ${sub.title}.`,
+            },
+            {
+              stepNumber: 2,
+              title: 'Selecciona el trámite correspondiente',
+              instruction: `Elige la opción de ${sub.title} y revisa los requisitos indicados en pantalla.`,
+            },
+            {
+              stepNumber: 3,
+              title: 'Envía tu solicitud o consulta en sede',
+              instruction:
+                'Adjunta antecedentes si el formulario lo solicita y revisa la respuesta en tu correo o acércate a Punto Estudiantil en Sede Alameda.',
+            },
+          ];
+    const rawInstructions =
+      normalizedB.rawInstructions ||
+      steps.map((s) => `${s.stepNumber}. ${s.title}: ${s.instruction}`).join('\n');
 
     const doc = {
       procedureId,
@@ -308,7 +326,7 @@ bData.forEach((cat) => {
       requirements: [],
       documents: [],
       steps,
-      rawInstructions: steps[0].instruction,
+      rawInstructions,
       aliases: eq ? [eq.aId] : [],
       officialUrl: sub.directUrl || cat.portalUrl || '',
       destinationPortal: cat.portalUrl ? 'Portal Duoc UC' : 'Servicio Institucional',
@@ -403,8 +421,8 @@ export async function enrichExistingHelpProcedures(dbModels, proceduresToEnrich)
         auditResults.preservedEdits++;
       }
 
-      // D. Preservar texto original de instrucciones
-      if (!existing.rawInstructions && doc.rawInstructions) {
+      // D. Preservar texto original de instrucciones (actualizando si era el paso genérico inicial en v1)
+      if ((!existing.rawInstructions || (hasOnlyGenericStep && (existing.version || 1) === 1)) && doc.rawInstructions) {
         updates.rawInstructions = doc.rawInstructions;
       }
 
@@ -419,7 +437,9 @@ export async function enrichExistingHelpProcedures(dbModels, proceduresToEnrich)
       }
       if (!existing.actionLabel && doc.actionLabel) updates.actionLabel = doc.actionLabel;
       if (!existing.paedisTip && doc.paedisTip) updates.paedisTip = doc.paedisTip;
-      if (!existing.officialUrl && doc.officialUrl) updates.officialUrl = doc.officialUrl;
+      if (doc.officialUrl && (!existing.officialUrl || ((existing.version || 1) === 1 && existing.officialUrl !== doc.officialUrl))) {
+        updates.officialUrl = doc.officialUrl;
+      }
       if (
         (!existing.aliases || existing.aliases.length === 0) &&
         doc.aliases &&

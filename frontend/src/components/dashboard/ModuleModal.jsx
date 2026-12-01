@@ -3,12 +3,10 @@ import { createPortal } from 'react-dom';
 import {
   X,
   ArrowLeft,
-  ExternalLink,
   BookOpen,
   CheckCircle,
   Package,
   FileText,
-  ArrowRight,
   Info,
   ChevronRight,
 } from 'lucide-react';
@@ -32,7 +30,7 @@ function resolveModalHeader(category, activeTramite, activeArticle, clearReading
   let headerData;
   if (activeArticle) {
     headerData = {
-      eyebrow: `${category.title} • ${activeTramite?.title || 'Guía'}`,
+      eyebrow: `${category.title} — ${activeTramite?.title || 'Guía'}`,
       title: activeArticle.title,
       description: 'Guía oficial del Centro de Ayuda Duoc UC - Sede Alameda para consulta inmediata.',
     };
@@ -44,7 +42,7 @@ function resolveModalHeader(category, activeTramite, activeArticle, clearReading
     };
   } else {
     headerData = {
-      eyebrow: 'Categoría de ayuda • Sede Alameda',
+      eyebrow: 'Categoría de ayuda — Sede Alameda',
       title: category.title,
       description: category.description,
     };
@@ -64,9 +62,10 @@ export const ModuleModal = ({
   category,
   initialSubmodule = null,
   initialArticle = null,
+  hasSharedTitleTransition = false,
   onClose,
 }) => {
-  const { announce, getVoiceProps, clearReadingMode } = useAccessibility();
+  const { announce, getVoiceProps, clearReadingMode, reducedMotion } = useAccessibility();
   const modalRef = useRef(null);
   const closeButtonRef = useRef(null);
 
@@ -162,7 +161,7 @@ export const ModuleModal = ({
   const renderModalBody = () => {
     if (showSimulator) {
       return (
-        <div className="flex-1 min-h-0 overflow-y-auto max-h-[82vh] animate-fade-in">
+        <div className="flex-1 min-h-0 overflow-y-auto max-h-[82vh]">
           <Suspense
             fallback={
               <div className="p-12 text-center font-semibold text-slate-600">
@@ -203,7 +202,7 @@ export const ModuleModal = ({
                 className="min-h-[36px] px-3.5 py-1.5 bg-[#002B49] hover:bg-[#001D33] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors shadow-2xs"
               >
                 <span>{activeTramite.actionLabel || 'Ir al portal del trámite'}</span>
-                <ExternalLink className="w-3.5 h-3.5 text-[#FFB81C]" aria-hidden="true" />
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
             )}
           </div>
@@ -219,8 +218,8 @@ export const ModuleModal = ({
                   <BookOpen className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 inline-block mb-0.5">
-                    Guía Oficial • Centro de Ayuda Duoc UC - Sede Alameda
+                  <span className="text-[11px] font-semibold tracking-wider text-slate-500 inline-block mb-1">
+                    Guía Oficial — Centro de Ayuda Duoc UC - Sede Alameda
                   </span>
                   <h3
                     {...getVoiceProps(activeArticle.title)}
@@ -276,50 +275,6 @@ export const ModuleModal = ({
                   __html: renderedArticleHtml,
                 }}
               />
-
-              {/* DISCLAIMER OBLIGATORIO REQUERIDO POR EL USUARIO */}
-              <div
-                role="note"
-                aria-label="Enlace a la fuente oficial"
-                className="mt-8 pt-5 border-t border-slate-200/90 p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5"
-              >
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
-                  <span className="font-bold text-slate-900">Puedes revisar la misma información en:</span>{' '}
-                  <a
-                    href={activeArticle.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    {...getVoiceProps('Abrir guía original en centroayuda.duoc.cl')}
-                    className="font-semibold text-[#002B49] hover:text-[#001D33] underline inline-flex items-center gap-1.5 break-all"
-                  >
-                    <span>{activeArticle.url}</span>
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0 text-slate-500" aria-hidden="true" />
-                  </a>
-                </p>
-                <p className="text-[11px] text-slate-500">
-                  Centro de Ayuda Oficial de Duoc UC (centroayuda.duoc.cl) • Sede Alameda.
-                </p>
-                {/* Enlaces externos adicionales del artículo */}
-                {Array.isArray(activeArticle.externalLinks) && activeArticle.externalLinks.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-slate-200/60 space-y-1.5">
-                    <span className="text-xs font-bold text-slate-800 block">Enlaces de referencia oficiales:</span>
-                    <div className="flex flex-wrap gap-3">
-                      {activeArticle.externalLinks.map((lnk, lIdx) => (
-                        <a
-                          key={lIdx}
-                          href={lnk.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-semibold text-[#002B49] hover:text-[#FFB81C] underline inline-flex items-center gap-1"
-                        >
-                          <span>{lnk.text || lnk.url}</span>
-                          <ExternalLink className="w-3 h-3 text-slate-400" aria-hidden="true" />
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
             </div>
 
             {/* Otras guías relacionadas de este apartado si existen */}
@@ -353,6 +308,7 @@ export const ModuleModal = ({
                 </div>
               </div>
             )}
+
           </article>
         </div>
       );
@@ -394,7 +350,7 @@ export const ModuleModal = ({
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div>
                     <span className="text-xs font-semibold text-[#002B49] uppercase tracking-wider block">
-                      Portal Oficial • Toma de Ramos y Modificación de Asignaturas
+                      Portal Oficial — Toma de Ramos y Modificación de Asignaturas
                     </span>
                     <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed font-normal">
                       Accede directamente al portal oficial SICOL WebDynpro de Duoc UC para realizar tu inscripción o modificación real de asignaturas en Sede Alameda.
@@ -408,7 +364,7 @@ export const ModuleModal = ({
                     className="min-h-[44px] px-5 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white font-medium text-xs sm:text-sm rounded-xl shrink-0 flex items-center gap-2 shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C]"
                   >
                     <span>Ir a Toma de Ramos Oficial</span>
-                    <ExternalLink className="w-4 h-4 text-[#FFB81C]" aria-hidden="true" />
+                    <span className="sr-only"> (abre en nueva pestaña)</span>
                   </a>
                 </div>
 
@@ -533,7 +489,7 @@ export const ModuleModal = ({
                   className="min-h-[46px] px-6 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
                 >
                   <span>{activeTramite.actionLabel || 'Ir al portal oficial para este trámite'}</span>
-                  <ExternalLink className="w-4 h-4 text-[#FFB81C] shrink-0" aria-hidden="true" />
+                  <span className="sr-only"> (abre en nueva pestaña)</span>
                 </a>
 
                 <button
@@ -613,6 +569,7 @@ export const ModuleModal = ({
                 </div>
               </div>
             )}
+
           </article>
         </div>
       );
@@ -668,13 +625,9 @@ export const ModuleModal = ({
                     type="button"
                     onClick={() => handleSelectTramite(sub)}
                     {...getVoiceProps(`Ver guías e instrucciones de ${sub.title}`)}
-                    className="w-full min-h-[40px] py-2 px-4 bg-white group-hover:bg-[#002B49] text-slate-800 group-hover:text-white border border-slate-200/90 group-hover:border-[#002B49] rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-between gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer"
+                    className="w-full min-h-[40px] py-2 px-4 bg-white group-hover:bg-[#002B49] text-slate-800 group-hover:text-white border border-slate-200/90 group-hover:border-[#002B49] rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors duration-200 active:scale-[0.98] cursor-pointer"
                   >
                     <span>Ver guías e instrucciones</span>
-                    <ArrowRight
-                      className="w-4 h-4 text-slate-400 group-hover:text-[#FFB81C] group-hover:translate-x-0.5 transition-all"
-                      aria-hidden="true"
-                    />
                   </button>
                 </div>
               </article>
@@ -691,11 +644,11 @@ export const ModuleModal = ({
       aria-modal="true"
       aria-labelledby="modal-title"
       aria-describedby="modal-description"
-      className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-start sm:items-center justify-center p-3 pb-20 sm:p-6 sm:pb-4 animate-fade-in"
+      className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-start sm:items-center justify-center p-3 pb-20 sm:p-6 sm:pb-4"
     >
       <div
         ref={modalRef}
-        className="relative w-full max-w-4xl bg-white rounded-2xl shadow-xl border border-slate-300 overflow-hidden flex flex-col max-h-[calc(100dvh-7.5rem)] sm:max-h-[92vh] my-0 sm:my-auto animate-scale-in"
+        className="relative w-full max-w-4xl bg-white rounded-2xl shadow-xl border border-slate-300 overflow-hidden flex flex-col max-h-[calc(100dvh-7.5rem)] sm:max-h-[92vh] my-0 sm:my-auto"
       >
         {/* Cabecera institucional limpia y calmada */}
         <header className="bg-white text-slate-900 px-4 py-3 sm:px-8 sm:py-5 flex items-start justify-between border-b border-slate-200 shrink-0">
@@ -705,6 +658,7 @@ export const ModuleModal = ({
             </span>
             <h2
               id="modal-title"
+              style={!reducedMotion && hasSharedTitleTransition ? { viewTransitionName: 'nexo-guide-title' } : undefined}
               {...getVoiceProps(`${title}. ${description}`)}
               className="text-base sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug"
             >
@@ -731,13 +685,15 @@ export const ModuleModal = ({
         </header>
 
         {/* CUERPO DEL MODAL */}
-        {renderModalBody()}
+        <div className={`flex-1 min-h-0 flex flex-col overflow-hidden ${!reducedMotion ? 'nexo-modal-body-enter' : ''}`}>
+          {renderModalBody()}
+        </div>
 
         {/* Pie del Modal */}
         <footer className="bg-slate-50 px-4 py-2.5 sm:px-8 sm:py-3.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-xs text-slate-500 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <Info className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
-            <span className="truncate sm:whitespace-normal">Centro de Ayuda • Duoc UC - Sede Alameda</span>
+            <span className="truncate sm:whitespace-normal">Centro de Ayuda — Duoc UC - Sede Alameda</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">

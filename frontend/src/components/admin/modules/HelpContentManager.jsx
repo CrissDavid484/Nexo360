@@ -10,7 +10,6 @@ import {
   Archive,
   Edit,
   RotateCcw,
-  ExternalLink,
   Loader2,
   RefreshCw,
   X,
@@ -28,7 +27,6 @@ import {
   FileCheck,
 } from 'lucide-react';
 import { api } from '@services/api';
-import { Card } from '@components/ui/Card';
 import { Badge } from '@components/ui/Badge';
 import { Button } from '@components/ui/Button';
 import { Modal } from '@components/ui/Modal';
@@ -413,7 +411,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
     }
   };
 
-  const handleAddExternalLink = (artIndex) => {
+  const handleAddExternalUrl = (artIndex) => {
     setFormData((prev) => {
       const copy = [...prev.articles];
       if (copy[artIndex]) {
@@ -425,7 +423,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
     });
   };
 
-  const handleUpdateExternalLink = (artIndex, linkIndex, field, value) => {
+  const handleUpdateExternalUrl = (artIndex, linkIndex, field, value) => {
     setFormData((prev) => {
       const copy = [...prev.articles];
       if (copy[artIndex] && copy[artIndex].externalLinks && copy[artIndex].externalLinks[linkIndex]) {
@@ -437,7 +435,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
     });
   };
 
-  const handleRemoveExternalLink = (artIndex, linkIndex) => {
+  const handleRemoveExternalUrl = (artIndex, linkIndex) => {
     setFormData((prev) => {
       const copy = [...prev.articles];
       if (copy[artIndex] && copy[artIndex].externalLinks) {
@@ -551,16 +549,13 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
       )}
 
       {/* Header Panel */}
-      <Card className="p-6 bg-white border border-neutral-200 rounded-2xl shadow-xs">
+      <div className="pb-5 border-b border-slate-200">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <BookOpen className="w-6 h-6 text-brand-navy" aria-hidden="true" />
-              <h2 className="text-xl sm:text-2xl font-black text-brand-navy tracking-tight">
-                Gestión Editorial de Trámites y Contenidos (CMS)
-              </h2>
-            </div>
-            <p className="mt-1 text-xs sm:text-sm text-neutral-600 font-medium">
+            <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+              Gestión Editorial de Trámites y Contenidos (CMS)
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-slate-600 font-normal">
               Control del ciclo de vida editorial (Borrador, Publicado, Archivado), versionamiento y trazabilidad para el Centro de Ayuda institucional.
             </p>
           </div>
@@ -590,7 +585,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
         </div>
 
         {/* Filters and Search Bar */}
-        <div className="mt-6 pt-4 border-t border-neutral-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
             <input
@@ -598,7 +593,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar por título, ID o categoría..."
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-neutral-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-neutral-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
               aria-label="Filtrar trámites por texto"
             />
           </div>
@@ -609,7 +604,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 text-xs rounded-xl border border-neutral-300 bg-white font-bold text-neutral-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 cursor-pointer"
+              className="px-3 py-2 text-xs rounded-lg border border-neutral-300 bg-white font-bold text-neutral-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 cursor-pointer"
               aria-label="Filtrar por estado editorial"
             >
               <option value="all">Todos los estados</option>
@@ -619,10 +614,10 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
             </select>
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* Procedures Table */}
-      <Card className="bg-white border border-neutral-200 rounded-2xl overflow-hidden shadow-xs">
+      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
         {isLoading ? (
           <div className="p-12 flex flex-col items-center justify-center gap-3 text-neutral-500">
             <Loader2 className="w-8 h-8 animate-spin text-brand-navy" />
@@ -674,22 +669,20 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
                         <div className="font-bold text-brand-navy flex items-center gap-2">
                           <span>{proc.title}</span>
                           {proc.isPaedisPriority && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-900 border border-purple-200">
+                            <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-purple-50 text-purple-900 border border-purple-200">
                               PAEDIS
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] font-mono text-neutral-400 mt-0.5">
+                        <div className="text-[11px] font-mono text-neutral-500 mt-0.5">
                           ID: {proc.procedureId}
                         </div>
                       </td>
-                      <td className="px-4 py-3.5">
-                        <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-neutral-100 text-neutral-800 border border-neutral-200">
-                          {proc.categoryTitle || proc.category || 'Orientación General'}
-                        </span>
+                      <td className="px-4 py-3.5 text-xs font-medium text-neutral-800">
+                        {proc.categoryTitle || proc.category || 'Orientación General'}
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-black border ${statusInfo.border}`}>
+                        <span className={`px-2 py-0.5 rounded text-xs font-semibold border ${statusInfo.border}`}>
                           {statusInfo.label}
                         </span>
                       </td>
@@ -770,7 +763,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
             </table>
           </div>
         )}
-      </Card>
+      </div>
 
       {/* Editor Modal */}
       {isEditorOpen && (
@@ -1058,13 +1051,13 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
                                   #{idx + 1}. {art.title}
                                 </span>
                                 {art.isWithdrawn && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-neutral-200 text-neutral-700">
+                                  <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-neutral-200 text-neutral-800">
                                     Retirado
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] font-mono text-neutral-400 mt-0.5">
-                                ID: {art.id} {art.externalLinks?.length ? `• ${art.externalLinks.length} enlace(s) externo(s)` : ''}
+                              <div className="text-[11px] font-mono text-neutral-500 mt-0.5">
+                                ID: {art.id} {art.externalLinks?.length ? `— ${art.externalLinks.length} enlace(s) externo(s)` : ''}
                               </div>
                               {art.summary && (
                                 <p className="text-xs text-neutral-600 truncate mt-1">{art.summary}</p>
@@ -1247,7 +1240,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => handleAddExternalLink(activeArticleIndex)}
+                          onClick={() => handleAddExternalUrl(activeArticleIndex)}
                           className="h-6 px-2 text-[11px] font-bold gap-1"
                         >
                           <Plus className="w-3 h-3" />
@@ -1264,7 +1257,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
                                 id={`extLinkText-${linkIdx}`}
                                 type="text"
                                 value={link.text || ''}
-                                onChange={(e) => handleUpdateExternalLink(activeArticleIndex, linkIdx, 'text', e.target.value)}
+                                onChange={(e) => handleUpdateExternalUrl(activeArticleIndex, linkIdx, 'text', e.target.value)}
                                 placeholder="Texto visible del enlace"
                                 className="w-full px-2.5 py-1 text-xs rounded-lg border border-neutral-300 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                               />
@@ -1275,7 +1268,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
                                 id={`extLinkUrl-${linkIdx}`}
                                 type="url"
                                 value={link.url || ''}
-                                onChange={(e) => handleUpdateExternalLink(activeArticleIndex, linkIdx, 'url', e.target.value)}
+                                onChange={(e) => handleUpdateExternalUrl(activeArticleIndex, linkIdx, 'url', e.target.value)}
                                 placeholder="https://..."
                                 className="w-full px-2.5 py-1 text-xs font-mono rounded-lg border border-neutral-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                               />
@@ -1284,7 +1277,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
                               type="button"
                               variant="ghost"
                               size="sm"
-                              onClick={() => handleRemoveExternalLink(activeArticleIndex, linkIdx)}
+                              onClick={() => handleRemoveExternalUrl(activeArticleIndex, linkIdx)}
                               className="h-7 w-7 p-0 text-rose-500 hover:text-rose-700 hover:bg-rose-50"
                               title="Eliminar enlace"
                             >

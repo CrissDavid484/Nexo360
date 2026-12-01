@@ -37,23 +37,23 @@ export const NotFoundPage = () => {
 
       <main
         id="main-content"
-        className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 animate-fade-in-up focus:outline-none"
+        className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 focus:outline-none"
         tabIndex="-1"
         aria-label="Página no encontrada"
       >
-        <div className="max-w-lg w-full bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-10 text-center relative overflow-hidden">
+        <div className="max-w-lg w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-10 text-center relative overflow-hidden">
           {/* Acento decorativo superior Duoc UC */}
-          <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#002B49] via-amber-400 to-[#002B49]" />
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#002B49]" />
 
           {/* Icono central de error 404 */}
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center mx-auto mb-6 shadow-inner">
-            <Compass className="w-10 h-10 sm:w-12 sm:h-12 animate-pulse" aria-hidden="true" />
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center mx-auto mb-6">
+            <Compass className="w-10 h-10 sm:w-12 sm:h-12" aria-hidden="true" />
           </div>
 
           {/* Badge institucional */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold mb-3">
             <ShieldCheck className="w-3.5 h-3.5 text-[#002B49]" aria-hidden="true" />
-            <span>Error 404 • Ruta no encontrada</span>
+            <span>Error 404 — Ruta no encontrada</span>
           </div>
 
           <h1

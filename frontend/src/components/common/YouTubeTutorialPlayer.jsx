@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AlertTriangle, ExternalLink } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 
 function normalizeYouTubeEmbedUrl(url) {
   if (typeof url !== 'string' || !url.trim()) return '';
@@ -70,7 +70,7 @@ export const YouTubeTutorialPlayer = ({
                 className="min-h-[44px] px-4 py-2 bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold text-xs rounded-xl inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
               >
                 <span>Abrir tutorial en YouTube</span>
-                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
               <button
                 type="button"

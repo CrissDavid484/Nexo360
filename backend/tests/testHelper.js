@@ -1,5 +1,26 @@
 process.env.NODE_ENV = process.env.NODE_ENV || 'test';
 const http = require('node:http');
+const jwt = require('jsonwebtoken');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'nexo360_duoc_paedis_secret_key_wcag_2026';
+
+function generateTestToken(user, secret = JWT_SECRET) {
+  return jwt.sign(
+    {
+      id: user.id || 'test_user_id',
+      email: user.email,
+      role: user.role,
+      permissions: user.permissions || [],
+      tokenVersion: 0,
+    },
+    secret,
+    {
+      expiresIn: '1h',
+      issuer: 'nexo360-api',
+      audience: 'nexo360-client',
+    }
+  );
+}
 
 let defaultBaseUrl = '';
 
@@ -158,10 +179,31 @@ function getTestAuthHeaders(authService) {
   };
 }
 
+async function createTestServer(expressApp) {
+  const server = http.createServer(expressApp);
+  await new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const url = `http://127.0.0.1:${server.address().port}`;
+  setBaseUrl(url);
+  return {
+    server,
+    baseUrl: url,
+    async close() {
+      if (server) {
+        await new Promise((resolve) => server.close(resolve));
+      }
+    },
+  };
+}
+
 module.exports = {
   request,
   setBaseUrl,
   getBaseUrl,
   createHttpCallMock,
   getTestAuthHeaders,
+  generateTestToken,
+  createTestServer,
+  JWT_SECRET,
 };

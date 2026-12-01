@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ExternalLink,
   CheckSquare,
   GraduationCap,
   Clock,
@@ -168,42 +167,44 @@ export const VivoDuocSummaryView = () => {
   const activeService = serviciosVivo.find((s) => s.id === selectedServiceId) || serviciosVivo[0];
 
   return (
-    <section aria-labelledby="vivoduoc-view-title" className="space-y-6 w-full max-w-none overflow-x-clip">
-      {/* 1. Encabezado Oficial Accesible (WCAG 2.2 AAA: Contraste >= 7:1) */}
-      <header className="bg-neutral-0 px-6 sm:px-8 py-6 sm:py-7 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-neutral-200 shadow-sm">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 mb-1.5">
-            <span className="text-xs font-black tracking-wider uppercase text-brand-navy block">
-              Experiencia Vivo Duoc • {DEFAULT_CAMPUS} • Manual Institucional
-            </span>
-            <span className="text-xs font-bold text-sky-900 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
-              Guía Formativa • No muta registros del sistema institucional
-            </span>
-          </div>
-          <h2
-            id="vivoduoc-view-title"
-            {...getVoiceProps(`Guía y Manual de Botones de Experiencia Vivo para Duoc UC ${DEFAULT_CAMPUS}`)}
-            className="text-2xl sm:text-3xl font-black tracking-tight text-brand-navy"
-          >
-            Guía y Manual de Botones de Experiencia Vivo
-          </h2>
-          <p className="text-xs sm:text-sm text-neutral-700 font-medium mt-1.5 max-w-2xl leading-relaxed">
-            Conoce con exactitud qué realiza cada botón del portal oficial de Duoc UC - {DEFAULT_CAMPUS}, dónde encontrarlo en tu menú de alumno y cómo realizar tus trámites académicos sin contratiempos.
-          </p>
-        </div>
+    <section aria-labelledby="vivoduoc-view-title" className="space-y-8 w-full max-w-none">
+      {/* 1. Banda Hero Estandarizada con Degradado Metalizado Duoc */}
+      <header className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[216px] lg:min-h-[228px] flex flex-col justify-center px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
+        <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-        <div className="shrink-0">
-          <a
-            href="https://experienciavivo.duoc.cl"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Abrir portal oficial Experiencia Vivo Duoc (abre en nueva pestaña)"
-            {...getVoiceProps('Ir a Experiencia Vivo Duoc')}
-            className="min-h-[44px] px-5 py-2.5 bg-brand-navy hover:bg-brand-navyDark text-white rounded-xl font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-xs transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C] focus-visible:ring-offset-2"
-          >
-            <span>Ir a Experiencia Vivo</span>
-            <ExternalLink className="w-4 h-4 text-brand-gold" aria-hidden="true" />
-          </a>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2.5 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-slate-200">
+                Experiencia Vivo Duoc — {DEFAULT_CAMPUS} • Guía formativa
+              </span>
+            </div>
+            <h2
+              id="vivoduoc-view-title"
+              {...getVoiceProps(`Guía y Manual de Botones de Experiencia Vivo para Duoc UC ${DEFAULT_CAMPUS}`)}
+              className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight"
+            >
+              Guía y Manual de Botones de Experiencia Vivo
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed font-normal">
+              Conoce con exactitud qué realiza cada botón del portal oficial de Duoc UC - {DEFAULT_CAMPUS}, dónde encontrarlo en tu menú de alumno y cómo realizar tus trámites académicos sin contratiempos.
+            </p>
+          </div>
+
+          <div className="shrink-0">
+            <a
+              href="https://experienciavivo.duoc.cl"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Abrir portal oficial Experiencia Vivo Duoc (abre en nueva pestaña)"
+              {...getVoiceProps('Ir a Experiencia Vivo Duoc')}
+              className="min-h-[44px] px-5 py-2.5 bg-[#FFB800] hover:bg-[#E6A500] text-[#001B2E] rounded-xl font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-xs transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+            >
+              <span>Ir a Experiencia Vivo</span>
+              <span className="sr-only"> (abre en nueva pestaña)</span>
+            </a>
+          </div>
         </div>
       </header>
 
@@ -357,11 +358,12 @@ export const VivoDuocSummaryView = () => {
                 href={activeService.link}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`${activeService.btnText} (abre en nueva pestaña)`}
                 {...getVoiceProps(activeService.btnText)}
                 className="min-h-[44px] px-5 py-2.5 bg-brand-navy hover:bg-blue-950 text-white font-black text-xs sm:text-sm rounded-xl inline-flex items-center gap-2 shadow-xs transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C]"
               >
                 <span>{activeService.btnText}</span>
-                <ExternalLink className="w-4 h-4 text-brand-gold" aria-hidden="true" />
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
             </div>
           </article>
@@ -387,11 +389,12 @@ export const VivoDuocSummaryView = () => {
             href="https://www.youtube.com/watch?v=lQUsG0XCyRg"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="Ver tutorial oficial de Experiencia Vivo en YouTube (abre en nueva pestaña)"
             {...getVoiceProps('Ver tutorial de Experiencia Vivo en YouTube')}
             className="min-h-[44px] px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold text-xs rounded-lg inline-flex items-center gap-1.5 self-start sm:self-auto transition-colors"
           >
             <span>Ver en YouTube</span>
-            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="sr-only"> (abre en nueva pestaña)</span>
           </a>
         </header>
 

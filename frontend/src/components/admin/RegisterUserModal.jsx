@@ -927,8 +927,8 @@ export const RegisterUserModal = ({
       >
         <div className="flex items-start justify-between border-b border-slate-100 pb-3">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#002B49] bg-slate-100 px-2.5 py-0.5 rounded-full inline-block mb-1">
-              Registro Institucional Oficial • Duoc UC - {defaultCampus}
+            <span className="text-xs font-medium text-slate-600 block mb-0.5">
+              Registro institucional — Duoc UC {defaultCampus}
             </span>
             <h3 id="create-modal-title" className="text-xl font-bold text-slate-900">
               {isCoordinator
@@ -1283,7 +1283,7 @@ export const RegisterUserModal = ({
           <div className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-2xl space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#002B49]">
               <Shield className="w-4 h-4 text-[#002B49] shrink-0" aria-hidden="true" />
-              <span>Protección de Datos Personales • Ley N° 21.719</span>
+              <span>Protección de Datos Personales — Ley N° 21.719</span>
             </div>
             <p className="text-[11px] text-slate-600 font-normal leading-relaxed">
               Al registrar este usuario, se aplica automáticamente el tratamiento institucional

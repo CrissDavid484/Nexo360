@@ -3,7 +3,7 @@ import { useAccessibility } from '../../context/AccessibilityContext';
 
 const variantStyles = {
   primary: 'bg-brand-navy hover:bg-brand-navyDark text-white border-brand-navy',
-  secondary: 'bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border-neutral-300',
+  secondary: 'bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border-neutral-200',
   outline: 'bg-transparent hover:bg-neutral-100 text-brand-navy border-brand-navy',
   ghost: 'bg-transparent hover:bg-neutral-100 text-neutral-700 border-transparent',
   danger: 'bg-semantic-error-600 hover:bg-semantic-error-700 text-white border-semantic-error-600',
@@ -19,7 +19,7 @@ const sizeStyles = {
   icon: 'min-h-[44px] min-w-[44px] p-0',
 };
 
-const baseStyles = 'inline-flex items-center justify-center gap-1.5 font-semibold rounded-xl border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]';
+const baseStyles = 'inline-flex items-center justify-center gap-1.5 font-semibold rounded-xl border transition-all duration-180 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]';
 
 export const Button = React.forwardRef(
   ({

@@ -4,13 +4,10 @@ import { api } from '@services/api';
 import { useAccessibility } from '@context/AccessibilityContext';
 import { useAuth } from '@context/AuthContext';
 import { ADMIN_THEME } from '@components/admin/adminTheme';
-import { Card } from '@components/ui/Card';
-import { Badge } from '@components/ui/Badge';
 import { Button } from '@components/ui/Button';
 import { Input } from '@components/ui/Input';
 import { Select } from '@components/ui/Select';
 import { Table } from '@components/ui/Table';
-import { Modal } from '@components/ui/Modal';
 
 const ACTION_LABELS = {
   student_registered_by_admin: 'Usuario Registrado',
@@ -135,7 +132,7 @@ export const AuditLog = ({ isAdmin, getVoiceProps, announce }) => {
 
   const columns = [
     { field: 'createdAt', header: 'Fecha y Hora', render: (v) => formatDate(v) },
-    { field: 'action', header: 'Acción', render: (v) => <Badge variant="default" size="sm">{ACTION_LABELS[v] || v}</Badge> },
+    { field: 'action', header: 'Acción', render: (v) => <span className="font-medium text-slate-900">{ACTION_LABELS[v] || v}</span> },
     { field: 'userName', header: 'Actor', render: (v) => v || 'Sistema' },
     { field: 'userEmail', header: 'Correo Actor' },
     { field: 'details', header: 'Detalles' },
@@ -291,7 +288,7 @@ export const AuditLog = ({ isAdmin, getVoiceProps, announce }) => {
       {loading ? (
         <div className="p-12 text-center text-neutral-400 font-bold space-y-2"><span className="animate-spin inline-block w-6 h-6 border-2 border-brand-navy border-t-transparent rounded-full" aria-hidden="true" /><span>Cargando bitácora de auditoría...</span></div>
       ) : logs.length === 0 ? (
-        <Card variant="filled" padding="lg" className="text-center">No se encontraron registros de auditoría con los filtros seleccionados.</Card>
+        <div className="py-8 text-left text-sm text-slate-600 border-y border-slate-200">No se encontraron registros de auditoría con los filtros seleccionados.</div>
       ) : (
         <div className="space-y-4">
           <Table columns={columns} data={logs} striped hoverable compact emptyMessage="Sin registros" />

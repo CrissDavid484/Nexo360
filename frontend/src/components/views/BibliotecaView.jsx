@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  ExternalLink,
   Calendar,
   Clock,
   CheckCircle2,
@@ -216,83 +215,82 @@ export const BibliotecaView = () => {
   const currentAccessibleUrl = getLibCalAccessibleUrl(currentCategory.gid);
 
   return (
-    <section aria-labelledby="biblioteca-view-title" className="space-y-6 w-full max-w-none overflow-x-clip">
-      {/* 1. Encabezado Oficial con Acceso a Rutas Oficiales LibCal */}
-      <div className="bg-neutral-0 px-6 sm:px-8 py-6 rounded-3xl flex flex-col lg:flex-row lg:items-center justify-between gap-5 border border-neutral-200/90 shadow-xs">
-        <div className="space-y-1.5 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-brand-navy bg-neutral-100 px-3 py-1 rounded-full border border-neutral-200/80">
-              Bibliotecas Duoc UC • {DEFAULT_CAMPUS}
-            </span>
-            <span className="text-xs font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-300">
-              Simulador de Práctica Formativa • No es Reserva Oficial
-            </span>
-            <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-              Espacios Disponibles
-            </span>
+    <section aria-labelledby="biblioteca-view-title" className="space-y-8 w-full max-w-none">
+      {/* 1. Banda Hero Estandarizada con Degradado Metalizado Duoc */}
+      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[216px] lg:min-h-[228px] flex flex-col justify-center px-6 py-7 lg:px-8 lg:py-8 text-white overflow-hidden">
+        <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
+              <p className="text-xs font-semibold text-slate-200">
+                Bibliotecas Duoc UC — {DEFAULT_CAMPUS}
+              </p>
+            </div>
+
+            <h2
+              id="biblioteca-view-title"
+              {...getVoiceProps(`Reserva de salas de estudio y lentes VR en Duoc UC ${DEFAULT_CAMPUS}`)}
+              className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight"
+            >
+              Reserva de salas de estudio y lentes VR
+            </h2>
+
+            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal">
+              Entorno interactivo de práctica formativa para <strong className="text-white">Duoc UC - {DEFAULT_CAMPUS}</strong>. Permite ejercitar la selección de bloques horarios y validación de check-in sin alterar el sistema de inventario oficial. Para reservas vinculantes, accede directamente a LibCal.
+            </p>
+
+            <div
+              role="note"
+              aria-label="Aviso legal de simulación formativa de biblioteca"
+              className="p-3.5 rounded-xl border border-white/15 bg-white/10 text-slate-100 text-xs font-medium flex items-start gap-2.5"
+            >
+              <Info className="w-4 h-4 text-[#FFB800] shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                <strong className="text-white">Simulación formativa — No vinculante con Springshare LibCal:</strong> Las reservas reales de salas y recursos se realizan exclusivamente en el portal oficial de Bibliotecas Duoc UC.
+              </span>
+            </div>
           </div>
 
-          <h2
-            id="biblioteca-view-title"
-            {...getVoiceProps(`Reserva de salas de estudio y lentes VR en Duoc UC ${DEFAULT_CAMPUS}`)}
-            className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900"
-          >
-            Reserva de salas de estudio y lentes VR
-          </h2>
+          {/* Botones directos a las rutas oficiales de Duoc UC */}
+          <div className="shrink-0 flex flex-wrap items-center gap-2.5">
+            <a
+              href={LIBCAL_ALAMEDA_CONFIG.urls.alamedaSpaces}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Abrir portal oficial de reserva de espacios en Biblioteca Alameda (nueva pestaña)"
+              {...getVoiceProps('Ir a Portal Oficial de Reserva Alameda')}
+              className="min-h-[44px] px-4 py-2.5 bg-[#FFB800] hover:bg-[#E6A500] text-[#001B2E] rounded-xl font-bold text-xs flex items-center gap-2 shadow-xs transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+            >
+              <span>Portal Oficial Alameda</span>
+              <span className="sr-only"> (abre en nueva pestaña)</span>
+            </a>
 
-          <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed font-normal">
-            Entorno interactivo de práctica formativa para <strong>Duoc UC - {DEFAULT_CAMPUS}</strong>. Permite ejercitar la selección de bloques horarios y validación de check-in sin alterar el sistema de inventario oficial. Para reservas vinculantes, accede directamente a LibCal mediante los accesos oficiales contiguos.
-          </p>
+            <a
+              href={currentAccessibleUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Abrir versión accesible oficial para ${currentCategory.name} (nueva pestaña)`}
+              {...getVoiceProps(`Abrir versión accesible oficial para ${currentCategory.name}`)}
+              className="min-h-[44px] px-4 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl font-semibold text-xs flex items-center gap-2 border border-white/20 transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+            >
+              <span>Modo Accesible Oficial</span>
+              <span className="sr-only"> (abre en nueva pestaña)</span>
+            </a>
 
-          <div
-            role="note"
-            aria-label="Aviso legal de simulación formativa de biblioteca"
-            className="p-3.5 rounded-2xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-medium flex items-center gap-2.5 shadow-xs mt-2"
-          >
-            <span className="w-4 h-4 text-amber-700 font-bold shrink-0">ℹ</span>
-            <span>
-              <strong>Simulación formativa de reserva — No vinculante con Springshare LibCal:</strong> Las reservas reales de salas y recursos se realizan exclusivamente en el portal oficial de Bibliotecas Duoc UC.
-            </span>
+            <a
+              href={LIBCAL_ALAMEDA_CONFIG.urls.checkin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Abrir pantalla oficial de ingreso y check-in (nueva pestaña)"
+              {...getVoiceProps('Abrir pantalla oficial de Check-in')}
+              className="min-h-[44px] px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xs flex items-center gap-2 shadow-xs transition-all motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#FFB800]"
+            >
+              <LogIn className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
+              <span>Check-in Oficial</span>
+            </a>
           </div>
-        </div>
-
-        {/* Botones directos a las rutas oficiales de Duoc UC */}
-        <div className="shrink-0 flex flex-wrap items-center gap-2.5">
-          <a
-            href={LIBCAL_ALAMEDA_CONFIG.urls.alamedaSpaces}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Abrir portal oficial de reserva de espacios en Biblioteca Alameda (nueva pestaña)"
-            {...getVoiceProps('Ir a Portal Oficial de Reserva Alameda')}
-            className="min-h-[44px] px-4 py-2 bg-brand-navy hover:bg-brand-navyDark text-white rounded-xl font-bold text-xs flex items-center gap-2 shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy"
-          >
-            <span>Portal Oficial Alameda</span>
-            <ExternalLink className="w-4 h-4 text-brand-gold shrink-0" aria-hidden="true" />
-          </a>
-
-          <a
-            href={currentAccessibleUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Abrir versión accesible oficial para ${currentCategory.name} (nueva pestaña)`}
-            {...getVoiceProps(`Abrir versión accesible oficial para ${currentCategory.name}`)}
-            className="min-h-[44px] px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-xl font-bold text-xs flex items-center gap-2 border border-slate-300 transition-all active:scale-[0.98]"
-          >
-            <span>Modo Accesible Oficial</span>
-            <ExternalLink className="w-3.5 h-3.5 text-neutral-600 shrink-0" aria-hidden="true" />
-          </a>
-
-          <a
-            href={LIBCAL_ALAMEDA_CONFIG.urls.checkin}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Abrir pantalla oficial de ingreso y check-in (nueva pestaña)"
-            {...getVoiceProps('Abrir pantalla oficial de Check-in')}
-            className="min-h-[44px] px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-xs flex items-center gap-2 shadow-xs transition-all active:scale-[0.98]"
-          >
-            <LogIn className="w-4 h-4 text-emerald-200 shrink-0" aria-hidden="true" />
-            <span>Check-in Oficial</span>
-          </a>
         </div>
       </div>
 
@@ -355,7 +353,7 @@ export const BibliotecaView = () => {
               className="min-h-[38px] px-3.5 py-1.5 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border border-neutral-200"
             >
               <span>Ver en YouTube</span>
-              <ExternalLink className="w-3.5 h-3.5 text-neutral-400" aria-hidden="true" />
+              <span className="sr-only"> (abre en nueva pestaña)</span>
             </a>
           </div>
         </div>
@@ -383,108 +381,53 @@ export const BibliotecaView = () => {
             </p>
           </div>
 
-          {/* 4 Pasos */}
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Paso 1 */}
-            <div
-              {...getVoiceProps(
-                'Paso 1: Elige Salas de estudio o Lentes VR según lo que requieras para tu jornada en Sede Alameda.'
-              )}
-              className="p-4 bg-neutral-50/70 border border-neutral-200/80 rounded-2xl flex flex-col justify-between hover:bg-neutral-50 transition-colors"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="w-7 h-7 rounded-full bg-brand-navy text-brand-gold font-bold text-xs flex items-center justify-center">
-                    1
-                  </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 bg-neutral-0 px-2 py-0.5 rounded border border-neutral-200">
-                    Recurso
-                  </span>
+          {/* 4 Pasos en lista numerada limpia y plana con divisores */}
+          <ol className="lg:col-span-6 border border-slate-200 rounded-xl bg-white divide-y divide-slate-200 overflow-hidden">
+            {[
+              {
+                num: '01',
+                title: 'Salas de estudio o Lentes VR',
+                desc: 'Selecciona la categoría: Salas de estudio 1 a 4 o visores de Realidad Virtual.',
+                voice: 'Paso 1: Elige Salas de estudio o Lentes VR según lo que requieras para tu jornada en Sede Alameda.',
+              },
+              {
+                num: '02',
+                title: 'Bloque de 60 minutos',
+                desc: `Elige tu sala en ${DEFAULT_CAMPUS} y el bloque horario disponible (50 minutos de uso + 10 de recambio).`,
+                voice: `Paso 2: En Duoc UC ${DEFAULT_CAMPUS}, selecciona la sala y el bloque disponible de 60 minutos.`,
+              },
+              {
+                num: '03',
+                title: 'Correo y código oficial',
+                desc: 'Recibirás en tu correo institucional tu código alfanumérico corto (ej. 2VF) para el ingreso.',
+                voice: 'Paso 3: Confirma con tu correo institucional. Recibirás tu código de reserva alfanumérico como 2VF.',
+              },
+              {
+                num: '04',
+                title: 'Check-in obligatorio',
+                desc: 'Al llegar al espacio, pulsa Check-in e ingresa tu código de ingreso. Tienes hasta 15 min de tolerancia.',
+                voice: 'Paso 4: Registra tu Check-in al llegar a Sede Alameda antes de 15 minutos para que la sala no se libere automáticamente.',
+              },
+            ].map((step) => (
+              <li
+                key={step.num}
+                {...getVoiceProps(step.voice)}
+                className="p-4 sm:px-5 flex items-start gap-4 hover:bg-[#F7F8FA] transition-colors motion-reduce:transition-none"
+              >
+                <span className="font-mono text-xs font-bold text-[#002B49] bg-slate-100 border border-slate-200 px-2 py-1 rounded-md shrink-0 mt-0.5">
+                  {step.num}
+                </span>
+                <div className="min-w-0">
+                  <h4 className="font-bold text-slate-900 text-sm mb-0.5">
+                    {step.title}
+                  </h4>
+                  <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                    {step.desc}
+                  </p>
                 </div>
-                <h4 className="font-bold text-neutral-900 text-sm mb-1">
-                  Salas de estudio o Lentes VR
-                </h4>
-                <p className="text-xs text-neutral-600 leading-relaxed font-normal">
-                  Selecciona la categoría: Salas de estudio 1 a 4 o visores de Realidad Virtual.
-                </p>
-              </div>
-            </div>
-
-            {/* Paso 2 */}
-            <div
-              {...getVoiceProps(
-                `Paso 2: En Duoc UC ${DEFAULT_CAMPUS}, selecciona la sala y el bloque disponible de 60 minutos.`
-              )}
-              className="p-4 bg-neutral-50/70 border border-neutral-200/80 rounded-2xl flex flex-col justify-between hover:bg-neutral-50 transition-colors"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="w-7 h-7 rounded-full bg-brand-navy text-brand-gold font-bold text-xs flex items-center justify-center">
-                    2
-                  </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                    {DEFAULT_CAMPUS}
-                  </span>
-                </div>
-                <h4 className="font-bold text-neutral-900 text-sm mb-1">
-                  Bloque de 60 minutos
-                </h4>
-                <p className="text-xs text-neutral-600 leading-relaxed font-normal">
-                  Elige tu sala y bloque horario disponible (50 minutos de uso + 10 de recambio).
-                </p>
-              </div>
-            </div>
-
-            {/* Paso 3 */}
-            <div
-              {...getVoiceProps(
-                'Paso 3: Confirma con tu correo institucional. Recibirás tu código de reserva alfanumérico como 2VF.'
-              )}
-              className="p-4 bg-neutral-50/70 border border-neutral-200/80 rounded-2xl flex flex-col justify-between hover:bg-neutral-50 transition-colors"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="w-7 h-7 rounded-full bg-brand-navy text-brand-gold font-bold text-xs flex items-center justify-center">
-                    3
-                  </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 bg-neutral-0 px-2 py-0.5 rounded border border-neutral-200">
-                    Código 2VF
-                  </span>
-                </div>
-                <h4 className="font-bold text-neutral-900 text-sm mb-1">
-                  Correo y código oficial
-                </h4>
-                <p className="text-xs text-neutral-600 leading-relaxed font-normal">
-                  Recibirás en tu correo institucional tu código alfanumérico corto (ej. <strong>2VF</strong>) para el ingreso.
-                </p>
-              </div>
-            </div>
-
-            {/* Paso 4 */}
-            <div
-              {...getVoiceProps(
-                `Paso 4: Registra tu Check-in al llegar a Sede Alameda antes de 15 minutos para que la sala no se libere automáticamente.`
-              )}
-              className="p-4 bg-neutral-50/70 border border-neutral-200/80 rounded-2xl flex flex-col justify-between hover:bg-neutral-50 transition-colors"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="w-7 h-7 rounded-full bg-brand-navy text-brand-gold font-bold text-xs flex items-center justify-center">
-                    4
-                  </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                    15 Minutos
-                  </span>
-                </div>
-                <h4 className="font-bold text-neutral-900 text-sm mb-1">
-                  Check-in obligatorio
-                </h4>
-                <p className="text-xs text-neutral-600 leading-relaxed font-normal">
-                  Al llegar al espacio, pulsa Check-in e ingresa tu código de ingreso. Tienes hasta 15 min de tolerancia.
-                </p>
-              </div>
-            </div>
-          </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </article>
 
@@ -998,7 +941,7 @@ export const BibliotecaView = () => {
                 >
                   <LogIn className="w-4 h-4 text-emerald-400" />
                   <span>Check-in Oficial</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="sr-only"> (abre en nueva pestaña)</span>
                 </a>
               </div>
 
@@ -1153,8 +1096,8 @@ export const BibliotecaView = () => {
                     {...getVoiceProps('Copiar código e ir a pantalla oficial de Check-in')}
                     className="w-full min-h-[46px] px-6 py-2.5 bg-brand-navy hover:bg-brand-navyDark text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
                   >
-                    <ExternalLink className="w-4 h-4 text-brand-gold" />
                     <span>Copiar e ir a Check-in Oficial</span>
+                    <span className="sr-only"> (abre en nueva pestaña)</span>
                   </a>
                 </div>
               </form>
@@ -1191,7 +1134,7 @@ export const BibliotecaView = () => {
                   className="text-xs font-bold text-brand-navy hover:underline inline-flex items-center gap-1"
                 >
                   <span>Gestionar reservas en Portal Alameda</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <span className="sr-only"> (abre en nueva pestaña)</span>
                 </a>
               </div>
             </div>

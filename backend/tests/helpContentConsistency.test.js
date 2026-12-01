@@ -22,30 +22,10 @@
 
 const { test, describe, before } = require('node:test');
 const assert = require('node:assert/strict');
-const jwt = require('jsonwebtoken');
 const app = require('../server');
 const helpContentService = require('../services/helpContentService');
 const authService = require('../services/authService');
-
-const JWT_SECRET = process.env.JWT_SECRET || 'nexo360_duoc_paedis_secret_key_wcag_2026';
-
-function generateTestToken(user) {
-  return jwt.sign(
-    {
-      id: user.id || 'admin_test_id',
-      email: user.email,
-      role: user.role,
-      permissions: user.permissions || [],
-      tokenVersion: 0,
-    },
-    JWT_SECRET,
-    {
-      expiresIn: '1h',
-      issuer: 'nexo360-api',
-      audience: 'nexo360-client',
-    }
-  );
-}
+const { createHttpCallMock, generateTestToken, JWT_SECRET } = require('./testHelper');
 
 const ADMIN_USER = {
   id: 'admin_consistency_01',
@@ -53,8 +33,6 @@ const ADMIN_USER = {
   role: 'admin',
   permissions: ['manage_help_content', 'full_access'],
 };
-
-const { createHttpCallMock } = require('./testHelper');
 
 describe('Fase 5: Consistencia Editorial, Semántica de Resultados y Eliminación de Fallbacks', () => {
   const { getResponse } = createHttpCallMock(app);

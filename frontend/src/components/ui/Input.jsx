@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAccessibility } from '../../context/AccessibilityContext';
 
-const baseStyles = 'w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-neutral-300 rounded-xl text-sm font-medium text-neutral-900 placeholder-neutral-400 transition-all duration-200';
+const baseStyles = 'w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-neutral-300 rounded-xl text-sm font-medium text-neutral-900 placeholder-neutral-400 transition-all duration-180';
 const focusStyles = 'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold focus-visible:border-brand-navy';
 const disabledStyles = 'disabled:bg-neutral-100 disabled:text-neutral-500 disabled:border-neutral-200 disabled:cursor-not-allowed';
 const errorStyles = 'border-semantic-error-500 focus-visible:ring-semantic-error-200';

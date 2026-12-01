@@ -11,9 +11,9 @@ const entraIdAdapter = require('../services/adapters/entraIdAdapter');
 const authService = require('../services/authService');
 const UserProfile = require('../models/UserProfile');
 const { getJwtSecret, resolveUserFromHeader } = require('../middleware/authMiddleware');
-const { request, setBaseUrl } = require('./testHelper');
+const { request, createTestServer } = require('./testHelper');
 
-let server;
+let testServer;
 
 function generateRsaKeyPairAndJwk(kid = 'test-entra-key-1') {
   const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
@@ -64,19 +64,12 @@ function withEnv(vars, fn) {
 
 describe('Bloque 1 — Hardening de Seguridad y Autenticación P0 (Nexo360)', () => {
   before(async () => {
-    await new Promise((resolve) => {
-      server = http.createServer(app);
-      server.listen(0, '127.0.0.1', () => {
-        const { port } = server.address();
-        setBaseUrl(`http://127.0.0.1:${port}`);
-        resolve();
-      });
-    });
+    testServer = await createTestServer(app);
   });
 
   after(async () => {
-    if (server) {
-      await new Promise((resolve) => server.close(resolve));
+    if (testServer) {
+      await testServer.close();
     }
   });
 

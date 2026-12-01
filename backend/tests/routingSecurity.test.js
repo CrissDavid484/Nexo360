@@ -37,18 +37,18 @@ describe('Task 7: Enrutamiento Real, Persistencia al Recargar F5 y Seguridad por
       '/panel-admin',
     ];
 
-    const PATH_TO_TAB = {
-      '/centro-de-ayuda': 'centro-ayuda',
-      '/toma-ramos': 'toma-ramos',
-      '/simulador': 'toma-ramos',
-      '/biblioteca': 'biblioteca',
-      '/vivo-duoc': 'vivo-duoc',
-      '/soporte': 'tickets',
-      '/tickets': 'tickets',
-      '/perfil': 'perfil',
-      '/panel-admin': 'admin-panel',
-      '/admin-panel': 'admin-panel',
-    };
+    const PATH_TO_TAB = Object.fromEntries([
+      ['/centro-de-ayuda', 'centro-ayuda'],
+      ['/toma-ramos', 'toma-ramos'],
+      ['/simulador', 'toma-ramos'],
+      ['/biblioteca', 'biblioteca'],
+      ['/vivo-duoc', 'vivo-duoc'],
+      ['/soporte', 'tickets'],
+      ['/tickets', 'tickets'],
+      ['/perfil', 'perfil'],
+      ['/panel-admin', 'admin-panel'],
+      ['/admin-panel', 'admin-panel'],
+    ]);
 
     REQUIRED_PATHS.forEach((path) => {
       assert.ok(PATH_TO_TAB[path], `El path institucional ${path} debe estar definido y mapeado.`);

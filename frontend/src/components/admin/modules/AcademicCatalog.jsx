@@ -10,7 +10,6 @@ import {
   getCatalogItemSubtitle,
 } from '@utils/studentUtils';
 import { ADMIN_THEME } from '@components/admin/adminTheme';
-import { Card } from '@components/ui/Card';
 import { Button } from '@components/ui/Button';
 import { Input } from '@components/ui/Input';
 
@@ -184,16 +183,13 @@ function CatalogCrudCard({
 
   return (
     <div className={`${ADMIN_THEME.cardSurface} space-y-4`}>
-      <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-        <div className="flex items-center gap-2">
-          <Building2 className="w-5 h-5 text-brand-navy" aria-hidden="true" />
-          <h3 className={ADMIN_THEME.sectionTitle}>{cfg.title} ({totalCount})</h3>
-        </div>
-        <span className={`${ADMIN_THEME.metaText} bg-neutral-100 px-2.5 py-1 rounded-full border border-neutral-200`}>Orden Alfabético</span>
+      <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 className={ADMIN_THEME.sectionTitle}>{cfg.title} ({totalCount})</h3>
+        <span className={ADMIN_THEME.metaText}>Orden alfabético</span>
       </div>
 
       {canEdit ? (
-        <form onSubmit={onAddSubmit} className="space-y-2.5 bg-neutral-50/80 p-3 rounded-2xl border border-neutral-200">
+        <form onSubmit={onAddSubmit} className="space-y-2.5 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
           {kind === 'careers' ? (
             <div className="space-y-2">
               <div className="flex flex-col sm:flex-row gap-2">
@@ -592,14 +588,10 @@ export const AcademicCatalog = ({
 
   return (
     <section aria-labelledby="academic-catalog-title" className="space-y-6 animate-fade-in-up">
-      <Card variant="outlined" padding="lg" className="rounded-2xl p-5 sm:p-6 space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-brand-navy bg-blue-100 border border-blue-200">
-          <Building2 className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
-          <span>Gestión Dinámica de Sedes y Carreras Duoc UC</span>
-        </div>
+      <div className={`${ADMIN_THEME.cardSurface} space-y-1.5`}>
         <h2 id="academic-catalog-title" className={ADMIN_THEME.moduleTitle}>Administración de Carreras y Sedes Oficiales Duoc UC</h2>
         <p className={ADMIN_THEME.moduleSubtitle}>Agrega, edita y gestiona carreras y sedes oficiales de Duoc UC. Toda modificación espera confirmación del servidor antes de aplicarse.</p>
-      </Card>
+      </div>
 
       {statusFeedback && (
         <div

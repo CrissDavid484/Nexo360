@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import {
-  FileSpreadsheet,
   Trash2,
   Search,
   X,
@@ -9,7 +8,6 @@ import {
   Upload,
   AlertTriangle,
   CheckCircle2,
-  CalendarDays,
   FileText,
 } from 'lucide-react';
 import { api } from '@services/api';
@@ -19,7 +17,6 @@ import { invalidateAcademicWeekCache } from '@components/common/AcademicWeekBadg
 import { ImportDryRunPreview } from '../ImportDryRunPreview';
 import { CoursesCatalogTable } from '../CoursesCatalogTable';
 import { parseCSV, normalizeCourseRows } from '@utils/csvParser';
-import { Card } from '@components/ui/Card';
 import { Button } from '@components/ui/Button';
 import { Input } from '@components/ui/Input';
 
@@ -144,13 +141,9 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
   const sem2 = activeCalendar?.semesters?.find((s) => s.semester === 2);
 
   return (
-    <Card variant="interactive" padding="lg" className="rounded-2xl p-5 sm:p-6 space-y-5">
+    <div className="pb-6 border-b border-slate-200 space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-200">
-            <CalendarDays className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
-            <span>Calendario Académico Duoc UC • MongoDB</span>
-          </div>
           <h3 className={ADMIN_THEME.sectionTitle}>Programación Oficial 2026–2027 y Semana Lectiva</h3>
           <p className={ADMIN_THEME.moduleSubtitle}>
             La Semana 0 aplica exclusivamente a estudiantes de 1° año; cursos superiores inician en Semana 1 y el conteo se reinicia al comenzar el 2° Semestre.
@@ -186,7 +179,7 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
               <p className="text-xs font-medium text-amber-800">{currentStatus.upperYearNote}</p>
             )}
           </div>
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white border border-neutral-200 text-neutral-700 self-start sm:self-center">
+          <span className="text-xs font-medium text-neutral-700 self-start sm:self-center">
             {currentStatus.calendarResolution || `Año ${currentStatus.year}`}
           </span>
         </div>
@@ -303,7 +296,7 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
                     Año {pdfPreview.calendar.year} · {pdfPreview.calendar.resolution}
                   </p>
                 </div>
-                <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-amber-200 text-amber-900">
+                <span className="text-xs font-medium text-amber-900">
                   {pdfPreview.detectedFields?.length || 0} bloques detectados
                 </span>
               </div>
@@ -311,7 +304,7 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
               {Array.isArray(pdfPreview.warnings) && pdfPreview.warnings.length > 0 && (
                 <div className="p-3 rounded-lg bg-white border border-amber-200 text-xs text-amber-900 space-y-1">
                   {pdfPreview.warnings.map((w, idx) => (
-                    <p key={idx}>• {w}</p>
+                    <p key={idx}>— {w}</p>
                   ))}
                 </div>
               )}
@@ -358,7 +351,7 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
           )}
         </div>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -618,12 +611,8 @@ function OfertaAcademicaImport({ isAdmin, getVoiceProps, announce }) {
     <section aria-labelledby="oferta-academica-import-heading" className="space-y-6 animate-fade-in-up">
       <div className={`${ADMIN_THEME.cardSurface} flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-950 border border-emerald-200">
-            <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Oferta Académica • Duoc UC - Sede Alameda</span>
-          </div>
           <h2 id="oferta-academica-import-heading" className={ADMIN_THEME.moduleTitle}>Gestión de Oferta Académica y Calendario</h2>
-          <p className={ADMIN_THEME.moduleSubtitle}>Importa la oferta académica, valida sus secciones antes de guardar, consulta los registros en base de datos y administra el Calendario Académico Duoc UC.</p>
+          <p className={ADMIN_THEME.moduleSubtitle}>Importa la oferta académica, valida sus secciones antes de guardar, consulta los registros en base de datos y administra el Calendario Académico Duoc UC — Sede Alameda.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button variant="secondary" size="sm" onClick={loadSummary} disabled={isLoading} {...getVoiceProps('Actualizar resumen del catálogo')} className="min-h-[42px] px-4 py-2">
@@ -637,19 +626,15 @@ function OfertaAcademicaImport({ isAdmin, getVoiceProps, announce }) {
         </div>
       </div>
 
-      {statusFeedback && <div role="status" aria-live="polite" {...getVoiceProps(statusFeedback.text)} className={`p-4 rounded-2xl border flex items-center justify-between gap-3 text-sm font-medium shadow-xs transition-all ${statusFeedback.type === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}`}><div className="flex items-center gap-2.5">{statusFeedback.type === 'success' ? <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true" /> : <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0" aria-hidden="true" />}<span>{statusFeedback.text}</span></div><button type="button" onClick={() => setStatusFeedback(null)} {...getVoiceProps('Cerrar notificación')} className="text-neutral-500 hover:text-neutral-900 p-1 rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold" aria-label="Cerrar notificación"><X className="w-4 h-4" /></button></div>}
+      {statusFeedback && <div role="status" aria-live="polite" {...getVoiceProps(statusFeedback.text)} className={`p-4 rounded-xl border flex items-center justify-between gap-3 text-sm font-medium transition-all ${statusFeedback.type === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}`}><div className="flex items-center gap-2.5">{statusFeedback.type === 'success' ? <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true" /> : <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0" aria-hidden="true" />}<span>{statusFeedback.text}</span></div><button type="button" onClick={() => setStatusFeedback(null)} {...getVoiceProps('Cerrar notificación')} className="text-neutral-500 hover:text-neutral-900 p-1 rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold" aria-label="Cerrar notificación"><X className="w-4 h-4" /></button></div>}
 
       <div className="space-y-6">
         {/* Calendario Académico Oficial Duoc UC (2026-2027) */}
         <AcademicCalendarManager isAdmin={isAdmin} getVoiceProps={getVoiceProps} announce={announce} />
 
         {/* Subida de archivo con previsualización */}
-        <Card variant="outlined" padding="lg" className="rounded-2xl p-5 sm:p-6 space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-brand-navy bg-blue-100 border border-blue-200">
-            <Upload className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
-            <span>Cargar Oferta Académica</span>
-          </div>
-          <h3 className={ADMIN_THEME.sectionTitle}>Previsualización antes de guardar</h3>
+        <div className="pb-6 border-b border-slate-200 space-y-4">
+          <h3 className={ADMIN_THEME.sectionTitle}>Cargar Oferta Académica y Previsualización</h3>
           <p className={ADMIN_THEME.moduleSubtitle}>Sube el archivo de oferta académica (.xml, .xlsx, .xls o .csv). El sistema validará las secciones y horarios antes de confirmar el guardado.</p>
           <div className="relative">
             <input
@@ -661,7 +646,7 @@ function OfertaAcademicaImport({ isAdmin, getVoiceProps, announce }) {
               aria-label="Seleccionar archivo de oferta académica"
               {...getVoiceProps('Seleccionar archivo de oferta académica para previsualizar')}
             />
-            <div className="p-6 rounded-2xl border-2 border-dashed border-neutral-300 text-center bg-neutral-50 hover:border-brand-navy hover:bg-white peer-focus-visible:border-brand-navy peer-focus-visible:ring-4 peer-focus-visible:ring-brand-gold transition-all">
+            <div className="p-6 rounded-xl border-2 border-dashed border-neutral-300 text-center bg-neutral-50 hover:border-brand-navy hover:bg-white peer-focus-visible:border-brand-navy peer-focus-visible:ring-4 peer-focus-visible:ring-brand-gold transition-all">
               <Upload className="w-10 h-10 text-neutral-400 mx-auto mb-2" aria-hidden="true" />
               <p className="text-sm font-semibold text-neutral-900">
                 {isImporting ? 'Procesando archivo...' : 'Arrastra y suelta tu archivo de oferta académica'}
@@ -670,18 +655,13 @@ function OfertaAcademicaImport({ isAdmin, getVoiceProps, announce }) {
               <p className={`${ADMIN_THEME.metaText} mt-2`}>El archivo se valida antes de guardar en la base de datos</p>
             </div>
           </div>
-        </Card>
+        </div>
 
         {/* Resumen y tabla real del catálogo actual */}
-        <Card variant="interactive" padding="lg" className="rounded-2xl p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className={ADMIN_THEME.sectionTitle}>Catálogo Actual en Base de Datos</h3>
-              <p className={ADMIN_THEME.metaText}>Periodo activo: {catalogSummary?.periodoActivo || '2026 - 002'}</p>
-            </div>
-            <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-              Sincronizado con MongoDB
-            </span>
+        <div className="pb-6 border-b border-slate-200 space-y-4">
+          <div>
+            <h3 className={ADMIN_THEME.sectionTitle}>Catálogo Actual en Base de Datos</h3>
+            <p className={ADMIN_THEME.metaText}>Periodo activo: {catalogSummary?.periodoActivo || '2026 - 002'}</p>
           </div>
           {isLoading ? (
             <div className="p-4 text-center text-neutral-400 font-bold">
@@ -743,18 +723,18 @@ function OfertaAcademicaImport({ isAdmin, getVoiceProps, announce }) {
                   <span>Mostrando {filteredCourses.length} asignaturas agrupadas del catálogo real</span>
                 </div>
 
-                <div className="max-h-[540px] overflow-y-auto rounded-2xl">
+                <div className="max-h-[540px] overflow-y-auto rounded-lg">
                   <CoursesCatalogTable courses={filteredCourses} />
                 </div>
               </div>
             </>
           ) : (
-            <Card variant="filled" padding="lg" className="text-center">No se pudo cargar el resumen del catálogo.</Card>
+            <div className="py-6 text-left text-sm text-slate-600">No se pudo cargar el resumen del catálogo.</div>
           )}
-        </Card>
+        </div>
 
         {/* Acciones de mantenimiento */}
-        <Card variant="outlined" padding="lg" className="rounded-2xl p-5 sm:p-6 space-y-4 border-amber-200 bg-amber-50">
+        <div className="border-l-4 border-amber-500 bg-amber-50/60 p-4 space-y-4">
           <h3 className={`${ADMIN_THEME.sectionTitle} flex items-center gap-2`}>
             <AlertTriangle className="w-5 h-5 text-amber-700" aria-hidden="true" />
             Acciones de Mantenimiento
@@ -770,7 +750,7 @@ function OfertaAcademicaImport({ isAdmin, getVoiceProps, announce }) {
               <span>Vaciar Catálogo</span>
             </Button>
           </div>
-        </Card>
+        </div>
       </div>
     </section>
   );

@@ -214,7 +214,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
   const activeSectionLabel = getSectionLabel(activeTab);
 
   return (
-    <header className="bg-white/95 backdrop-blur-md text-slate-900 sticky top-0 z-40 border-b border-slate-200/90 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] transition-colors">
+    <header className="bg-[#F7F8FA]/85 backdrop-blur-xl text-slate-900 sticky top-0 z-40 border-b border-slate-200/90 shadow-[0_1px_0_0_rgba(0,27,46,0.06)] transition-colors">
       <div className="w-full max-w-none px-4 sm:px-6 lg:px-6 xl:px-10">
         {/* ========================================================= */}
         {/* 1. MODO ESCRITORIO (>= 1024px / lg): Barra Clásica Centrada */}
@@ -247,7 +247,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
               {/* Navegación Principal */}
               <nav
                 aria-label="Secciones principales del portal"
-                className="flex flex-wrap justify-center items-center gap-1 max-w-full bg-slate-100/70 p-1 rounded-3xl border border-slate-200/70 shadow-2xs backdrop-blur-xs"
+                className="nexo-dock flex flex-wrap justify-center items-center gap-1 max-w-full bg-white/95 p-1 rounded-2xl border border-slate-200/90 shadow-[0_1px_2px_rgba(0,27,46,0.04)] backdrop-blur-xs"
               >
                 {/* Opción 1: Centro de Ayuda */}
                 <button
@@ -255,15 +255,15 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                   onClick={() => handleTabNavigation('centro-ayuda')}
                   aria-current={activeTab === 'centro-ayuda' ? 'page' : undefined}
                   {...getVoiceProps('Centro de Ayuda')}
-                  className={`min-h-[38px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
+                  className={`nexo-dock-item min-h-[38px] flex items-center gap-1.5 xl:gap-2 px-3 xl:px-4 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-180 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
                     activeTab === 'centro-ayuda'
-                      ? 'bg-[#002B49] text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
+                      ? 'bg-[#001B2E] text-white shadow-[0_2px_8px_-2px_rgba(0,27,46,0.35)]'
+                      : 'text-slate-600 hover:text-[#001B2E] hover:bg-slate-100/80'
                   }`}
                 >
                   <HelpCircle
-                    className={`w-4 h-4 shrink-0 transition-colors ${
-                      activeTab === 'centro-ayuda' ? 'text-[#FFB81C]' : 'text-slate-500'
+                    className={`w-4 h-4 shrink-0 transition-colors duration-180 ${
+                      activeTab === 'centro-ayuda' ? 'text-[#FFB800]' : 'text-slate-500'
                     }`}
                     aria-hidden="true"
                   />
@@ -271,7 +271,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                 </button>
 
                 {/* Opción 2: Menú Desplegable "Simulaciones" */}
-                <div className="relative" ref={simMenuRef}>
+                <div className={`relative ${!isSimMenuOpen ? 'nexo-dock-item' : ''}`} ref={simMenuRef}>
                   <button
                     type="button"
                     onClick={() => setIsSimMenuOpen(!isSimMenuOpen)}
@@ -282,15 +282,15 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                         ? `Simulaciones, seleccionado actualmente ${activeSimItem.label}`
                         : 'Simulaciones'
                     )}
-                    className={`min-h-[38px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
+                    className={`min-h-[38px] flex items-center gap-1.5 xl:gap-2 px-3 xl:px-4 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-180 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
                       isSimActive
-                        ? 'bg-[#002B49] text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
+                        ? 'bg-[#001B2E] text-white shadow-[0_2px_8px_-2px_rgba(0,27,46,0.35)]'
+                        : 'text-slate-600 hover:text-[#001B2E] hover:bg-slate-100/80'
                     }`}
                   >
                     <Layers
-                      className={`w-4 h-4 shrink-0 transition-colors ${
-                        isSimActive ? 'text-[#FFB81C]' : 'text-slate-500'
+                      className={`w-4 h-4 shrink-0 transition-colors duration-180 ${
+                        isSimActive ? 'text-[#FFB800]' : 'text-slate-500'
                       }`}
                       aria-hidden="true"
                     />
@@ -298,9 +298,9 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                       {isSimActive && activeSimItem ? activeSimItem.label : 'Simulaciones'}
                     </span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+                      className={`w-3.5 h-3.5 shrink-0 transition-transform duration-180 ${
                         isSimMenuOpen ? 'rotate-180' : ''
-                      } ${isSimActive ? 'text-[#FFB81C]' : 'text-slate-400'}`}
+                      } ${isSimActive ? 'text-[#FFB800]' : 'text-slate-400'}`}
                       aria-hidden="true"
                     />
                   </button>
@@ -313,11 +313,11 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                       className="absolute left-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50 animate-fade-in space-y-1"
                     >
                       <div className="px-3 py-1.5 border-b border-slate-100">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
-                          Módulos Prácticos
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                          Simulaciones formativas
                         </span>
                         <p className="text-xs text-slate-600 font-medium">
-                          Simuladores oficiales y guías interactivas
+                          Practica sin miedo a equivocarte antes del proceso oficial
                         </p>
                       </div>
 
@@ -337,15 +337,15 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                             {...getVoiceProps(`${item.label}. ${item.subtitle}`)}
                             className={`w-full min-h-[44px] flex items-start gap-3 p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
                               isCurrent
-                                ? 'bg-[#002B49] text-white shadow-2xs'
+                                ? 'bg-[#001B2E] text-white shadow-2xs'
                                 : 'hover:bg-slate-50 text-slate-800'
                             }`}
                           >
                             <div
                               className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
                                 isCurrent
-                                  ? 'bg-white/10 text-[#FFB81C]'
-                                  : 'bg-slate-100 text-slate-700'
+                                  ? 'bg-white/10 text-[#FFB800]'
+                                  : 'bg-slate-100 text-[#001B2E]'
                               }`}
                             >
                               <Icon className="w-4 h-4" aria-hidden="true" />
@@ -360,7 +360,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                                   {item.label}
                                 </span>
                                 {isCurrent && (
-                                  <Check className="w-3.5 h-3.5 text-[#FFB81C] shrink-0" />
+                                  <Check className="w-3.5 h-3.5 text-[#FFB800] shrink-0" />
                                 )}
                               </div>
                               <p
@@ -384,15 +384,15 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                   onClick={() => handleTabNavigation('tickets')}
                   aria-current={activeTab === 'tickets' ? 'page' : undefined}
                   {...getVoiceProps('Soporte técnico')}
-                  className={`min-h-[38px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
+                  className={`nexo-dock-item min-h-[38px] flex items-center gap-1.5 xl:gap-2 px-3 xl:px-4 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-180 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
                     activeTab === 'tickets'
-                      ? 'bg-[#002B49] text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
+                      ? 'bg-[#001B2E] text-white shadow-[0_2px_8px_-2px_rgba(0,27,46,0.35)]'
+                      : 'text-slate-600 hover:text-[#001B2E] hover:bg-slate-100/80'
                   }`}
                 >
                   <Laptop
-                    className={`w-4 h-4 shrink-0 transition-colors ${
-                      activeTab === 'tickets' ? 'text-[#FFB81C]' : 'text-slate-500'
+                    className={`w-4 h-4 shrink-0 transition-colors duration-180 ${
+                      activeTab === 'tickets' ? 'text-[#FFB800]' : 'text-slate-500'
                     }`}
                     aria-hidden="true"
                   />
@@ -411,10 +411,10 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                   aria-haspopup="menu"
                   aria-expanded={isUserMenuOpen}
                   {...getVoiceProps(`Menú de cuenta de ${displayName}. Rol ${roleLabel}`)}
-                  className={`min-h-[40px] flex items-center gap-2 xl:gap-2.5 pl-1.5 pr-2.5 xl:pr-3 py-1 rounded-full border transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2 ${
+                  className={`min-h-[40px] flex items-center gap-2 xl:gap-2.5 pl-1.5 pr-2.5 xl:pr-3 py-1 rounded-xl border transition-all duration-180 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2 ${
                     isUserMenuOpen || activeTab === 'perfil' || activeTab === 'admin-panel'
-                      ? 'bg-slate-100/90 border-slate-300 shadow-2xs'
-                      : 'bg-white hover:bg-slate-50 border-slate-200 shadow-2xs hover:border-slate-300'
+                      ? 'bg-slate-100/90 border-[#002B49]/40 shadow-2xs'
+                      : 'bg-white hover:bg-slate-50 border-slate-200/90 hover:border-[#002B49]/40 shadow-2xs'
                   }`}
                   aria-label="Abrir menú de usuario y cuenta"
                 >
@@ -423,11 +423,11 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                     <img
                       src={user.photo}
                       alt=""
-                      className="w-7 h-7 rounded-full object-cover border border-slate-200 shrink-0"
+                      className="w-7 h-7 rounded-lg object-cover border border-slate-200 shrink-0"
                     />
                   ) : (
                     <div
-                      className="w-7 h-7 rounded-full bg-[#002B49] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs"
+                      className="w-7 h-7 rounded-lg bg-[#001B2E] text-[#FFB800] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs"
                       aria-hidden="true"
                     >
                       {displayName.charAt(0).toUpperCase()}
@@ -467,7 +467,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                   <div
                     role="menu"
                     aria-label="Menú de cuenta y accesos"
-                    className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50 animate-fade-in space-y-1.5"
+                    className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-neutral-200 p-2 z-50 animate-fade-in space-y-1.5"
                   >
                     {/* Tarjeta de Resumen de Usuario */}
                     <div className="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-100">
@@ -588,7 +588,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                 type="button"
                 onClick={logout}
                 {...getVoiceProps('Cerrar sesión')}
-                className="nexo-logout-btn min-h-[38px] flex items-center justify-center gap-1.5 px-3 xl:px-3.5 py-1.5 rounded-full text-xs font-bold text-rose-700 hover:text-rose-800 bg-rose-50/80 hover:bg-rose-100/90 border border-rose-200/80 transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 whitespace-nowrap shrink-0"
+                className="nexo-logout-btn min-h-[38px] flex items-center justify-center gap-1.5 px-3 xl:px-3.5 py-1.5 rounded-xl text-xs font-bold text-rose-700 hover:text-rose-800 bg-rose-50/80 hover:bg-rose-100/90 border border-rose-200/80 transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 whitespace-nowrap shrink-0"
                 aria-label="Cerrar sesión"
               >
                 <LogOut className="w-3.5 h-3.5 text-rose-700 shrink-0" aria-hidden="true" />
@@ -692,7 +692,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
               ref={mobileDropdownRef}
               role="menu"
               aria-label="Menú principal de navegación"
-              className="absolute top-full left-0 right-0 sm:left-auto sm:right-0 sm:w-[380px] mt-1.5 bg-white rounded-2xl shadow-2xl border border-slate-200/90 max-h-[calc(100vh-76px)] overflow-hidden flex flex-col z-50 animate-fade-in"
+              className="absolute top-full left-0 right-0 sm:left-auto sm:right-0 sm:w-[380px] mt-1.5 bg-white rounded-2xl shadow-2xl border border-neutral-200/90 max-h-[calc(100vh-76px)] overflow-hidden flex flex-col z-50 animate-fade-in"
             >
               {/* Cabecera Compacta del Usuario */}
               <div className="p-3 bg-slate-50/90 border-b border-slate-100 space-y-2 shrink-0">
@@ -751,7 +751,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                     className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
                       activeTab === 'centro-ayuda'
                         ? 'bg-[#002B49] text-white shadow-xs font-bold'
-                        : 'hover:bg-slate-50 text-slate-800'
+                        : 'hover:bg-neutral-50 text-neutral-800'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -823,7 +823,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                             className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 p-2 rounded-lg text-left transition-colors cursor-pointer ${
                               isCurrent
                                 ? 'bg-[#002B49] text-white shadow-2xs font-bold'
-                                : 'hover:bg-white text-slate-800'
+                                : 'hover:bg-neutral-50 text-neutral-800'
                             }`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
@@ -831,7 +831,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                                 className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 ${
                                   isCurrent
                                     ? 'bg-white/10 text-[#FFB81C]'
-                                    : 'bg-white text-slate-700 border border-slate-200/70'
+                                    : 'bg-white text-neutral-700 border border-neutral-200/70'
                                 }`}
                               >
                                 <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -879,7 +879,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                     className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
                       activeTab === 'tickets'
                         ? 'bg-[#002B49] text-white shadow-xs font-bold'
-                        : 'hover:bg-slate-50 text-slate-800'
+                        : 'hover:bg-neutral-50 text-neutral-800'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -918,7 +918,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                     className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
                       activeTab === 'perfil'
                         ? 'bg-[#002B49] text-white shadow-xs font-bold'
-                        : 'hover:bg-slate-50 text-slate-800'
+                        : 'hover:bg-neutral-50 text-neutral-800'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -1013,7 +1013,7 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
                   <span>Cerrar sesión</span>
                 </button>
                 <p className="text-[10px] text-slate-400 text-center font-medium">
-                  Nexo360 • {displayCampus}
+                  Nexo360 — {displayCampus}
                 </p>
               </div>
             </div>
