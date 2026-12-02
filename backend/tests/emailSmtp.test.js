@@ -127,6 +127,16 @@ function decodeHtmlPart(rawData = '') {
   return Buffer.from(b64Block.replace(/\r?\n/g, ''), 'base64').toString('utf8');
 }
 
+function decodeTextPart(rawData = '') {
+  const afterTextType = rawData.split('Content-Type: text/plain; charset=UTF-8')[1] || '';
+  const bodyStart = afterTextType.indexOf('\r\n\r\n');
+  if (bodyStart === -1) return '';
+  const afterHeader = afterTextType.slice(bodyStart + 4);
+  const boundaryIdx = afterHeader.indexOf('\r\n--nexo360_');
+  const b64Block = boundaryIdx !== -1 ? afterHeader.slice(0, boundaryIdx) : afterHeader;
+  return Buffer.from(b64Block.replace(/\r?\n/g, ''), 'base64').toString('utf8');
+}
+
 test('MAIL_FROM tiene precedencia sobre SMTP_FROM en SmtpAdapter y buildSmtpConfig', async () => {
   await withEnv(
     {
@@ -250,12 +260,21 @@ test('emailService -> smtpAdapter -> sendViaSmtp entrega por loopback SMTP con A
           decodedHtml,
           /https:\/\/nexo360\.pages\.dev\/reset-password\?mode=reset&amp;token=reset_tok_abc_999&amp;email=alum\.prueba%40duocuc\.cl/
         );
-        assert.ok(decodedHtml.includes('Camila &lt;Script&gt;'));
+        assert.ok(decodedHtml.includes('Hola, Camila &lt;Script&gt;'));
         assert.ok(!decodedHtml.includes('Camila <Script>'));
+        assert.ok(decodedHtml.includes('Restablece tu contraseña en Nexo360'));
+        assert.ok(decodedHtml.includes('nexo360.soporte@gmail.com'));
+        assert.ok(decodedHtml.includes('Ley N° 21.719'));
+        assert.equal(decodedHtml.includes('Trámites en un solo lugar'), false);
         assert.ok(
-          decodedHtml.indexOf('>Restablecer contraseña</a>') < decodedHtml.indexOf('Código de recuperación'),
+          decodedHtml.indexOf('>Crear nueva contraseña</a>') < decodedHtml.indexOf('Código de recuperación'),
           'El botón CTA debe aparecer antes del bloque de código manual'
         );
+
+        const decodedText = decodeTextPart(rawData);
+        assert.ok(decodedText.includes('Hola, Camila <Script>'));
+        assert.ok(decodedText.includes('Crear nueva contraseña: https://nexo360.pages.dev/reset-password'));
+        assert.ok(decodedText.includes('Código de recuperación: reset_tok_abc_999'));
       }
     );
   } finally {
@@ -472,7 +491,20 @@ test('sendWelcomeEmail incluye contraseña inicial temporal vía SMTP y la enmas
         const rawData = mockSmtp.getData();
         const decodedHtml = decodeHtmlPart(rawData);
         assert.ok(decodedHtml.includes(initialPassword));
+        assert.ok(decodedHtml.includes('Hola, Matías Rojas'));
+        assert.ok(decodedHtml.includes('Te damos la bienvenida a Nexo360'));
         assert.ok(decodedHtml.includes('Contraseña inicial temporal'));
+        assert.ok(decodedHtml.includes('>Activar cuenta y configurar contraseña</a>'));
+        assert.ok(decodedHtml.includes('Trámites en un solo lugar'));
+        assert.ok(decodedHtml.includes('Simulaciones formativas'));
+        assert.ok(decodedHtml.includes('Acompañamiento continuo'));
+        assert.ok(decodedHtml.includes('nexo360.soporte@gmail.com'));
+        assert.ok(decodedHtml.includes('Ley N° 21.719'));
+
+        const decodedText = decodeTextPart(rawData);
+        assert.ok(decodedText.includes(`Contraseña inicial temporal: ${initialPassword}`));
+        assert.ok(decodedText.includes(`Activar cuenta y configurar contraseña: http://localhost:5173/activar-cuenta?token=${activationToken}`));
+        assert.ok(decodedText.includes('Trámites en un solo lugar'));
 
         const [outboxItem] = emailService.getOutbox();
         assert.ok(outboxItem);
