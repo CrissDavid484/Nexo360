@@ -509,6 +509,11 @@ exports.getStudents = async (req, res) => {
           const emailKey = String(rec.studentEmail || rec.userEmail || '').toLowerCase();
           if (emailKey) paedisMap.set(emailKey, rec);
         }
+      } else if (process.env.NODE_ENV === 'production') {
+        return res.status(503).json({
+          success: false,
+          message: 'Base de datos no disponible para consultar expedientes PAEDIS en producción.',
+        });
       } else {
         paedisMap = inMemoryPaedisRecords;
       }
@@ -2292,11 +2297,12 @@ exports.getPaedisRecord = async (req, res) => {
 
     return res.status(200).json({
       success: true,
+      paedisStatus: record ? 'found' : 'not_found',
       record,
       student: authService.toPaedisRestricted(user, record),
     });
-  } catch {
-    console.error('[AdminController] Error al consultar expediente PAEDIS.');
+  } catch (err) {
+    console.error('[AdminController] Error al consultar expediente PAEDIS:', err?.message || err);
     return res.status(500).json({
       success: false,
       message: 'Error al consultar el expediente PAEDIS.',
@@ -2327,13 +2333,19 @@ exports.updatePaedisCase = async (req, res) => {
       });
     }
 
+    const isProduction = process.env.NODE_ENV === 'production';
     const cleanEmail = user.email.toLowerCase();
     let existingRecord = null;
     if (mongoose.connection?.readyState === 1) {
       existingRecord = await PaedisRecord.findOne({
         $or: [{ studentEmail: cleanEmail }, { userEmail: cleanEmail }],
       }).lean();
-    } else if (process.env.NODE_ENV !== 'production') {
+    } else if (isProduction) {
+      return res.status(503).json({
+        success: false,
+        message: 'Base de datos no disponible para gestionar expediente PAEDIS en producción.',
+      });
+    } else {
       existingRecord = inMemoryPaedisRecords.get(cleanEmail) || null;
     }
 
@@ -2465,6 +2477,14 @@ exports.updatePaedisCase = async (req, res) => {
       let session = null;
       let usedTransaction = false;
 
+      if (isProduction && typeof mongoose.startSession !== 'function') {
+        const txUnavailableErr = new Error(
+          'Transacciones MongoDB no disponibles en producción para actualizar expediente PAEDIS.'
+        );
+        txUnavailableErr.status = 503;
+        throw txUnavailableErr;
+      }
+
       // Intentar transacción atómica si el entorno lo soporta (replica set de MongoDB)
       if (typeof mongoose.startSession === 'function') {
         try {
@@ -2490,11 +2510,26 @@ exports.updatePaedisCase = async (req, res) => {
             authService.syncMemoryUser(cleanEmail, userSafeUpdates);
           }
         } catch (txErr) {
-          // Si MongoDB es standalone (no réplica), caer en fallback compensatorio
           const isStandalone =
             (txErr.message && (txErr.message.includes('replica set') || txErr.message.includes('standalone'))) ||
             txErr.code === 20 ||
             txErr.codeName === 'IllegalOperation';
+
+          // En producción las transacciones del replica set son obligatorias; nunca usar compensación silenciosa
+          if (isProduction) {
+            console.error('[PAEDIS Production Transaction Error]:', txErr.message);
+            if (isStandalone) {
+              const txRequiredErr = new Error(
+                'Persistencia PAEDIS rechazada: el replica set de MongoDB no soporta transacciones en producción.'
+              );
+              txRequiredErr.status = 503;
+              txRequiredErr.cause = txErr;
+              throw txRequiredErr;
+            }
+            throw txErr;
+          }
+
+          // Solo en desarrollo/pruebas con MongoDB standalone, caer en fallback compensatorio
           if (!isStandalone) {
             console.error('[PAEDIS Transaction Error] Falló transacción atómica:', txErr.message);
             throw txErr;
@@ -2507,8 +2542,8 @@ exports.updatePaedisCase = async (req, res) => {
         }
       }
 
-      // Fallback para standalone: dos fases con compensación explícita obligatoria y registro de error
-      if (!usedTransaction) {
+      // Fallback exclusivo para desarrollo/pruebas standalone (prohibido en producción)
+      if (!usedTransaction && !isProduction) {
         savedRecord = await PaedisRecord.findOneAndUpdate(
           { $or: [{ studentEmail: cleanEmail }, { userEmail: cleanEmail }] },
           { $set: canonicalRecordPayload },
@@ -2598,17 +2633,21 @@ exports.updatePaedisCase = async (req, res) => {
       record: savedRecord,
       student: authService.toPaedisRestricted(updatedUser, savedRecord),
     });
-  } catch (err) {
+    } catch (err) {
     if (err?.name === 'ValidationError') {
       return res.status(400).json({
         success: false,
         message: err.message || 'Datos inválidos en expediente PAEDIS.',
       });
     }
+    const statusCode = Number.isInteger(err?.status) && err.status >= 400 ? err.status : 500;
     console.error('[AdminController] Error al actualizar expediente PAEDIS:', err?.message || err);
-    return res.status(500).json({
+    return res.status(statusCode).json({
       success: false,
-      message: 'Error al guardar el expediente PAEDIS.',
+      message:
+        statusCode === 503
+          ? err.message || 'Servicio PAEDIS no disponible por requerimiento transaccional.'
+          : 'Error al guardar el expediente PAEDIS.',
     });
   }
 };

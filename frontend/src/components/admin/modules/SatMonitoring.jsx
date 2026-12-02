@@ -70,17 +70,23 @@ function getSatTriggerFactor(student) {
 
   if (sat.riskLevel === 'LEVEL_2_CRITICAL') {
     const criticalCourse = courses.find((c) => {
-      const pct = Number(c.attendancePercentage ?? 100);
+      const pct = extractCourseAttendanceRate(c);
       const abs = Number(c.consecutiveAbsences || 0);
       const minReq = Number(c.minAttendanceRequired ?? 70);
-      return !c.paedisJustified && (pct < minReq || abs >= 3 || c.missedKeySession);
+      return !c.paedisJustified && ((pct !== null && pct < minReq) || abs >= 3 || c.missedKeySession);
     }) || courses[0];
 
-    const pct = criticalCourse ? Math.round(Number(criticalCourse.attendancePercentage ?? 0) * 10) / 10 : 0;
+    const rawPct = criticalCourse ? extractCourseAttendanceRate(criticalCourse) : null;
+    const pct = rawPct !== null ? Math.round(rawPct * 10) / 10 : null;
     const abs = criticalCourse ? Number(criticalCourse.consecutiveAbsences || 0) : 0;
     const minReq = Number(criticalCourse?.minAttendanceRequired ?? 70);
 
-    let triggerReason = (criticalCourse?.courseCode || 'Asignatura') + ' (' + (criticalCourse?.courseName || 'Ramo') + '): ' + pct + `% de asistencia (bajo el ${minReq}% exigido).`;
+    let triggerReason =
+      (criticalCourse?.courseCode || 'Asignatura') +
+      ' (' +
+      (criticalCourse?.courseName || 'Ramo') +
+      '): ' +
+      (pct !== null ? `${pct}% de asistencia (bajo el ${minReq}% exigido).` : 'sin registros de asistencia suficientes.');
     if (abs >= 3) triggerReason += ' Acumula ' + abs + ' inasistencias consecutivas.';
     if (criticalCourse?.missedKeySession) triggerReason += ' Falta a evaluación o certamen clave institucional.';
 
@@ -100,13 +106,19 @@ function getSatTriggerFactor(student) {
 
   if (sat.riskLevel === 'LEVEL_1_PREVENTIVE') {
     const prevCourse = courses.find((c) => {
-      const pct = Number(c.attendancePercentage ?? 100);
+      const pct = extractCourseAttendanceRate(c);
       const abs = Number(c.consecutiveAbsences || 0);
-      return !c.paedisJustified && ((pct >= 70 && pct <= 74.9) || abs === 2);
+      return !c.paedisJustified && ((pct !== null && pct >= 70 && pct <= 74.9) || abs === 2);
     }) || courses[0];
 
-    const pct = prevCourse ? Math.round(Number(prevCourse.attendancePercentage ?? 0) * 10) / 10 : 0;
-    const desc = (prevCourse?.courseCode || 'Asignatura') + ' (' + (prevCourse?.courseName || 'Ramo') + '): ' + pct + '% de asistencia (entre 70% y 74,9%). Conviene revisar a tiempo.';
+    const rawPct = prevCourse ? extractCourseAttendanceRate(prevCourse) : null;
+    const pct = rawPct !== null ? Math.round(rawPct * 10) / 10 : null;
+    const desc =
+      (prevCourse?.courseCode || 'Asignatura') +
+      ' (' +
+      (prevCourse?.courseName || 'Ramo') +
+      '): ' +
+      (pct !== null ? `${pct}% de asistencia (entre 70% y 74,9%). Conviene revisar a tiempo.` : 'inasistencias reiteradas sin porcentaje verificado.');
     return {
       severity: 'PREVENTIVE',
       title: 'Motivo de alerta: Alerta preventiva (cerca del 70%)',
@@ -127,7 +139,7 @@ function getSatTriggerFactor(student) {
       title: 'Motivo de alerta: Respaldo PAEDIS vigente',
       courseCode: '',
       courseName: '',
-      attendancePct: 0,
+      attendancePct: null,
       description: 'Inasistencias respaldadas por expediente confidencial de ajustes razonables (Ley N° 21.719).',
       boxClass: 'bg-purple-50 border-purple-300 text-purple-950',
       badgeClass: 'bg-purple-700 text-white',
@@ -136,17 +148,22 @@ function getSatTriggerFactor(student) {
     };
   }
 
+  const hasVerifiedCourses = courses.some((c) => extractCourseAttendanceRate(c) !== null);
   return {
     severity: 'REGULAR',
-    title: 'Sin alertas activas',
+    title: hasVerifiedCourses ? 'Sin alertas activas' : 'Sin registros suficientes',
     courseCode: '',
     courseName: '',
-    attendancePct: 100,
-    description: 'Todas sus asignaturas tienen asistencia normal (75% o más).',
-    boxClass: 'bg-emerald-50 border-emerald-300 text-emerald-950',
-    badgeClass: 'bg-emerald-700 text-white',
-    icon: CheckCircle2,
-    iconClass: 'text-emerald-700',
+    attendancePct: null,
+    description: hasVerifiedCourses
+      ? 'Todas sus asignaturas con registro tienen asistencia normal (75% o más).'
+      : 'No existen sesiones de asistencia verificadas para evaluar el umbral institucional.',
+    boxClass: hasVerifiedCourses
+      ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+      : 'bg-slate-50 border-slate-300 text-slate-800',
+    badgeClass: hasVerifiedCourses ? 'bg-emerald-700 text-white' : 'bg-slate-600 text-white',
+    icon: hasVerifiedCourses ? CheckCircle2 : Info,
+    iconClass: hasVerifiedCourses ? 'text-emerald-700' : 'text-slate-600',
   };
 }
 
@@ -155,8 +172,11 @@ function resolvePrimaryAlertCourse(student) {
   const courses = sat.coursesDetails || student.courseAttendance || [];
   if (courses.length === 0) return null;
   const sorted = [...courses].sort((a, b) => {
-    const pA = Number(a.attendancePercentage ?? 100);
-    const pB = Number(b.attendancePercentage ?? 100);
+    const pA = extractCourseAttendanceRate(a);
+    const pB = extractCourseAttendanceRate(b);
+    if (pA === null && pB === null) return 0;
+    if (pA === null) return 1;
+    if (pB === null) return -1;
     return pA - pB;
   });
   return sorted[0];
@@ -173,42 +193,43 @@ function clampRisk(val) {
   return Math.max(4, Math.min(95, Math.round(val)));
 }
 
-function deriveInactivityDays(student, riskLevel, consecutiveAbsences) {
+function deriveInactivityDays(student) {
   const explicitDays =
     student?.inactivityDays ??
     student?.daysWithoutActivity ??
     student?.diasSinActividad ??
     student?.satEvaluation?.inactivityDays;
-  if (Number.isFinite(Number(explicitDays)) && Number(explicitDays) >= 0) {
-    return Math.round(Number(explicitDays));
+  if (explicitDays !== undefined && explicitDays !== null && explicitDays !== '') {
+    const parsedDays = Number(explicitDays);
+    if (Number.isFinite(parsedDays) && parsedDays >= 0) {
+      return Math.round(parsedDays);
+    }
   }
-  const lastAt = student?.lastActivityAt || student?.lastLoginAt || student?.updatedAt;
+  const lastAt = student?.lastActivityAt || student?.lastLoginAt;
   if (lastAt) {
     const parsed = Date.parse(lastAt);
     if (Number.isFinite(parsed)) {
       const diff = Math.max(0, Math.floor((Date.now() - parsed) / (1000 * 60 * 60 * 24)));
-      if (diff <= 60) return diff;
+      if (diff <= 180) return diff;
     }
   }
-  if (riskLevel === 'LEVEL_2_CRITICAL') return Math.max(6, consecutiveAbsences * 4);
-  if (riskLevel === 'LEVEL_1_PREVENTIVE') return Math.max(3, consecutiveAbsences * 2 + 2);
-  if (riskLevel === 'PAEDIS_JUSTIFIED') return 4;
-  return 1;
+  return null;
 }
 
-function deriveAverageGrade(student, riskLevel) {
+function deriveAverageGrade(student) {
   const explicitGrade =
     student?.averageGrade ??
     student?.gpa ??
     student?.promedio ??
     student?.satEvaluation?.averageGrade;
-  if (Number.isFinite(Number(explicitGrade)) && Number(explicitGrade) > 0) {
-    return Number(Number(explicitGrade).toFixed(1));
+  if (explicitGrade === undefined || explicitGrade === null || explicitGrade === '') {
+    return null;
   }
-  if (riskLevel === 'LEVEL_2_CRITICAL') return 3.7;
-  if (riskLevel === 'LEVEL_1_PREVENTIVE') return 4.3;
-  if (riskLevel === 'PAEDIS_JUSTIFIED') return 4.6;
-  return 5.4;
+  const parsed = Number(explicitGrade);
+  if (Number.isFinite(parsed) && parsed > 0) {
+    return Number(parsed.toFixed(1));
+  }
+  return null;
 }
 
 function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, interventions }) {
@@ -221,49 +242,59 @@ function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, 
   const rawPct = course ? extractCourseAttendanceRate(course) : null;
   const basePct = rawPct !== null ? Math.round(rawPct * 10) / 10 : null;
   const consecutiveAbsences = Math.max(0, Number(course?.consecutiveAbsences ?? 0));
-  const inactivityDays = deriveInactivityDays(student, riskLevel, consecutiveAbsences);
-  const averageGrade = deriveAverageGrade(student, riskLevel);
+  const inactivityDays = deriveInactivityDays(student);
+  const averageGrade = deriveAverageGrade(student);
   const isPaedisBacked = Boolean(
     course?.paedisJustified || riskLevel === 'PAEDIS_JUSTIFIED' || student?.isPaedis
   );
+  const hasVerifiedAttendance = basePct !== null;
+  const hasSufficientSignals =
+    hasVerifiedAttendance || averageGrade !== null || inactivityDays !== null || consecutiveAbsences > 0;
 
-  // Cálculo determinista base según asistencia (umbral 70% RI), faltas seguidas, días sin actividad y rendimiento
+  // Índice heurístico orientativo basado únicamente en señales reales registradas (alineado a umbrales canónicos SAT)
   const scoreFromSignals = (pct, streak, days, grade, paedis) => {
     let score = 0;
-    if (pct === null) {
-      score += 22;
-    } else if (pct < minRequired) {
-      score += 34 + Math.min(24, (minRequired - pct) * 1.8);
-    } else if (pct < minRequired + 5) {
-      score += 22 + (minRequired + 5 - pct) * 2.2;
-    } else {
-      score += Math.max(6, 20 - (pct - (minRequired + 5)) * 0.5);
+    if (pct !== null) {
+      if (pct < minRequired) {
+        score += 34 + Math.min(24, (minRequired - pct) * 1.8);
+      } else if (pct < minRequired + 5) {
+        score += 22 + (minRequired + 5 - pct) * 2.2;
+      } else {
+        score += Math.max(6, 20 - (pct - (minRequired + 5)) * 0.5);
+      }
     }
 
     if (streak >= 3) score += 12;
     else if (streak === 2) score += 7;
     else if (streak === 1) score += 3;
 
-    score += Math.min(14, Math.round(days * 0.9));
+    if (days !== null) {
+      score += Math.min(14, Math.round(days * 0.9));
+    }
 
-    if (grade < 4.0) score += 11;
-    else if (grade < 4.5) score += 5;
+    if (grade !== null) {
+      if (grade < 4.0) score += 11;
+      else if (grade < 4.5) score += 5;
+    }
 
     if (paedis) score -= 10;
     return clampRisk(score);
   };
 
-  const baselineRisk = scoreFromSignals(
-    basePct,
-    consecutiveAbsences,
-    inactivityDays,
-    averageGrade,
-    Boolean(course?.paedisJustified || riskLevel === 'PAEDIS_JUSTIFIED')
-  );
+  const baselineRisk = hasSufficientSignals
+    ? scoreFromSignals(
+        basePct,
+        consecutiveAbsences,
+        inactivityDays,
+        averageGrade,
+        Boolean(course?.paedisJustified || riskLevel === 'PAEDIS_JUSTIFIED')
+      )
+    : null;
 
-  // Proyección con participación futura e intervenciones institucionales
+  // Proyección hipotética con participación futura simulada e intervenciones institucionales
   const projTotal = baseTotal + extraAttended + extraMissed;
   const projAttended = baseAttended + extraAttended;
+  const hasProjectedActivity = extraAttended > 0 || extraMissed > 0;
   const projectedAttendancePct =
     projTotal > 0 ? Math.round((projAttended / projTotal) * 1000) / 10 : basePct;
 
@@ -272,34 +303,47 @@ function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, 
       ? consecutiveAbsences + extraMissed
       : Math.max(0, consecutiveAbsences - extraAttended);
 
-  const projectedInactivity = Math.max(
-    1,
-    inactivityDays - (interventions.contact ? 7 : 0) - extraAttended * 2 + extraMissed * 2
-  );
-
-  let projectedScore = scoreFromSignals(
-    projectedAttendancePct,
-    projectedStreak,
-    projectedInactivity,
-    averageGrade,
-    Boolean(course?.paedisJustified || riskLevel === 'PAEDIS_JUSTIFIED')
-  );
+  const projectedInactivity =
+    inactivityDays !== null
+      ? Math.max(1, inactivityDays - (interventions.contact ? 7 : 0) - extraAttended * 2 + extraMissed * 2)
+      : null;
 
   const activeInterventionCount =
     (interventions.contact ? 1 : 0) +
     (interventions.tutoring ? 1 : 0) +
     (interventions.paedisSupport ? 1 : 0);
 
-  if (interventions.contact) projectedScore -= 10;
-  if (interventions.tutoring) projectedScore -= 12;
-  if (interventions.paedisSupport) projectedScore -= 11;
-  if (activeInterventionCount >= 2) projectedScore -= 3;
+  const canComputeProjection = hasSufficientSignals || hasProjectedActivity;
+  const isHypotheticalWithoutBaseline = !hasVerifiedAttendance && hasProjectedActivity;
 
-  const projectedRisk = clampRisk(projectedScore);
-  const deltaPts = projectedRisk - baselineRisk;
+  let projectedRisk = null;
+  if (canComputeProjection) {
+    let projectedScore = scoreFromSignals(
+      projectedAttendancePct,
+      projectedStreak,
+      projectedInactivity,
+      averageGrade,
+      Boolean(course?.paedisJustified || riskLevel === 'PAEDIS_JUSTIFIED')
+    );
 
-  const baselineMeta =
-    riskLevel === 'PAEDIS_JUSTIFIED'
+    if (interventions.contact) projectedScore -= 10;
+    if (interventions.tutoring) projectedScore -= 12;
+    if (interventions.paedisSupport) projectedScore -= 11;
+    if (activeInterventionCount >= 2) projectedScore -= 3;
+    projectedRisk = clampRisk(projectedScore);
+  }
+
+  const deltaPts = baselineRisk !== null && projectedRisk !== null ? projectedRisk - baselineRisk : null;
+
+  const baselineMeta = !hasSufficientSignals
+    ? {
+        badge: 'Sin datos suficientes',
+        headline: 'Sin sesiones ni señales verificadas',
+        badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
+        dotClass: 'bg-slate-400',
+        stroke: '#94A3B8',
+      }
+    : riskLevel === 'PAEDIS_JUSTIFIED'
       ? {
           badge: 'Con acompañamiento PAEDIS',
           headline: 'Respaldo institucional activo',
@@ -332,39 +376,53 @@ function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, 
             };
 
   const projectedDiagnostic =
-    projectedRisk >= 60
+    projectedRisk === null
       ? {
-          title: 'El riesgo sigue siendo alto',
-          body: 'Las acciones seleccionadas aún no son suficientes. Se recomienda contacto prioritario y seguimiento cercano.',
-          boxClass: 'bg-rose-50 border-rose-200 text-rose-950',
-          iconClass: 'text-rose-700',
+          title: 'Sin datos base para proyectar',
+          body: 'Este estudiante aún no registra asistencia, promedio ni inactividad real. Registra clases futuras en el paso 2 para ensayar un escenario hipotético.',
+          boxClass: 'bg-slate-50 border-slate-200 text-slate-800',
+          iconClass: 'text-slate-600',
         }
-      : projectedRisk >= 35
+      : isHypotheticalWithoutBaseline
         ? {
-            title: 'Riesgo moderado en transición',
-            body:
-              projectedAttendancePct !== null && projectedAttendancePct < minRequired
-                ? `Las medidas ayudan, pero la asistencia proyectada (${projectedAttendancePct}%) aún está bajo el ${minRequired}% RI.`
-                : 'Las acciones reducen parte del riesgo. Conviene sostener la asistencia y confirmar acuerdos.',
-            boxClass: 'bg-amber-50 border-amber-200 text-amber-950',
-            iconClass: 'text-amber-700',
+            title: 'Escenario hipotético sin línea base real',
+            body: 'No hay asistencia real previa registrada; el resultado refleja únicamente las clases simuladas en el panel central.',
+            boxClass: 'bg-sky-50 border-sky-200 text-sky-950',
+            iconClass: 'text-sky-700',
           }
-        : {
-            title: 'El riesgo proyectado disminuye a nivel menor',
-            body: 'El escenario fortalece la continuidad académica. Registra el acuerdo y monitorea la asistencia semanal.',
-            boxClass: 'bg-emerald-50 border-emerald-200 text-emerald-950',
-            iconClass: 'text-emerald-700',
-          };
+        : projectedRisk >= 60
+          ? {
+              title: 'El riesgo heurístico sigue siendo alto',
+              body: 'En este escenario las acciones seleccionadas aún no son suficientes. Se recomienda contacto prioritario y seguimiento cercano.',
+              boxClass: 'bg-rose-50 border-rose-200 text-rose-950',
+              iconClass: 'text-rose-700',
+            }
+          : projectedRisk >= 35
+            ? {
+                title: 'Riesgo moderado en transición',
+                body:
+                  projectedAttendancePct !== null && projectedAttendancePct < minRequired
+                    ? `Las medidas ayudan, pero la asistencia proyectada (${projectedAttendancePct}%) aún está bajo el ${minRequired}% RI.`
+                    : 'Las acciones reducen parte de las señales de riesgo. Conviene sostener la asistencia y confirmar acuerdos.',
+                boxClass: 'bg-amber-50 border-amber-200 text-amber-950',
+                iconClass: 'text-amber-700',
+              }
+            : {
+                title: 'El riesgo heurístico disminuye a nivel menor',
+                body: 'El escenario fortalece la continuidad académica. Registra el acuerdo y monitorea la asistencia semanal.',
+                boxClass: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+                iconClass: 'text-emerald-700',
+              };
 
   const firstName = String(student?.fullName || student?.nombre || 'el estudiante').trim().split(/\s+/)[0];
-  let suggestedNextStep = `Contactar hoy a ${firstName} para comprender las causas de desconexión y acordar un plan de apoyo.`;
-  if (projectedRisk >= 60 && !interventions.contact) {
+  let suggestedNextStep = `Revisar registros de asistencia y actividad de ${firstName} antes de definir intervenciones.`;
+  if (projectedRisk !== null && projectedRisk >= 60 && !interventions.contact) {
     suggestedNextStep = `Contactar hoy a ${firstName} para comprender las causas de desconexión y acordar un plan de apoyo.`;
-  } else if (projectedRisk >= 60 && interventions.contact) {
+  } else if (projectedRisk !== null && projectedRisk >= 60 && interventions.contact) {
     suggestedNextStep = `Registrar el contacto con ${firstName}, sumar tutoría o apoyo especializado y hacer seguimiento en 48 horas.`;
-  } else if (projectedRisk >= 35) {
+  } else if (projectedRisk !== null && projectedRisk >= 35) {
     suggestedNextStep = `Formalizar el compromiso de asistencia sobre ${minRequired}% con ${firstName} y revisar su avance esta semana.`;
-  } else {
+  } else if (projectedRisk !== null) {
     suggestedNextStep = `Guardar las acciones acordadas con ${firstName} en la Ficha 360 y mantener monitoreo semanal.`;
   }
 
@@ -377,6 +435,9 @@ function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, 
     inactivityDays,
     averageGrade,
     isPaedisBacked,
+    hasVerifiedAttendance,
+    hasSufficientSignals,
+    isHypotheticalWithoutBaseline,
     baselineRisk,
     projectedRisk,
     deltaPts,
@@ -454,9 +515,18 @@ function SatDropoutRiskSimulator({
     });
   };
 
+  const baseLabel = model.baselineRisk !== null ? `${model.baselineRisk}/100` : 'S/D';
+  const projLabel = model.projectedRisk !== null ? `${model.projectedRisk}/100` : 'S/D';
+  const deltaLabel =
+    model.deltaPts === null
+      ? 'sin variación comparable'
+      : model.deltaPts > 0
+        ? `+${model.deltaPts} pts`
+        : `${model.deltaPts} pts`;
+
   const scenarioSummaryNote = [
-    `Simulación de riesgo deserción (${course?.courseCode || 'SAT'}):`,
-    `Riesgo base ${model.baselineRisk}% -> Proyectado ${model.projectedRisk}% (${model.deltaPts > 0 ? `+${model.deltaPts}` : model.deltaPts} pts).`,
+    `[ESCENARIO SIMULADO ORIENTATIVO] Seguimiento SAT (${course?.courseCode || 'SAT'}):`,
+    `Índice heurístico base ${baseLabel} -> Proyectado simulado ${projLabel} (${deltaLabel}).`,
     `Participación simulada: +${extraAttended} asistencias, +${extraMissed} faltas.`,
     `Intervenciones: ${
       [
@@ -472,7 +542,8 @@ function SatDropoutRiskSimulator({
   // Geometría del anillo circular SVG
   const radius = 50;
   const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference * (1 - model.baselineRisk / 100);
+  const dashOffset =
+    model.baselineRisk !== null ? circumference * (1 - model.baselineRisk / 100) : circumference;
 
   const interventionOptions = [
     {
@@ -509,10 +580,10 @@ function SatDropoutRiskSimulator({
             <span>Sistema de Alerta Temprana</span>
           </div>
           <h3 id="sat-simulator-title" className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#001B2E]">
-            Simulador de riesgo de deserción académica
+            Simulador de acompañamiento y riesgo académico SAT
           </h3>
           <p className="text-xs sm:text-sm text-slate-600">
-            Proyecta cómo podrían cambiar las señales de riesgo al aplicar distintas acciones de acompañamiento.
+            Ensaya escenarios hipotéticos sobre señales reales registradas para planificar acciones de acompañamiento, sin alterar los datos oficiales.
           </p>
         </div>
 
@@ -561,22 +632,29 @@ function SatDropoutRiskSimulator({
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <div
             className={`px-3.5 py-2 rounded-xl border text-xs flex items-start gap-2 max-w-xs ${
-              model.baselineRisk >= 60
-                ? 'bg-amber-50/90 border-amber-200 text-amber-950'
-                : 'bg-slate-100 border-slate-200 text-slate-800'
+              model.baselineRisk === null
+                ? 'bg-slate-100 border-slate-200 text-slate-800'
+                : model.baselineRisk >= 60
+                  ? 'bg-amber-50/90 border-amber-200 text-amber-950'
+                  : 'bg-slate-100 border-slate-200 text-slate-800'
             }`}
           >
             <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="min-w-0">
               <span className="font-bold block">
-                {model.baselineRisk >= 60
-                  ? 'Riesgo alto'
-                  : model.baselineRisk >= 35
-                    ? 'Alerta preventiva'
-                    : 'Señal estable'}
+                {model.baselineRisk === null
+                  ? 'Sin datos suficientes'
+                  : model.baselineRisk >= 60
+                    ? 'Riesgo alto'
+                    : model.baselineRisk >= 35
+                      ? 'Alerta preventiva'
+                      : 'Señal estable'}
               </span>
               <span className="text-[11px] block">
-                {model.consecutiveAbsences} faltas seguidas y {model.inactivityDays} días sin actividad
+                {model.consecutiveAbsences} faltas seguidas,{' '}
+                {model.inactivityDays !== null
+                  ? `${model.inactivityDays} días sin actividad`
+                  : 'sin dato de inactividad'}
               </span>
             </div>
           </div>
@@ -641,10 +719,10 @@ function SatDropoutRiskSimulator({
               <div className="min-w-0">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
                   <Shield className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-                  <span>Señales actuales — solo lectura</span>
+                  <span>Datos reales registrados — solo lectura</span>
                 </span>
                 <h4 className="text-base sm:text-lg font-bold text-[#001B2E] mt-0.5">
-                  Riesgo actual de deserción
+                  Índice heurístico actual
                 </h4>
               </div>
             </div>
@@ -675,9 +753,11 @@ function SatDropoutRiskSimulator({
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                   <span className="text-2xl font-extrabold text-[#001B2E] tabular-nums leading-none">
-                    {model.baselineRisk}%
+                    {model.baselineRisk !== null ? model.baselineRisk : 'S/D'}
                   </span>
-                  <span className="text-[11px] text-slate-500 mt-1">riesgo estimado</span>
+                  <span className="text-[11px] text-slate-500 mt-1">
+                    {model.baselineRisk !== null ? 'pts / 100' : 'sin datos'}
+                  </span>
                 </div>
               </div>
 
@@ -692,7 +772,7 @@ function SatDropoutRiskSimulator({
                   {model.baselineMeta.headline}
                 </p>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Estimación construida a partir de señales académicas y de participación.
+                  Índice descriptivo calculado con señales reales disponibles, sin rellenos sintéticos.
                 </p>
               </div>
             </div>
@@ -704,24 +784,28 @@ function SatDropoutRiskSimulator({
                   {model.basePct !== null ? `${model.basePct}%` : 'Sin datos'}
                 </span>
                 <span className="text-[11px] text-slate-500 block truncate">
-                  {model.baseAttended} de {model.baseTotal} clases
+                  {model.baseTotal > 0 ? `${model.baseAttended} de ${model.baseTotal} clases` : 'Sin clases registradas'}
                 </span>
               </div>
 
               <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-1 min-w-0">
                 <span className="text-[11px] font-medium text-slate-500 block">Promedio</span>
                 <span className="text-base sm:text-lg font-extrabold text-[#001B2E] tabular-nums block">
-                  {model.averageGrade.toFixed(1)}
+                  {model.averageGrade !== null ? model.averageGrade.toFixed(1) : 'Sin registro'}
                 </span>
-                <span className="text-[11px] text-slate-500 block truncate">Rendimiento actual</span>
+                <span className="text-[11px] text-slate-500 block truncate">
+                  {model.averageGrade !== null ? 'Rendimiento informado' : 'No informado'}
+                </span>
               </div>
 
               <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-1 min-w-0">
                 <span className="text-[11px] font-medium text-slate-500 block">Desconexión</span>
                 <span className="text-base sm:text-lg font-extrabold text-[#001B2E] tabular-nums block">
-                  {model.inactivityDays} días
+                  {model.inactivityDays !== null ? `${model.inactivityDays} días` : 'Sin registro'}
                 </span>
-                <span className="text-[11px] text-slate-500 block truncate">Sin actividad académica</span>
+                <span className="text-[11px] text-slate-500 block truncate">
+                  {model.inactivityDays !== null ? 'Sin actividad académica' : 'No informado'}
+                </span>
               </div>
             </div>
           </div>
@@ -729,7 +813,7 @@ function SatDropoutRiskSimulator({
           <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2 text-xs text-slate-600">
             <Shield className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              <strong className="text-slate-800">Estas señales no cambian.</strong> La simulación solo estima el efecto de posibles intervenciones.
+              <strong className="text-slate-800">Estos registros reales no cambian.</strong> La simulación es hipotética y no modifica antecedentes académicos.
             </span>
           </div>
         </div>
@@ -898,12 +982,12 @@ function SatDropoutRiskSimulator({
                 3
               </span>
               <div className="min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                  <TrendingUp className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-                  <span>Proyección — no oficial</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-sky-800 flex items-center gap-1">
+                  <TrendingUp className="w-3.5 h-3.5 text-sky-700 shrink-0" aria-hidden="true" />
+                  <span>Escenario hipotético, Simulación</span>
                 </span>
                 <h4 className="text-base sm:text-lg font-bold text-[#001B2E] mt-0.5">
-                  Riesgo proyectado
+                  Índice proyectado (simulado)
                 </h4>
               </div>
             </div>
@@ -911,22 +995,27 @@ function SatDropoutRiskSimulator({
             <div>
               <div className="flex items-center gap-3 flex-wrap">
                 <span className="text-4xl font-extrabold text-[#001B2E] tabular-nums leading-none">
-                  {model.projectedRisk}%
+                  {model.projectedRisk !== null ? `${model.projectedRisk}` : 'S/D'}
                 </span>
-                <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border ${
-                    model.deltaPts < 0
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      : model.deltaPts > 0
-                        ? 'bg-rose-50 text-rose-800 border-rose-200'
-                        : 'bg-slate-100 text-slate-700 border-slate-200'
-                  }`}
-                >
-                  {model.deltaPts > 0 ? `+${model.deltaPts} pts` : `${model.deltaPts} pts`}
-                </span>
+                {model.projectedRisk !== null && (
+                  <span className="text-sm font-bold text-slate-500">/ 100</span>
+                )}
+                {model.deltaPts !== null && (
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border ${
+                      model.deltaPts < 0
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : model.deltaPts > 0
+                          ? 'bg-rose-50 text-rose-800 border-rose-200'
+                          : 'bg-slate-100 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {model.deltaPts > 0 ? `+${model.deltaPts} pts` : `${model.deltaPts} pts`}
+                  </span>
+                )}
               </div>
               <p className="text-xs text-slate-500 mt-1.5">
-                Probabilidad estimada de desvinculación académica
+                Indicador heurístico orientativo de seguimiento (no equivale a probabilidad estadística de deserción)
               </p>
             </div>
 
@@ -1010,14 +1099,14 @@ function SatDropoutRiskSimulator({
             variant="primary"
             size="sm"
             disabled={!student}
-            onClick={() =>
-              onScheduleFollowup &&
-              onScheduleFollowup(student, {
-                status: model.activeInterventionCount >= 2 ? 'AGREEMENT' : 'IN_PROGRESS',
-                slaDays: model.projectedRisk >= 60 ? '1' : '2',
-                notes: `${model.suggestedNextStep} ${scenarioSummaryNote}`,
-              })
-            }
+              onClick={() =>
+                onScheduleFollowup &&
+                onScheduleFollowup(student, {
+                  status: model.activeInterventionCount >= 2 ? 'AGREEMENT' : 'IN_PROGRESS',
+                  slaDays: model.projectedRisk !== null && model.projectedRisk >= 60 ? '1' : '2',
+                  notes: `${model.suggestedNextStep} ${scenarioSummaryNote}`,
+                })
+              }
             {...getVoiceProps('Agendar seguimiento en la Ficha 360 del estudiante')}
             className="min-h-[42px] px-4 py-2 text-xs font-bold rounded-xl bg-[#001B2E] hover:bg-[#002B49] text-white"
           >

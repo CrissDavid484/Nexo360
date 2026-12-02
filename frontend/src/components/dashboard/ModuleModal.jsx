@@ -152,11 +152,15 @@ export const ModuleModal = ({
   const articleToggleLabel = isClearReadingArticle ? 'Ver texto completo' : 'Ver resumen claro';
 
   const rawInstructions =
+    typeof activeTramite?.rawInstructions === 'string' && activeTramite.rawInstructions.trim()
+      ? activeTramite.rawInstructions.trim()
+      : '';
+  const fallbackInstructions =
     activeTramite?.instructions ||
     'Ingresa con tu correo institucional al portal de Duoc UC y sigue los pasos indicados en la sección correspondiente.';
   const displayedInstructions = clearReadingMode
-    ? simplifyText(rawInstructions, { maxSentences: 3, maxChars: 240 })
-    : rawInstructions;
+    ? rawInstructions || simplifyText(fallbackInstructions, { maxSentences: 3, maxChars: 240 })
+    : fallbackInstructions;
 
   const renderModalBody = () => {
     if (showSimulator) {

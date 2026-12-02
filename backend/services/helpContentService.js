@@ -94,6 +94,7 @@ class HelpContentService {
   constructor() {
     this._inMemoryProcedures = new Map();
     this._isInitialized = false;
+    this._seedStatus = 'idle'; // 'idle' | 'partial_failure' | 'complete'
     this._publishedCache = new Map();
     // Modo memoria aislado permitido para suites de prueba sin instancia MongoDB (CI / node --test)
     // En entornos persistentes (producción / staging) o con HELP_CONTENT_STORAGE=mongodb es estrictamente falso.
@@ -139,21 +140,6 @@ class HelpContentService {
    */
   async ensureSeedProcedures() {
     const isDbReady = this.isDatabaseConnected();
-
-    // Si la colección o memoria ya contiene datos, NO ejecutar conciliaciones ni sobrescrituras en arranque
-    if (isDbReady) {
-      const existingCount = await HelpProcedure.countDocuments();
-      if (existingCount > 0) {
-        this.invalidateCache();
-        this._isInitialized = true;
-        return { count: existingCount, skippedExisting: true };
-      }
-    } else if (this._isIsolatedMemoryMode && this._inMemoryProcedures.size > 0) {
-      this.invalidateCache();
-      this._isInitialized = true;
-      return { count: this._inMemoryProcedures.size, skippedExisting: true };
-    }
-
     const seedSource = Array.isArray(MASTER_SEED_DATA) && MASTER_SEED_DATA.length > 0
       ? MASTER_SEED_DATA
       : INSTITUTIONAL_MODULES_SEED.flatMap((cat) =>
@@ -183,6 +169,39 @@ class HelpContentService {
           }))
         );
 
+    if (!isDbReady && !this._isIsolatedMemoryMode) {
+      this._isInitialized = false;
+      this._seedStatus = 'partial_failure';
+      return {
+        success: false,
+        count: 0,
+        expectedCount: seedSource.length,
+        error: 'DATABASE_UNAVAILABLE',
+        failedProcedures: [],
+      };
+    }
+
+    // Solo omitir si ya existe el catálogo completo sembrado y sin fallos previos;
+    // si quedó una carga parcial previa o incompleta, insertar únicamente los faltantes sin sobrescribir ediciones existentes.
+    if (isDbReady) {
+      const existingCount = await HelpProcedure.countDocuments();
+      if (this._seedStatus !== 'partial_failure' && existingCount >= seedSource.length) {
+        this.invalidateCache();
+        this._isInitialized = true;
+        this._seedStatus = 'complete';
+        return { success: true, count: existingCount, skippedExisting: true };
+      }
+    } else if (
+      this._isIsolatedMemoryMode &&
+      this._seedStatus !== 'partial_failure' &&
+      this._inMemoryProcedures.size >= seedSource.length
+    ) {
+      this.invalidateCache();
+      this._isInitialized = true;
+      this._seedStatus = 'complete';
+      return { success: true, count: this._inMemoryProcedures.size, skippedExisting: true };
+    }
+
     const failedProcedures = [];
     for (const doc of seedSource) {
       const procedureId = doc.procedureId;
@@ -210,17 +229,23 @@ class HelpContentService {
     this.invalidateCache();
     const finalCount = isDbReady ? await HelpProcedure.countDocuments() : this._inMemoryProcedures.size;
 
-    if (failedProcedures.length > 0) {
+    if (failedProcedures.length > 0 || finalCount < seedSource.length) {
       this._isInitialized = false;
-      console.warn(`[HelpContentService] Inicialización parcial: ${failedProcedures.length} fallos en semillas.`);
+      this._seedStatus = 'partial_failure';
+      console.warn(
+        `[HelpContentService] Inicialización parcial/incompleta: ${finalCount}/${seedSource.length} registros, ${failedProcedures.length} fallos en semillas.`
+      );
       return {
         success: false,
+        partial: true,
         count: finalCount,
+        expectedCount: seedSource.length,
         failedProcedures,
       };
     }
 
     this._isInitialized = true;
+    this._seedStatus = 'complete';
     return {
       success: true,
       count: finalCount,

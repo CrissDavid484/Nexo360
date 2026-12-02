@@ -347,4 +347,38 @@ describe('AcademicDataService (Bloque A) — Tests Unitarios e Integración', ()
       assert.ok(res.payload.sections);
     });
   });
+
+  describe('7. Distinción entre ausencia PAEDIS y error de consulta', () => {
+    test('Fallo en consulta PaedisRecord reporta lookup_error e isPaedis null sin asumir false', async () => {
+      process.env.DUOC_API_MODE = 'mock';
+      const failingService = new academicDataService.AcademicDataService({
+        paedisModel: {
+          findOne() {
+            throw new Error('DB_READ_TIMEOUT');
+          },
+        },
+      });
+      const baselineError = await failingService.getSatAcademicBaseline({
+        email: 'est.paedis.check@duocuc.cl',
+        role: 'student',
+      });
+      assert.equal(baselineError.predictiveRisk.isPaedis, null);
+      assert.equal(baselineError.predictiveRisk.paedisStatus, 'lookup_error');
+      assert.equal(baselineError.sat.paedisStatus, 'lookup_error');
+
+      const emptyService = new academicDataService.AcademicDataService({
+        paedisModel: {
+          async findOne() {
+            return null;
+          },
+        },
+      });
+      const baselineNotFound = await emptyService.getSatAcademicBaseline({
+        email: 'est.no.paedis@duocuc.cl',
+        role: 'student',
+      });
+      assert.equal(baselineNotFound.predictiveRisk.isPaedis, false);
+      assert.equal(baselineNotFound.predictiveRisk.paedisStatus, 'not_enrolled');
+    });
+  });
 });

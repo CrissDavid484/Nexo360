@@ -283,4 +283,63 @@ describe('Épica E-005: Sistema de Gestión Editorial de Contenidos (HelpContent
     const resNoAuth = await getResponse('GET', '/api/modules/admin/all');
     assert.equal(resNoAuth.statusCode, 401);
   });
+
+  test('15. Carga parcial con fallos en ensureSeedProcedures no se marca como completa y reintenta faltantes', async () => {
+    const HelpProcedure = require('../models/HelpProcedure');
+    const mongoose = require('mongoose');
+    const origReadyState = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
+    const origCount = HelpProcedure.countDocuments;
+    const origFindOne = HelpProcedure.findOne;
+    const origCreate = HelpProcedure.create;
+    const origInitialized = helpContentService._isInitialized;
+    const origSeedStatus = helpContentService._seedStatus;
+
+    const inserted = new Map();
+    let failFirstInsert = true;
+
+    try {
+      Object.defineProperty(mongoose.connection, 'readyState', { value: 1, configurable: true });
+      HelpProcedure.countDocuments = async () => inserted.size;
+      HelpProcedure.findOne = async (filter) => {
+        const id = filter?.procedureId?.$eq || filter?.procedureId;
+        return inserted.get(id) || null;
+      };
+      HelpProcedure.create = async (doc) => {
+        if (failFirstInsert) {
+          failFirstInsert = false;
+          throw new Error('SIMULATED_SEED_WRITE_FAILURE');
+        }
+        inserted.set(doc.procedureId, doc);
+        return doc;
+      };
+
+      helpContentService._isInitialized = false;
+      helpContentService._seedStatus = 'idle';
+
+      const partialResult = await helpContentService.ensureSeedProcedures();
+      assert.equal(partialResult.success, false);
+      assert.equal(partialResult.partial, true);
+      assert.equal(partialResult.failedProcedures.length, 1);
+      assert.equal(helpContentService._isInitialized, false);
+      assert.equal(helpContentService._seedStatus, 'partial_failure');
+
+      const retryResult = await helpContentService.ensureSeedProcedures();
+      assert.equal(retryResult.success, true);
+      assert.equal(helpContentService._isInitialized, true);
+      assert.equal(helpContentService._seedStatus, 'complete');
+      assert.equal(retryResult.count, partialResult.expectedCount);
+    } finally {
+      if (origReadyState) {
+        Object.defineProperty(mongoose.connection, 'readyState', origReadyState);
+      } else {
+        delete mongoose.connection.readyState;
+      }
+      HelpProcedure.countDocuments = origCount;
+      HelpProcedure.findOne = origFindOne;
+      HelpProcedure.create = origCreate;
+      helpContentService._isInitialized = origInitialized;
+      helpContentService._seedStatus = origSeedStatus;
+      helpContentService.invalidateCache();
+    }
+  });
 });

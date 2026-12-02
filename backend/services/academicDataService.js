@@ -30,6 +30,7 @@ class AcademicDataService {
     this.satService = options.satService || satAlertService;
     this.riskService = options.riskService || predictiveRiskService;
     this.paedisModel = options.paedisModel || PaedisRecord;
+    this._hasCustomPaedisModel = Boolean(options.paedisModel);
   }
 
   /**
@@ -85,26 +86,39 @@ class AcademicDataService {
   }
 
   /**
-   * Obtiene de forma segura el expediente PAEDIS legítimo si existe en MongoDB
+   * Consulta explícita de pertenencia y expediente PAEDIS en MongoDB.
+   * Distingue ausencia confirmada ('not_found') de indisponibilidad o fallo ('unavailable' | 'error').
    * @param {string} studentEmail Correo del estudiante
-   * @returns {Promise<Object|null>}
+   * @returns {Promise<{ status: 'found'|'not_found'|'unavailable'|'error', record: Object|null, error?: string }>}
    */
   async _getPaedisRecord(studentEmail) {
-    if (!this.paedisModel || !studentEmail) return null;
+    if (!this.paedisModel || !studentEmail) {
+      return { status: 'unavailable', record: null, error: 'Modelo o identificador PAEDIS no disponible' };
+    }
     try {
       const mongoose = require('mongoose');
-      if (mongoose.connection?.readyState !== 1) {
-        return null; // Base de datos no conectada; evitar timeout de 10s por buffer de Mongoose
+      if (!this._hasCustomPaedisModel && mongoose.connection?.readyState !== 1) {
+        // Evitar timeout de 10s por buffer de Mongoose, pero marcar explícitamente como no verificado
+        return { status: 'unavailable', record: null, error: 'Base de datos no conectada al consultar PAEDIS' };
       }
       if (typeof this.paedisModel.findOne === 'function') {
-        return await this.paedisModel.findOne({
+        const query = this.paedisModel.findOne({
           $or: [{ studentEmail }, { userEmail: studentEmail }],
-        }).lean();
+        });
+        const record = query && typeof query.lean === 'function' ? await query.lean() : await query;
+        return record
+          ? { status: 'found', record }
+          : { status: 'not_found', record: null };
       }
-    } catch {
-      // Si la BD no está disponible, continuar sin fallar
+      return { status: 'unavailable', record: null, error: 'Repositorio PAEDIS sin método de consulta' };
+    } catch (err) {
+      console.error('[AcademicDataService] Error consultando expediente PAEDIS:', err?.message || err);
+      return {
+        status: 'error',
+        record: null,
+        error: err?.message || 'Error al consultar expediente PAEDIS',
+      };
     }
-    return null;
   }
 
   /**
@@ -318,29 +332,45 @@ class AcademicDataService {
 
     const normalized = this.adapter.normalizeForSatPredictive(dashboard);
 
-    // Integrar expediente PAEDIS legítimo de MongoDB si existe
-    const realPaedisRecord = await this._getPaedisRecord(studentEmail);
-    if (realPaedisRecord) {
+    // Integrar expediente PAEDIS legítimo de MongoDB distinguiendo ausencia confirmada de error de consulta
+    const paedisLookup = await this._getPaedisRecord(studentEmail);
+    const preexistingPaedis = Boolean(
+      dashboard?.data?.isPaedis ||
+      dashboard?.data?.perfil?.isPaedis ||
+      identityContext?.isPaedis ||
+      identityContext?.role === 'estudiante_paedis'
+    );
+
+    if (paedisLookup.status === 'found' && paedisLookup.record) {
+      const realPaedisRecord = paedisLookup.record;
       normalized.isPaedis = true;
+      normalized.paedisStatus = 'confirmed';
       normalized.tutorPaedisAsignado = realPaedisRecord.tutorName || realPaedisRecord.tutorEmail || 'Asignado';
-      normalized.ajustesAprobados = realPaedisRecord.ajustesRazonables || [];
-    } else {
-      // Si no hay expediente en BD, no asumir negativamente que no pertenece a PAEDIS si el dashboard o perfil ya lo indica
-      const preexistingPaedis = Boolean(
-        dashboard?.data?.isPaedis ||
-        dashboard?.data?.perfil?.isPaedis ||
-        identityContext?.isPaedis ||
-        identityContext?.role === 'estudiante_paedis'
-      );
+      normalized.ajustesAprobados = realPaedisRecord.ajustesAprobados || realPaedisRecord.ajustesRazonables || [];
+    } else if (paedisLookup.status === 'not_found') {
       if (preexistingPaedis) {
         normalized.isPaedis = true;
+        normalized.paedisStatus = 'profile_declared';
         normalized.tutorPaedisAsignado = dashboard?.data?.tutorPaedisAsignado || 'Asignado';
         normalized.ajustesAprobados = dashboard?.data?.ajustesAprobados || [];
       } else {
         normalized.isPaedis = false;
+        normalized.paedisStatus = 'not_enrolled';
         normalized.tutorPaedisAsignado = 'No';
         normalized.ajustesAprobados = [];
       }
+    } else if (preexistingPaedis) {
+      normalized.isPaedis = true;
+      normalized.paedisStatus = 'lookup_failed_fallback';
+      normalized.paedisLookupError = paedisLookup.error || 'No se pudo verificar el expediente PAEDIS en BD.';
+      normalized.tutorPaedisAsignado = dashboard?.data?.tutorPaedisAsignado || 'Asignado';
+      normalized.ajustesAprobados = dashboard?.data?.ajustesAprobados || [];
+    } else {
+      normalized.isPaedis = null;
+      normalized.paedisStatus = paedisLookup.status === 'error' ? 'lookup_error' : 'lookup_unavailable';
+      normalized.paedisLookupError = paedisLookup.error || 'No se pudo verificar pertenencia a PAEDIS.';
+      normalized.tutorPaedisAsignado = null;
+      normalized.ajustesAprobados = [];
     }
 
     // Salvaguarda: si no hay sesiones de asistencia verificadas
@@ -355,6 +385,8 @@ class AcademicDataService {
           preventiveCoursesCount: 0,
           justifiedCoursesCount: 0,
           noDataCoursesCount: normalized.courseAttendance.length,
+          paedisStatus: normalized.paedisStatus,
+          ...(normalized.paedisLookupError ? { paedisLookupError: normalized.paedisLookupError } : {}),
           coursesDetails: normalized.courseAttendance.map((c) => ({
             ...c,
             status: {
@@ -373,6 +405,9 @@ class AcademicDataService {
           trafficLight: 'gray',
           isHeuristic: true,
           requiresHumanReview: true,
+          isPaedis: normalized.isPaedis,
+          paedisStatus: normalized.paedisStatus,
+          ...(normalized.paedisLookupError ? { paedisLookupError: normalized.paedisLookupError } : {}),
           factors: ['Sin registros de asistencia o sesiones verificadas suficientes para emitir seguimiento'],
           breakdown: null,
           nextBestAction: {
@@ -393,10 +428,15 @@ class AcademicDataService {
       sat: {
         status: 'calculated',
         ...satEvaluation,
+        paedisStatus: normalized.paedisStatus,
+        ...(normalized.paedisLookupError ? { paedisLookupError: normalized.paedisLookupError } : {}),
       },
       predictiveRisk: {
         status: 'calculated',
         ...predictiveEvaluation,
+        isPaedis: normalized.isPaedis,
+        paedisStatus: normalized.paedisStatus,
+        ...(normalized.paedisLookupError ? { paedisLookupError: normalized.paedisLookupError } : {}),
       },
     };
   }

@@ -1154,4 +1154,129 @@ describe('Bloque 1 — Hardening de Seguridad y Autenticación P0 (Nexo360)', ()
     });
     assert.equal(untrustedPagesRes.status, 403);
   });
+
+  test('18. [PAEDIS Tx P0] Producción exige transacción real y rechaza fallback no transaccional (503)', async () => {
+    const mongoose = require('mongoose');
+    const adminController = require('../controllers/adminController');
+    const PaedisRecord = require('../models/PaedisRecord');
+    const UserProfile = require('../models/UserProfile');
+
+    const testEmail = `paedis.prod.tx.${Date.now()}@duocuc.cl`;
+    const userDoc = {
+      email: testEmail,
+      fullName: 'Estudiante Producción TX',
+      role: 'estudiante',
+    };
+    authService.registerUser(userDoc);
+
+    const origEnv = process.env.NODE_ENV;
+    const origReadyState = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
+    const origStartSession = mongoose.startSession;
+    const origUserFindOne = UserProfile.findOne;
+    const origFindOne = PaedisRecord.findOne;
+    const origFindOneAndUpdate = PaedisRecord.findOneAndUpdate;
+    let fallbackWriteCalled = false;
+
+    try {
+      process.env.NODE_ENV = 'production';
+      Object.defineProperty(mongoose.connection, 'readyState', { value: 1, configurable: true });
+      UserProfile.findOne = async () => userDoc;
+      PaedisRecord.findOne = () => ({ lean: async () => null });
+      PaedisRecord.findOneAndUpdate = async () => {
+        fallbackWriteCalled = true;
+        return {};
+      };
+      mongoose.startSession = async () => ({
+        withTransaction: async () => {
+          const err = new Error('Transaction numbers are only allowed on a replica set member or mongos');
+          err.code = 20;
+          err.codeName = 'IllegalOperation';
+          throw err;
+        },
+        endSession: async () => {},
+      });
+
+      let statusCode = 0;
+      let bodyPayload = null;
+      await adminController.updatePaedisCase(
+        {
+          params: { id: testEmail },
+          body: { estadoCaso: 'APROBADO', isPaedisPriority: true },
+          user: { id: 'coord-prod', email: 'coord@duoc.cl', role: 'coordinador_paedis', fullName: 'Coord' },
+        },
+        {
+          status(s) {
+            statusCode = s;
+            return this;
+          },
+          json(b) {
+            bodyPayload = b;
+            return this;
+          },
+        }
+      );
+
+      assert.equal(statusCode, 503);
+      assert.equal(bodyPayload?.success, false);
+      assert.equal(fallbackWriteCalled, false, 'En producción nunca debe ejecutarse el fallback no transaccional');
+    } finally {
+      process.env.NODE_ENV = origEnv;
+      if (origReadyState) {
+        Object.defineProperty(mongoose.connection, 'readyState', origReadyState);
+      } else {
+        delete mongoose.connection.readyState;
+      }
+      mongoose.startSession = origStartSession;
+      UserProfile.findOne = origUserFindOne;
+      PaedisRecord.findOne = origFindOne;
+      PaedisRecord.findOneAndUpdate = origFindOneAndUpdate;
+      authService.removeUserFromMemory(testEmail);
+    }
+  });
+
+  test('19. [CORS Prod Strict P1] Producción limita CORS únicamente a los orígenes configurados', async () => {
+    const origEnv = process.env.NODE_ENV;
+    const origCors = process.env.CORS_ORIGINS;
+    const origFrontend = process.env.FRONTEND_URL;
+    const origAppPublic = process.env.APP_PUBLIC_URL;
+    const origContainer = process.env.FRONTEND_CONTAINER_URL;
+
+    try {
+      process.env.NODE_ENV = 'production';
+      process.env.CORS_ORIGINS = 'https://nexo360.duoc.cl';
+      delete process.env.FRONTEND_URL;
+      delete process.env.APP_PUBLIC_URL;
+      delete process.env.FRONTEND_CONTAINER_URL;
+
+      const allowedRes = await request('/api/health/live', {
+        headers: { Origin: 'https://nexo360.duoc.cl' },
+      });
+      assert.equal(allowedRes.status, 200);
+
+      const unconfiguredStagingRes = await request('/api/health/live', {
+        headers: { Origin: 'https://staging.nexo360.pages.dev' },
+      });
+      assert.equal(unconfiguredStagingRes.status, 403);
+
+      const unconfiguredPagesRes = await request('/api/health/live', {
+        headers: { Origin: 'https://nexo360.pages.dev' },
+      });
+      assert.equal(unconfiguredPagesRes.status, 403);
+
+      const localhostRes = await request('/api/health/live', {
+        headers: { Origin: 'http://localhost:5173' },
+      });
+      assert.equal(localhostRes.status, 403);
+    } finally {
+      process.env.NODE_ENV = origEnv;
+      if (origCors === undefined) delete process.env.CORS_ORIGINS;
+      else process.env.CORS_ORIGINS = origCors;
+      if (origFrontend === undefined) delete process.env.FRONTEND_URL;
+      else process.env.FRONTEND_URL = origFrontend;
+      if (origAppPublic === undefined) delete process.env.APP_PUBLIC_URL;
+      else process.env.APP_PUBLIC_URL = origAppPublic;
+      if (origContainer === undefined) delete process.env.FRONTEND_CONTAINER_URL;
+      else process.env.FRONTEND_CONTAINER_URL = origContainer;
+    }
+  });
 });

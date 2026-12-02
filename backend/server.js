@@ -57,29 +57,32 @@ function stripTrailingSlashes(str) {
   return s;
 }
 
-// Configuración CORS restrictiva para desarrollo local, Cloudflare Pages y producción
-const rawConfiguredCorsOrigins = [
-  process.env.CORS_ORIGINS,
-  process.env.APP_PUBLIC_URL,
-  process.env.FRONTEND_URL,
-  process.env.FRONTEND_CONTAINER_URL,
-  'https://nexo360.duoc.cl',
-  'https://nexo360.pages.dev',
-  'https://staging.nexo360.pages.dev',
-  ...(process.env.NODE_ENV !== 'production'
-    ? [
-        'http://localhost:5173',
-        'http://127.0.0.1:5173',
-        'http://localhost:5174',
-        'http://127.0.0.1:5174',
-      ]
-    : []),
-]
-  .filter(Boolean)
-  .flatMap((entry) => entry.split(',').map((u) => stripTrailingSlashes(u)))
-  .filter(Boolean);
+// Configuración CORS restrictiva: en producción solo se permiten orígenes configurados explícitamente
+function getAllowedCorsOrigins() {
+  const isProd = process.env.NODE_ENV === 'production';
+  const rawConfiguredCorsOrigins = [
+    process.env.CORS_ORIGINS,
+    process.env.APP_PUBLIC_URL,
+    process.env.FRONTEND_URL,
+    process.env.FRONTEND_CONTAINER_URL,
+    ...(isProd
+      ? []
+      : [
+          'https://nexo360.duoc.cl',
+          'https://nexo360.pages.dev',
+          'https://staging.nexo360.pages.dev',
+          'http://localhost:5173',
+          'http://127.0.0.1:5173',
+          'http://localhost:5174',
+          'http://127.0.0.1:5174',
+        ]),
+  ]
+    .filter(Boolean)
+    .flatMap((entry) => entry.split(',').map((u) => stripTrailingSlashes(u)))
+    .filter(Boolean);
 
-const allowedOriginsSet = new Set(rawConfiguredCorsOrigins);
+  return new Set(rawConfiguredCorsOrigins);
+}
 
 app.use(
   cors({
@@ -90,6 +93,7 @@ app.use(
       }
 
       const normalizedOrigin = stripTrailingSlashes(origin);
+      const allowedOriginsSet = getAllowedCorsOrigins();
 
       if (allowedOriginsSet.has(normalizedOrigin)) {
         return callback(null, true);
