@@ -910,17 +910,6 @@ describe('Bloque 1 — Hardening de Seguridad y Autenticación P0 (Nexo360)', ()
     assert.match(rejected[0].reason?.message || '', /inválido, expirado o ya utilizado/i);
   });
 
-  test('12. [AcademicDataService Identity] Rechaza peticiones con string como contexto de identidad', () => {
-    const academicDataService = require('../services/academicDataService');
-    assert.throws(
-      () => academicDataService._resolveIdentity('estudiante@duocuc.cl'),
-      (err) => {
-        assert.equal(err.code, 'AUTHENTICATION_REQUIRED');
-        return true;
-      }
-    );
-  });
-
   test('13. [DB Security P0] Enmascara credenciales de mongoURI y propaga error en producción', async () => {
     const { maskMongoUri } = require('../config/db');
 

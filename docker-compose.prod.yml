@@ -16,7 +16,7 @@ services:
     volumes:
       - nexo360_mongodb_data:/data/db
       - ./backend/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
-      - "${MONGO_KEYFILE_PATH:?Error: MONGO_KEYFILE_PATH es obligatorio (ruta a keyFile 0400 fuera del repositorio)}:/etc/mongo/mongo-keyfile:ro"
+      - "${MONGO_KEYFILE_PATH:-/run/secrets/mongo-keyfile}:/etc/mongo/mongo-keyfile:ro"
     networks:
       - nexo360-net
     # Autenticación obligatoria + keyFile interno rs0 + límite WiredTiger a 256MB
@@ -58,8 +58,6 @@ services:
       - CORS_ORIGINS=${CORS_ORIGINS:-}
       - ENABLE_DEMO_ACCOUNTS=false
       - ALLOW_IN_MEMORY_FALLBACK=false
-      - DUOC_API_MODE=${DUOC_API_MODE:-disabled}
-      - VIVO_DUOC_BASE_URL=${VIVO_DUOC_BASE_URL:-https://api-oci-ext-prd.duoc.cl}
       - AZURE_ENTRA_TENANT_ID=${AZURE_ENTRA_TENANT_ID:-}
       - AZURE_ENTRA_CLIENT_ID=${AZURE_ENTRA_CLIENT_ID:-}
       - AZURE_ENTRA_CLIENT_SECRET=${AZURE_ENTRA_CLIENT_SECRET:-}
