@@ -189,7 +189,7 @@ El proceso de migración de contenidos está completamente implementado y verifi
 El archivo `docker-compose.prod.yml` orquesta los tres servicios productivos:
 1. `frontend`: Imagen Nginx Alpine con usuario no-root (`USER nginx`), sirviendo la SPA estática en el puerto interno `8080` y haciendo proxy inverso de `/api/` hacia el backend.
 2. `backend`: Imagen Node 22 Alpine con usuario no-root (`USER node`), validación fail-fast en arranque y healthcheck autenticado en el puerto `5000`.
-3. `mongodb`: Imagen MongoDB 7 con autenticación `--auth`, usuario de aplicación `nexo360_app` (`readWrite`) creado por `backend/mongo-init.js`, caché WiredTiger limitado a 256 MB y almacenamiento persistente en volumen `nexo360_mongodb_data`.
+3. `mongodb`: Imagen MongoDB 7 configurada en Replica Set (`--replSet rs0`) con autenticación `--auth` y clave interna `--keyFile /etc/mongo/mongo-keyfile` montada fuera del repositorio vía `${MONGO_KEYFILE_PATH}` (`chmod 400`, dueño UID `999`), usuario de aplicación `nexo360_app` (`readWrite`) creado por `backend/mongo-init.js`, caché WiredTiger limitado a 256 MB, `healthcheck` autenticado que valida `isWritablePrimary` y almacenamiento persistente en volumen `nexo360_mongodb_data`.
 
 ### 6.2 Estrategia de Respaldo y Restauración
 - **Respaldo automatizado:**

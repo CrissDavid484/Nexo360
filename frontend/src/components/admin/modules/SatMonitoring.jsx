@@ -692,11 +692,14 @@ function SatDropoutRiskSimulator({
                   {...getVoiceProps('Cambiar asignatura analizada en el simulador')}
                   className="min-h-[42px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer max-w-[200px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
                 >
-                  {studentCourses.map((c) => (
-                    <option key={c.courseCode} value={c.courseCode}>
-                      {c.courseCode} ({c.attendancePercentage ?? 'Sin datos'}%)
-                    </option>
-                  ))}
+                  {studentCourses.map((c) => {
+                    const rate = extractCourseAttendanceRate(c);
+                    return (
+                      <option key={c.courseCode} value={c.courseCode}>
+                        {c.courseCode} ({rate !== null ? `${rate}%` : 'Sin datos'})
+                      </option>
+                    );
+                  })}
                 </select>
               </>
             )}
@@ -1226,8 +1229,11 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
       if (rA !== rB) return rA - rB;
       const getMinAttendance = (student) => {
         const courses = Array.isArray(student.courseAttendance) ? student.courseAttendance : [];
-        if (courses.length === 0) return 100;
-        return Math.min(...courses.map((c) => Number(c.attendancePercentage ?? 100)));
+        const verifiedRates = courses
+          .map((c) => extractCourseAttendanceRate(c))
+          .filter((rate) => rate !== null);
+        if (verifiedRates.length === 0) return Infinity;
+        return Math.min(...verifiedRates);
       };
       const minA = getMinAttendance(a);
       const minB = getMinAttendance(b);
@@ -1658,17 +1664,20 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
                             </div>
                             {courses.length > 1 && (
                               <div className="flex flex-wrap gap-1 pt-0.5">
-                                {courses.slice(1, 4).map((c) => (
-                                  <button
-                                    key={c.courseCode}
-                                    type="button"
-                                    onClick={() => handleLoadCourseIntoSimulator(student, c)}
-                                    title={`Simular ${c.courseCode} (${c.attendancePercentage ?? 'Sin datos'}%)`}
-                                    className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-                                  >
-                                    {c.courseCode}
-                                  </button>
-                                ))}
+                                {courses.slice(1, 4).map((c) => {
+                                  const rate = extractCourseAttendanceRate(c);
+                                  return (
+                                    <button
+                                      key={c.courseCode}
+                                      type="button"
+                                      onClick={() => handleLoadCourseIntoSimulator(student, c)}
+                                      title={`Simular ${c.courseCode} (${rate !== null ? `${rate}%` : 'Sin datos'})`}
+                                      className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                                    >
+                                      {c.courseCode}
+                                    </button>
+                                  );
+                                })}
                               </div>
                             )}
                           </div>
@@ -1741,7 +1750,7 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
         )}
       </section>
 
-      {/* Simulador de riesgo de deserción académica (3 columnas) */}
+      {/* Simulador de acompañamiento y riesgo académico SAT (3 columnas) */}
       <SatDropoutRiskSimulator
         student={currentSimStudent}
         course={selectedSimCourse}

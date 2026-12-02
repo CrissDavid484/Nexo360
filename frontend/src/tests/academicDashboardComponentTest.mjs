@@ -84,6 +84,31 @@ const COMPONENT_SPECS = [
       '•',
       'Integración No Habilitada',
       'Mi Panel Académico',
+      '/api/vivo-duoc',
+      'academicDataService',
+      'vivoDuocAdapter',
+    ],
+  },
+  {
+    relPath: '../components/dashboard/ModuleModal.jsx',
+    mustInclude: [
+      'activeTramite?.rawInstructions',
+      'clearReadingMode',
+      'rawInstructions || simplifyText(',
+    ],
+  },
+  {
+    relPath: '../components/admin/modules/SatMonitoring.jsx',
+    mustInclude: [
+      'extractCourseAttendanceRate',
+      '[ESCENARIO SIMULADO ORIENTATIVO]',
+      'Datos reales registrados',
+      'Escenario hipotético',
+    ],
+    mustExclude: [
+      'return 3.7;',
+      'return 5.4;',
+      'Probabilidad estimada de desvinculación académica',
     ],
   },
   {
