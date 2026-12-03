@@ -1014,11 +1014,11 @@ export const TomaRamosSimulator = ({ onExit }) => {
       className="space-y-8 pb-10 w-full max-w-full"
     >
       {/* Banda Hero Estandarizada con Degradado Metalizado Duoc */}
-      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-between px-5 py-6 sm:px-6 lg:px-8 lg:py-7 text-white overflow-hidden">
+      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-center px-4 sm:px-6 lg:px-10 py-6 lg:py-7 text-white overflow-hidden">
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
         <div className="nexo-fluid-container relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-3xl min-w-0">
+          <div className="space-y-2.5 max-w-3xl min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
               <p className="text-xs font-semibold text-slate-200">
@@ -1028,20 +1028,9 @@ export const TomaRamosSimulator = ({ onExit }) => {
             <h1 className="nexo-fluid-banner-title font-extrabold tracking-tight text-white leading-tight">
               Inscripción y modificación de asignaturas (Toma de Ramos)
             </h1>
-            <p className="text-xs sm:text-sm text-slate-200 max-w-3xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">
               Prepárate y practica tu toma de ramos. Revisa el video oficial paso a paso a la izquierda y las instrucciones clave a la derecha antes de simular tu horario.
             </p>
-
-            <div
-              role="note"
-              aria-label="Aviso legal de simulación formativa"
-              className="nexo-glass-on-dark mt-2 p-3.5 rounded-xl border text-slate-100 text-xs sm:text-sm font-medium flex items-start gap-2.5"
-            >
-              <Info className="w-4 h-4 text-[#FFB800] shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                <strong className="text-white">Simulador formativo sin efectos oficiales:</strong> Esta herramienta permite ejercitar la selección de asignaturas sin miedo a equivocarse. <strong className="text-white">No modifica la inscripción oficial en SICOL</strong> ni reserva cupos reales en el sistema curricular institucional.
-              </span>
-            </div>
           </div>
 
           <div className="shrink-0 flex flex-wrap items-center gap-2.5">
@@ -1066,6 +1055,20 @@ export const TomaRamosSimulator = ({ onExit }) => {
               <span className="sr-only"> (abre en nueva pestaña)</span>
             </a>
           </div>
+        </div>
+      </div>
+
+      {/* Aviso legal fuera del banner para mantener altura uniforme */}
+      <div className="nexo-fluid-container">
+        <div
+          role="note"
+          aria-label="Aviso legal de simulación formativa"
+          className="bg-[#F5F9FF] border border-[#C9DAEC] text-[#001B2E] rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-start gap-2.5"
+        >
+          <Info className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
+          <span>
+            <strong className="font-bold">Simulador formativo sin efectos oficiales:</strong> Esta herramienta permite ejercitar la selección de asignaturas sin miedo a equivocarse. <strong className="font-bold">No modifica la inscripción oficial en SICOL</strong> ni reserva cupos reales en el sistema curricular institucional.
+          </span>
         </div>
       </div>
 

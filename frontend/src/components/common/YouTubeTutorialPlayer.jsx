@@ -100,7 +100,7 @@ export const YouTubeTutorialPlayer = ({
           type="button"
           onClick={() => setHasVideoError((prev) => !prev)}
           aria-pressed={hasVideoError}
-          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-brand-navy border border-neutral-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy"
+          className="min-h-[44px] px-3.5 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-brand-navy border border-neutral-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy"
         >
           <span>
             {hasVideoError

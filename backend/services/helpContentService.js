@@ -198,7 +198,7 @@ class HelpContentService {
 
       const currentV1Docs = await HelpProcedure.find(
         { procedureId: { $in: Array.from(seedById.keys()) }, version: 1 },
-        { procedureId: 1, officialUrl: 1, helpCenterSectionUrl: 1, aliases: 1 }
+        { procedureId: 1, officialUrl: 1, helpCenterSectionUrl: 1, actionLabel: 1, aliases: 1 }
       ).lean();
 
       for (const existing of currentV1Docs) {
@@ -210,6 +210,9 @@ class HelpContentService {
         }
         if (seedDoc.helpCenterSectionUrl && existing.helpCenterSectionUrl !== seedDoc.helpCenterSectionUrl) {
           updates.helpCenterSectionUrl = seedDoc.helpCenterSectionUrl;
+        }
+        if (seedDoc.actionLabel && existing.actionLabel !== seedDoc.actionLabel) {
+          updates.actionLabel = seedDoc.actionLabel;
         }
         const seedAliases = Array.isArray(seedDoc.aliases) ? seedDoc.aliases : [];
         const currAliases = Array.isArray(existing.aliases) ? existing.aliases : [];

@@ -74,7 +74,7 @@ const COMPONENT_SPECS = [
     relPath: '../components/views/VivoDuocSummaryView.jsx',
     mustInclude: [
       'duoc-banner-metallic',
-      'min-h-[248px] md:min-h-[232px]',
+      'min-h-[248px] md:min-h-[232px] flex flex-col justify-center px-4 sm:px-6 lg:px-10 py-6 lg:py-7',
       'aria-pressed={isSelected}',
       'min-h-[44px]',
       'https://experienciavivo.duoc.cl',
@@ -90,6 +90,32 @@ const COMPONENT_SPECS = [
     ],
   },
   {
+    relPath: '../components/simulation/TomaRamosSimulator.jsx',
+    mustInclude: [
+      'duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-center px-4 sm:px-6 lg:px-10 py-6 lg:py-7',
+      'aria-label="Aviso legal de simulación formativa"',
+    ],
+  },
+  {
+    relPath: '../components/views/BibliotecaView.jsx',
+    mustInclude: [
+      'duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-center px-4 sm:px-6 lg:px-10 py-6 lg:py-7',
+      'aria-label="Aviso legal de simulación formativa de biblioteca"',
+    ],
+  },
+  {
+    relPath: '../components/views/ServiciosDigitalesTicketsView.jsx',
+    mustInclude: [
+      'duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-center px-4 sm:px-6 lg:px-10 py-6 lg:py-7',
+    ],
+  },
+  {
+    relPath: '../components/admin/modules/AdminLayout.jsx',
+    mustInclude: [
+      'duoc-banner-metallic relative min-h-[248px] md:min-h-[232px] flex flex-col justify-center px-4 sm:px-6 lg:px-10 py-6 lg:py-7',
+    ],
+  },
+  {
     relPath: '../components/dashboard/ModuleModal.jsx',
     mustInclude: [
       'activeTramite?.rawInstructions',
@@ -97,6 +123,9 @@ const COMPONENT_SPECS = [
       'rawInstructions || simplifyText(',
       'lg:grid-cols-12',
       'max-w-[1320px]',
+      'isTwoColumnTramiteView || Boolean(activeArticle)',
+      'YouTubeTutorialPlayer',
+      'extractYouTubeVideos',
       'Ver todos los temas de {category.title}',
       'aria-labelledby="modal-steps-heading"',
       'aria-labelledby="modal-articles-heading"',

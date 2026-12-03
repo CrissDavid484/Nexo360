@@ -8,7 +8,7 @@
         "id": "admision-regular",
         "title": "Admisión Regular",
         "description": "¡Aquí tienes todo lo que necesitas para postularte, cumplir con los requisitos y comenzar tu formación en el programa que más te interesa! Explora las opciones disponibles y encuentra fácilmente lo que buscas para dar el siguiente paso en tu camino.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30173709001613-Admisi%C3%B3n-Regular",
+        "directUrl": "https://www.duoc.cl/admision/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30173709001613-Admisi%C3%B3n-Regular",
         "steps": [
           {
@@ -27,13 +27,14 @@
             "instruction": "Completa tu postulación y firma el contrato de matrícula en línea."
           }
         ],
-        "paedisTip": "Si eres postulante en situación de discapacidad, declara tu condición al matricularte para activar el acompañamiento temprano de PAEDIS en tu sede."
+        "paedisTip": "Si eres postulante en situación de discapacidad, declara tu condición al matricularte para activar el acompañamiento temprano de PAEDIS en tu sede.",
+        "actionLabel": "Ir al Portal de Admisión Duoc UC"
       },
       {
         "id": "cambio-carrera-jornada-sede",
         "title": "Cambio de Carrera, Jornada o Sede",
         "description": "Si eres estudiante de Duoc UC y estás considerando realizar un cambio en tu vida estudiantil, como: cambiar de carrera, sede o jornada, aquí encontrarás toda la información necesaria para realizar el proceso de manera clara y eficiente.",
-        "directUrl": "https://experienciavivo.duoc.cl/alumnos",
+        "directUrl": "https://experienciavivo.duoc.cl/alumnos/solicitudes",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32251435844365-Cambio-de-Carrera-Jornada-o-Sede",
         "steps": [
           {
@@ -52,13 +53,14 @@
             "instruction": "Verifica cómo aplica tu beneficio de Gratuidad o beca antes de confirmar el cambio."
           }
         ],
-        "paedisTip": "Los estudiantes PAEDIS pueden solicitar cambio de jornada (diurna/vespertina) con prioridad si requieren compatibilizar tratamientos médicos o terapias."
+        "paedisTip": "Los estudiantes PAEDIS pueden solicitar cambio de jornada (diurna/vespertina) con prioridad si requieren compatibilizar tratamientos médicos o terapias.",
+        "actionLabel": "Solicitar Cambio en Vivo Duoc"
       },
       {
         "id": "cambio-otra-institucion",
         "title": "Cambio desde otra institución a Duoc UC",
         "description": "Aquí encontrarás toda la información que necesitan los estudiantes que provienen de otra institución y desean continuar su formación en Duoc UC. Te proporcionamos todo lo necesario para que el proceso sea claro y sencillo.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32251449954061-Cambio-desde-otra-instituci%C3%B3n-a-Duoc-UC",
+        "directUrl": "https://www.duoc.cl/admision/especial",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32251449954061-Cambio-desde-otra-instituci%C3%B3n-a-Duoc-UC",
         "steps": [
           {
@@ -77,13 +79,14 @@
             "instruction": "Presenta tus antecedentes para la resolución de convalidación de asignaturas."
           }
         ],
-        "paedisTip": "Puedes presentar tu historial de ajustes razonables previos ante la coordinación PAEDIS de tu nueva sede para dar continuidad a tus apoyos."
+        "paedisTip": "Puedes presentar tu historial de ajustes razonables previos ante la coordinación PAEDIS de tu nueva sede para dar continuidad a tus apoyos.",
+        "actionLabel": "Ir a Admisión Especial en Duoc.cl"
       },
       {
         "id": "reintegros-reincorporaciones",
         "title": "Reintegros y Reincorporaciones",
         "description": "Si has tenido un retiro temporal o definitivo de Duoc UC y deseas retomar tus estudios, esta sección es para ti. Aquí encontrarás toda la información y los pasos que necesitas para realizar tu reintegro o reincorporación de forma clara y sencilla.",
-        "directUrl": "https://experienciavivo.duoc.cl/alumnos",
+        "directUrl": "https://www.duoc.cl/reintegros/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32251450605837-Reintegros-y-Reincorporaciones",
         "steps": [
           {
@@ -102,7 +105,8 @@
             "instruction": "Si tu carrera actualizó su malla o no aparece en el formulario, contacta a tu coordinación académica."
           }
         ],
-        "paedisTip": "Al reincorporarte, notifica a tu coordinador/a PAEDIS para reactivar de inmediato tu Ficha de Ajustes Razonables y tutorías."
+        "paedisTip": "Al reincorporarte, notifica a tu coordinador/a PAEDIS para reactivar de inmediato tu Ficha de Ajustes Razonables y tutorías.",
+        "actionLabel": "Ir al Portal de Reintegros Duoc UC"
       }
     ],
     "faqs": [
@@ -135,7 +139,7 @@
         "id": "talleres-extracurriculares-inicio",
         "title": "Inscripción de Talleres Extracurriculares para Alumnos de Inicio 🌱",
         "description": "Aprende cómo inscribir talleres por primera vez 💪",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/35332912860301-Inscripci%C3%B3n-de-Talleres-Extracurriculares-para-Alumnos-de-Inicio",
+        "directUrl": "https://inscripciones.duoc.cl/talleres-extracurriculares/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/35332912860301-Inscripci%C3%B3n-de-Talleres-Extracurriculares-para-Alumnos-de-Inicio",
         "steps": [
           {
@@ -154,13 +158,14 @@
             "instruction": "Si presentas inconvenientes, genera una Solicitud en Línea en el portal."
           }
         ],
-        "paedisTip": "Consulta en Punto Estudiantil por las adaptaciones de accesibilidad en talleres deportivos y culturales de tu sede."
+        "paedisTip": "Consulta en Punto Estudiantil por las adaptaciones de accesibilidad en talleres deportivos y culturales de tu sede.",
+        "actionLabel": "Inscribir Talleres Extracurriculares"
       },
       {
         "id": "ingreso-primeros-pasos",
         "title": "Ingreso",
         "description": "Aquí encontrarás toda la información que necesitas para comenzar tu vida estudiantil en Duoc UC. Te ayudamos a dar los primeros pasos de manera clara y sencilla. ¡Bienvenido!",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30202289601293-Ingreso",
+        "directUrl": "https://experienciavivo.duoc.cl/alumnos/horarios",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30202289601293-Ingreso",
         "steps": [
           {
@@ -174,7 +179,8 @@
             "instruction": "Una vez activada tu cuenta, ingresa a Experiencia Vivo > Horarios para conocer tus salas y bloques de clases."
           }
         ],
-        "paedisTip": "Si necesitas cambio de sala a primer piso o acceso por ascensor, revísalo con anticipación junto al equipo PAEDIS antes del primer día."
+        "paedisTip": "Si necesitas cambio de sala a primer piso o acceso por ascensor, revísalo con anticipación junto al equipo PAEDIS antes del primer día.",
+        "actionLabel": "Ver Horarios en Vivo Duoc"
       },
       {
         "id": "semana-cero-jornada-inicio",
@@ -194,13 +200,14 @@
             "instruction": "Asiste a la bienvenida para conocer a tu Director/a de Carrera, coordinadores y recorrer las instalaciones de tu sede."
           }
         ],
-        "paedisTip": "Durante la Semana Cero puedes solicitar un recorrido guiado de accesibilidad para ubicar ascensores, baños accesibles, biblioteca y oficinas PAEDIS."
+        "paedisTip": "Durante la Semana Cero puedes solicitar un recorrido guiado de accesibilidad para ubicar ascensores, baños accesibles, biblioteca y oficinas PAEDIS.",
+        "actionLabel": "Ver Artículos de Semana Cero en Centro de Ayuda"
       },
       {
         "id": "semestre-cero",
         "title": "Semestre Cero",
         "description": "Aquí encontrarás toda la información que necesitas sobre el programa, desde los plazos hasta los procesos de convalidación.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30174262169357-Semestre-Cero",
+        "directUrl": "https://www.duoc.cl/semestrecero/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30174262169357-Semestre-Cero",
         "steps": [
           {
@@ -219,7 +226,8 @@
             "instruction": "Revisa si cumples requisitos para convalidar asignaturas iniciales a través de tu resultado."
           }
         ],
-        "paedisTip": "Si requieres tiempo adicional en las evaluaciones diagnósticas del Semestre Cero, infórmalo a tu coordinación PAEDIS."
+        "paedisTip": "Si requieres tiempo adicional en las evaluaciones diagnósticas del Semestre Cero, infórmalo a tu coordinación PAEDIS.",
+        "actionLabel": "Ir al Portal de Semestre Cero"
       },
       {
         "id": "tne-primera-vez",
@@ -244,13 +252,14 @@
             "instruction": "Haz seguimiento del estado de impresión y entrega de tu tarjeta."
           }
         ],
-        "paedisTip": "Los módulos de captura fotográfica en sede cuentan con atención preferencial para estudiantes en situación de discapacidad."
+        "paedisTip": "Los módulos de captura fotográfica en sede cuentan con atención preferencial para estudiantes en situación de discapacidad.",
+        "actionLabel": "Ver Artículos de TNE en Centro de Ayuda"
       },
       {
         "id": "interrupcion-semestre-nuevos",
         "title": "Interrupción del Semestre",
         "description": "Interrumpir el semestre o ejercer retracto/renuncia siendo estudiante de primer año.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30224494352525-Interrupci%C3%B3n-del-Semestre",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/requests/new/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30224494352525-Interrupci%C3%B3n-del-Semestre",
         "steps": [
           {
@@ -261,10 +270,11 @@
           {
             "stepNumber": 2,
             "title": "Paso 2",
-            "instruction": "Ingresa tu solicitud formal en Experiencia Vivo > Solicitudes o acude a Financiamiento en tu sede."
+            "instruction": "Ingresa tu solicitud formal en Experiencia Vivo > Solicitudes, mediante un ticket en la página del Centro de Ayuda, o acude a Financiamiento en tu sede."
           }
         ],
-        "paedisTip": "Antes de desertar por barreras académicas o de salud, conversa con el equipo PAEDIS o Bienestar para evaluar ajustes o suspensión temporal."
+        "paedisTip": "Antes de desertar por barreras académicas o de salud, conversa con el equipo PAEDIS o Bienestar para evaluar ajustes o suspensión temporal.",
+        "actionLabel": "Ingresar Solicitud en Centro de Ayuda"
       }
     ],
     "faqs": [
@@ -287,7 +297,7 @@
         "id": "seguro-medico",
         "title": "Seguro médico 🏥",
         "description": "Beneficio que asegura a alumnos regulares frente a cualquier accidente dentro o fuera de sede.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/38480011211917-Seguro-m%C3%A9dico",
+        "directUrl": "https://certcobertura.contemporaseguros.com/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/38480011211917-Seguro-m%C3%A9dico",
         "steps": [
           {
@@ -301,13 +311,14 @@
             "instruction": "Descarga el Certificado de Cobertura de Accidentes y preséntalo en el centro asistencial en convenio."
           }
         ],
-        "paedisTip": "Guarda el Certificado de Cobertura en tu teléfono para acceso inmediato en caso de urgencia en sede o trayecto."
+        "paedisTip": "Guarda el Certificado de Cobertura en tu teléfono para acceso inmediato en caso de urgencia en sede o trayecto.",
+        "actionLabel": "Descargar Certificado de Seguro"
       },
       {
         "id": "programa-movilidad",
         "title": "Programa de Movilidad Académica Saliente ✈️",
         "description": "Todo lo que necesitas saber sobre estudiar durante un semestre en el exterior 😎",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/36572556072717-Programa-de-Movilidad-Acad%C3%A9mica-Saliente",
+        "directUrl": "https://www.duoc.cl/internacionalizacion/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/36572556072717-Programa-de-Movilidad-Acad%C3%A9mica-Saliente",
         "steps": [
           {
@@ -321,13 +332,14 @@
             "instruction": "Consulta las convocatorias vigentes y la Beca Santander de Movilidad Internacional."
           }
         ],
-        "paedisTip": "El área de Relaciones Internacionales asesora sobre las condiciones de accesibilidad de las instituciones extranjeras en convenio."
+        "paedisTip": "El área de Relaciones Internacionales asesora sobre las condiciones de accesibilidad de las instituciones extranjeras en convenio.",
+        "actionLabel": "Ir a Internacionalización Duoc UC"
       },
       {
         "id": "especializaciones-informatica",
         "title": "Especializaciones: Escuela de Informática 👩🏻‍💻",
         "description": "Conoce todo lo que necesitas saber sobre las especializaciones de Ingeniería Informática",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/36569484399117-Especializaciones-Escuela-de-Inform%C3%A1tica",
+        "directUrl": "https://www.duoc.cl/carreras/ingenieria-en-informatica/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/36569484399117-Especializaciones-Escuela-de-Inform%C3%A1tica",
         "steps": [
           {
@@ -341,13 +353,14 @@
             "instruction": "Verifica los prerrequisitos aprobados en tu malla y postula dentro de las fechas del Proceso de Selección."
           }
         ],
-        "paedisTip": "Como estudiante de Informática en Sede Alameda, puedes consultar con tu Director de Carrera qué ruta de especialización se adapta mejor a tu perfil profesional."
+        "paedisTip": "Como estudiante de Informática en Sede Alameda, puedes consultar con tu Director de Carrera qué ruta de especialización se adapta mejor a tu perfil profesional.",
+        "actionLabel": "Ver Especializaciones en Duoc.cl"
       },
       {
         "id": "talleres-extracurriculares-continuidad",
         "title": "Inscripción de Talleres Extracurriculares para alumnos de continuidad 🌳",
         "description": "Todo lo que necesitas saber sobre el nuevo proceso de inscripción de talleres extracurriculares 🏀",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/35332260906125-Inscripci%C3%B3n-de-Talleres-Extracurriculares-para-alumnos-de-continuidad",
+        "directUrl": "https://inscripciones.duoc.cl/talleres-extracurriculares/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/35332260906125-Inscripci%C3%B3n-de-Talleres-Extracurriculares-para-alumnos-de-continuidad",
         "steps": [
           {
@@ -361,13 +374,14 @@
             "instruction": "Selecciona el taller de tu interés verificando que no exista tope con tu horario académico."
           }
         ],
-        "paedisTip": "Participar en talleres extracurriculares fortalece la inclusión y vida universitaria en tu sede."
+        "paedisTip": "Participar en talleres extracurriculares fortalece la inclusión y vida universitaria en tu sede.",
+        "actionLabel": "Inscribir Talleres Extracurriculares"
       },
       {
         "id": "calendario-academico-2026",
         "title": "Calendario académico y reglamentos 👩🏻‍⚖️",
         "description": "Encuentra toda la información sobre el calendario académico, reglamentos y normativas vigentes de Duoc UC. Conoce las fechas de períodos de evaluación, procesos académicos y documentos oficiales que rigen tu vida estudiantil.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/33718683091469-Calendario-acad%C3%A9mico-y-reglamentos",
+        "directUrl": "https://www.duoc.cl/calendario-academico/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/33718683091469-Calendario-acad%C3%A9mico-y-reglamentos",
         "steps": [
           {
@@ -381,13 +395,14 @@
             "instruction": "Anota las fechas límite de inscripción de asignaturas, término de clases, temporada de exámenes y solicitudes académicas."
           }
         ],
-        "paedisTip": "Planificar tus evaluaciones con el calendario oficial permite coordinar a tiempo el uso de salas silenciosas o tiempo extra con tus docentes."
+        "paedisTip": "Planificar tus evaluaciones con el calendario oficial permite coordinar a tiempo el uso de salas silenciosas o tiempo extra con tus docentes.",
+        "actionLabel": "Ver Calendario Académico en Duoc.cl"
       },
       {
         "id": "inscripcion-asignaturas",
         "title": "Inscripción de Asignaturas 📓",
         "description": "Guía paso a paso basada en el tutorial oficial de Duoc UC para realizar tu Toma de Ramos o Modificación de Asignaturas en SICOL, con acceso directo al portal real y al simulador interactivo de Nexo360.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30498564570381-Inscripci%C3%B3n-de-Asignaturas",
+        "directUrl": "https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi#",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30498564570381-Inscripci%C3%B3n-de-Asignaturas",
         "steps": [
           {
@@ -421,13 +436,14 @@
             "instruction": "Al mostrarse «Se ha realizado la Inscripción de asignaturas.», pulsa «Ver Horario» para revisar o imprimir tu Boletín de Carga Académica. Utiliza los botones inferiores para ir directo a Toma de Ramos Oficial o practicar ambos modos en el Simulador."
           }
         ],
-        "paedisTip": "Los estudiantes adscritos a PAEDIS pueden gestionar apoyo en la toma de ramos cuando requieren horarios compatibles con terapias médicas o transporte accesible."
+        "paedisTip": "Los estudiantes adscritos a PAEDIS pueden gestionar apoyo en la toma de ramos cuando requieren horarios compatibles con terapias médicas o transporte accesible.",
+        "actionLabel": "Ir a Toma de Ramos Oficial"
       },
       {
         "id": "asistencias-inasistencias",
         "title": "Asistencias e inasistencias 👩🏻‍🏫",
         "description": "Aquí encontrarás toda la información sobre los requisitos de asistencia, qué hacer si te ausentaste a alguna evaluación y los pasos a seguir si reprobaste por inasistencia.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32252809336717-Asistencias-e-inasistencias",
+        "directUrl": "https://experienciavivo.duoc.cl/alumnos/solicitudes",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32252809336717-Asistencias-e-inasistencias",
         "steps": [
           {
@@ -446,13 +462,14 @@
             "instruction": "Si estás en riesgo de Reprobación por Inasistencia (RI) por salud o trabajo, o crees que tu RI es un error, ingresa una solicitud en Experiencia Vivo > Solicitudes adjuntando tus respaldos."
           }
         ],
-        "paedisTip": "Si tienes una condición de salud crónica o discapacidad acreditada en PAEDIS que afecte tu asistencia, coordina oportunamente tus respaldos médicos con tu jefatura de carrera y PAEDIS."
+        "paedisTip": "Si tienes una condición de salud crónica o discapacidad acreditada en PAEDIS que afecte tu asistencia, coordina oportunamente tus respaldos médicos con tu jefatura de carrera y PAEDIS.",
+        "actionLabel": "Gestionar Asistencia en Vivo Duoc"
       },
       {
         "id": "creditos-becas",
         "title": "Créditos y Becas",
         "description": "Aquí encontrarás toda la información que necesitas para solicitar ayudas financieras, desde la gratuidad hasta el CAE. Te explicamos los requisitos y el proceso de manera clara y sencilla, para que puedas aprovechar las opciones disponibles.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32253954109837-Cr%C3%A9ditos-y-Becas",
+        "directUrl": "https://www.duoc.cl/admision/financiamiento/becas-estatales/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32253954109837-Cr%C3%A9ditos-y-Becas",
         "steps": [
           {
@@ -466,13 +483,14 @@
             "instruction": "Revisa el estado de asignación de tu beneficio en los portales oficiales (Resultados Beneficios Estudiantiles / Ingresa.cl) y en Finanzas de Vivo Duoc."
           }
         ],
-        "paedisTip": "Recuerda que Mineduc dispone de cupos especiales de Becas de Discapacidad; consulta en Financiamiento de tu sede cómo complementarlas."
+        "paedisTip": "Recuerda que Mineduc dispone de cupos especiales de Becas de Discapacidad; consulta en Financiamiento de tu sede cómo complementarlas.",
+        "actionLabel": "Becas internas, estatales, FUAS y gratuidad"
       },
       {
         "id": "certificados-alumnos-notas",
         "title": "Certificados y Concentración de Notas",
         "description": "Obtén en línea tus certificados oficiales de alumno regular, concentración de notas, matrícula y vigencia académica con firma electrónica avanzada.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30224535234573-Certificados",
+        "directUrl": "https://experienciavivo.duoc.cl/alumnos/certificados",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30224535234573-Certificados",
         "steps": [
           {
@@ -491,13 +509,14 @@
             "instruction": "Selecciona 'Certificado de Notas' o 'Concentración de Notas' y descárgalo con validación QR inmediata."
           }
         ],
-        "paedisTip": "Los certificados digitales cuentan con firma electrónica avanzada reconocida para trámites de pensión, beneficios estatales y credencial de discapacidad."
+        "paedisTip": "Los certificados digitales cuentan con firma electrónica avanzada reconocida para trámites de pensión, beneficios estatales y credencial de discapacidad.",
+        "actionLabel": "Descargar Certificados en Vivo Duoc"
       },
       {
         "id": "notas-examenes",
         "title": "Notas y Exámenes ✅",
         "description": "Aquí encontrarás toda la información sobre tus calificaciones y exámenes, desde cómo dejar una asignatura con Nota Pendiente hasta cómo solicitar nuevas fechas para rendir exámenes.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32253086608525-Notas-y-Ex%C3%A1menes",
+        "directUrl": "https://experienciavivo.duoc.cl/alumnos/notas",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32253086608525-Notas-y-Ex%C3%A1menes",
         "steps": [
           {
@@ -516,7 +535,8 @@
             "instruction": "Si por razones médicas graves no puedes terminar el semestre o rendir un examen en su fecha, solicita \"Nota Pendiente\" o una nueva fecha de examen con respaldo documentado."
           }
         ],
-        "paedisTip": "En cada evaluación parcial y examen transversal tienes derecho a que se apliquen tus Ajustes Razonables PAEDIS (ej. tiempo adicional, lector de pantalla o adecuación de formato)."
+        "paedisTip": "En cada evaluación parcial y examen transversal tienes derecho a que se apliquen tus Ajustes Razonables PAEDIS (ej. tiempo adicional, lector de pantalla o adecuación de formato).",
+        "actionLabel": "Revisar Notas en Vivo Duoc"
       },
       {
         "id": "revalidacion-reposicion-tne",
@@ -536,7 +556,8 @@
             "instruction": "Si perdiste, se dañó o te robaron tu TNE, realiza el trámite de Reposición en las oficinas TNE o portal web de Junaeb presentando constancia, cédula y certificado de alumno regular."
           }
         ],
-        "paedisTip": "Puedes descargar tu Certificado de Alumno Regular gratis y al instante desde Experiencia Vivo > Certificados para tramitar la reposición de tu TNE."
+        "paedisTip": "Puedes descargar tu Certificado de Alumno Regular gratis y al instante desde Experiencia Vivo > Certificados para tramitar la reposición de tu TNE.",
+        "actionLabel": "Ver Artículos de TNE en Centro de Ayuda"
       },
       {
         "id": "tav-verano",
@@ -556,13 +577,14 @@
             "instruction": "Verifica en las condiciones financieras si tu beneficio cubre el TAV o los aranceles por asignatura."
           }
         ],
-        "paedisTip": "Considera que el TAV es intensivo (concentra el semestre en pocas semanas); evalúa la carga horaria junto a tu tutor/a PAEDIS antes de inscribirlo."
+        "paedisTip": "Considera que el TAV es intensivo (concentra el semestre en pocas semanas); evalúa la carga horaria junto a tu tutor/a PAEDIS antes de inscribirlo.",
+        "actionLabel": "Ver Artículos de TAV en Centro de Ayuda"
       },
       {
         "id": "practicas-profesionales",
         "title": "Prácticas 🧑🏻‍🔬",
         "description": "Aquí encontrarás toda la información sobre la última etapa de tu vida académica, incluyendo los procesos para la realización de exámenes o cómo hacer solicitudes de convalidación.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30560219943181-Pr%C3%A1cticas",
+        "directUrl": "https://www.duoc.cl/alumnos/proceso-practicas/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30560219943181-Pr%C3%A1cticas",
         "steps": [
           {
@@ -581,13 +603,14 @@
             "instruction": "Descarga el Certificado de Seguro de Accidentes para entregarlo a la empresa, o solicita Convalidación de Práctica si ya trabajas en el área."
           }
         ],
-        "paedisTip": "El Programa de Acompañamiento Laboral y PAEDIS asesoran en prácticas inclusivas y ajustes en el puesto de trabajo (Ley de Inclusión Laboral N° 21.015)."
+        "paedisTip": "El Programa de Acompañamiento Laboral y PAEDIS asesoran en prácticas inclusivas y ajustes en el puesto de trabajo (Ley de Inclusión Laboral N° 21.015).",
+        "actionLabel": "Ir al Portal de Prácticas Duoc UC"
       },
       {
         "id": "fondos-concursables-2026",
         "title": "Fondos Concursables para proyectos estudiantiles 2026 💡💪",
         "description": "Conoce más sobre los Fondos Concursables, descubre cómo postular y participa para obtener financiamiento para tus proyectos",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/45786656132877-Fondos-Concursables-para-proyectos-estudiantiles-2026",
+        "directUrl": "https://www.duoc.cl/nosotros/investigacion-aplicada/financiamiento/convocatorias/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/45786656132877-Fondos-Concursables-para-proyectos-estudiantiles-2026",
         "steps": [
           {
@@ -601,13 +624,14 @@
             "instruction": "Formula tu iniciativa estudiantil (inclusión, sustentabilidad, tecnología, cultura o comunidad) y postula en los plazos oficiales."
           }
         ],
-        "paedisTip": "¡Los proyectos enfocados en inclusión, accesibilidad y comunidad estudiantil tienen un alto impacto en los Fondos Concursables!"
+        "paedisTip": "¡Los proyectos enfocados en inclusión, accesibilidad y comunidad estudiantil tienen un alto impacto en los Fondos Concursables!",
+        "actionLabel": "Ver Convocatorias en Duoc.cl"
       },
       {
         "id": "continuidad-estudios-contrato",
         "title": "Continuidad de estudios 🛣",
         "description": "Si estás en tercer semestre o más, esta información es clave para seguir adelante con tus estudios y renovar tu contrato.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32253440361485-Continuidad-de-estudios",
+        "directUrl": "https://firmadecontrato.duoc.cl/seleccion-de-proceso",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32253440361485-Continuidad-de-estudios",
         "steps": [
           {
@@ -621,13 +645,14 @@
             "instruction": "Ingresa al portal de matrícula/finanzas, firma electrónicamente y verifica que quede en estado confirmado."
           }
         ],
-        "paedisTip": "Sin el Contrato de Continuidad firmado el sistema bloquea la Toma de Ramos, incluso si cuentas con Gratuidad. ¡Fírmalo con anticipación!"
+        "paedisTip": "Sin el Contrato de Continuidad firmado el sistema bloquea la Toma de Ramos, incluso si cuentas con Gratuidad. ¡Fírmalo con anticipación!",
+        "actionLabel": "Firmar Contrato de Continuidad"
       },
       {
         "id": "duoc-laboral",
         "title": "Duoc Laboral 👩🏻‍💻",
         "description": "Aquí encontrarás toda la información clave sobre Duoc Laboral, para que puedas dar el siguiente paso en tu vida profesional después de tus estudios. Te ayudamos a conectar con oportunidades y a prepararte para lo que viene.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30561342601101-Duoc-Laboral",
+        "directUrl": "https://experienciavivo.duoc.cl/alumnos/duoc-laboral",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30561342601101-Duoc-Laboral",
         "steps": [
           {
@@ -641,13 +666,14 @@
             "instruction": "Completa tu CV y postula a ofertas de prácticas y empleos exclusivos, incluyendo la Feria Laboral Virtual 2026."
           }
         ],
-        "paedisTip": "En tu perfil de Duoc Laboral puedes indicar si cuentas con Credencial de Discapacidad (RND) para acceder a ofertas acogidas a la Ley de Inclusión Laboral 21.015."
+        "paedisTip": "En tu perfil de Duoc Laboral puedes indicar si cuentas con Credencial de Discapacidad (RND) para acceder a ofertas acogidas a la Ley de Inclusión Laboral 21.015.",
+        "actionLabel": "Ir a Duoc Laboral en Vivo Duoc"
       },
       {
         "id": "renuncia-caducidad",
         "title": "Renuncia 🖋",
         "description": "Si por alguna razón necesitas interrumpir tus estudios, aquí te brindamos toda la información que necesitas para hacerlo de manera clara y sencilla. Te explicamos los requisitos, los pasos a seguir y el proceso de solicitud para que puedas tomar decisiones informadas.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30336842601869-Renuncia",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/requests/new?ticket_form_id=30983817592461",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30336842601869-Renuncia",
         "steps": [
           {
@@ -661,7 +687,8 @@
             "instruction": "Si perdiste la calidad de alumno regular por Caducidad (abandono sin trámite formal), revisa el procedimiento de reincorporación."
           }
         ],
-        "paedisTip": "Si estás pensando en renunciar por dificultades de accesibilidad o salud, solicita antes una entrevista de orientación con PAEDIS; existen alternativas como la Suspensión Académica."
+        "paedisTip": "Si estás pensando en renunciar por dificultades de accesibilidad o salud, solicita antes una entrevista de orientación con PAEDIS; existen alternativas como la Suspensión Académica.",
+        "actionLabel": "Ingresar Solicitud de Renuncia"
       },
       {
         "id": "suspension-academica",
@@ -681,7 +708,8 @@
             "instruction": "Adjunta la documentación de respaldo y revisa cómo se gestiona la suspensión de tus beneficios estudiantiles (Gratuidad/Becas/CAE)."
           }
         ],
-        "paedisTip": "Recuerda que si tienes Gratuidad o becas Mineduc, debes tramitar también la suspensión del beneficio para no perder meses de cobertura."
+        "paedisTip": "Recuerda que si tienes Gratuidad o becas Mineduc, debes tramitar también la suspensión del beneficio para no perder meses de cobertura.",
+        "actionLabel": "Ver Artículos de Suspensión en Centro de Ayuda"
       }
     ],
     "faqs": [
@@ -733,13 +761,14 @@
             "instruction": "Conoce y activa tus medidas de flexibilidad académica (justificación de asistencia, reprogramación de evaluaciones y prioridad en toma de ramos)."
           }
         ],
-        "paedisTip": "La Ley N° 21.790 garantiza que ningún estudiante cuidador acreditado sea perjudicado académicamente por asistir a urgencias o controles de la persona a su cuidado."
+        "paedisTip": "La Ley N° 21.790 garantiza que ningún estudiante cuidador acreditado sea perjudicado académicamente por asistir a urgencias o controles de la persona a su cuidado.",
+        "actionLabel": "Ver Artículos de Apoyo Cuidadores en Centro de Ayuda"
       },
       {
         "id": "programas-apoyo-estudiante",
         "title": "Programas de Apoyo al Estudiante 🫂",
         "description": "Aquí encontrarás toda la información sobre los distintos apoyos económicos que Duoc UC tiene para ti. Te contamos todo lo que necesitas saber para que puedas aprovechar las opciones disponibles y seguir adelante con tus estudios.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/42864810050957-Programas-de-Apoyo-al-Estudiante",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/requests/new?ticket_form_id=35449975765133",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/42864810050957-Programas-de-Apoyo-al-Estudiante",
         "steps": [
           {
@@ -753,13 +782,14 @@
             "instruction": "Si buscas inserción laboral acompañada, revisa el Programa de Acompañamiento Laboral."
           }
         ],
-        "paedisTip": "El Programa de Acompañamiento Laboral brinda preparación de entrevistas y vinculación inclusiva para estudiantes con discapacidad."
+        "paedisTip": "El Programa de Acompañamiento Laboral brinda preparación de entrevistas y vinculación inclusiva para estudiantes con discapacidad.",
+        "actionLabel": "Solicitar Apoyo en Centro de Ayuda"
       },
       {
         "id": "paedis-discapacidad",
         "title": "Programa de Acompañamiento Estudiantes en situación de Discapacidad (PAEDIS)",
         "description": "Programa orientado al acompañamiento de estudiantes en situación de discapacidad (EsD)",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/38323361292941-Programa-de-Acompa%C3%B1amiento-Estudiantes-en-situaci%C3%B3n-de-Discapacidad-PAEDIS",
+        "directUrl": "https://www.duoc.cl/vida-estudiantil/convivencia-e-inclusion/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/38323361292941-Programa-de-Acompa%C3%B1amiento-Estudiantes-en-situaci%C3%B3n-de-Discapacidad-PAEDIS",
         "steps": [
           {
@@ -778,13 +808,14 @@
             "instruction": "Diseño de Ficha de Ajustes Razonables para tus docentes, adecuaciones en evaluaciones (tiempo adicional, formatos accesibles), acompañamiento psicoeducativo y orientación durante toda tu carrera."
           }
         ],
-        "paedisTip": "En Sede Alameda puedes coordinar tu entrevista inicial PAEDIS directamente en Punto Estudiantil o escribiendo a la coordinación de inclusión de tu sede."
+        "paedisTip": "En Sede Alameda puedes coordinar tu entrevista inicial PAEDIS directamente en Punto Estudiantil o escribiendo a la coordinación de inclusión de tu sede.",
+        "actionLabel": "Ir a Convivencia e Inclusión Duoc UC"
       },
       {
         "id": "bienestar-salud-mental",
         "title": "Bienestar 🫰",
         "description": "En esta sección encontrarás información y recursos sobre apoyo psicológico, apoyo para potenciar tu aprendizaje, beneficios estudiantiles y más. Descubre las herramientas que ofrece Duoc UC para equilibrar tu vida académica y personal.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/34877029895181-Bienestar",
+        "directUrl": "https://www.duoc.cl/vida-estudiantil/unidad-de-apoyo-y-bienestar-estudiantil/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/34877029895181-Bienestar",
         "steps": [
           {
@@ -803,7 +834,8 @@
             "instruction": "Utiliza el Centro Virtual de Aprendizaje para fortalecer tus hábitos de estudio y manejo del estrés académico."
           }
         ],
-        "paedisTip": "Las atenciones psicológicas están disponibles en modalidad online y presencial, adaptándose a tus necesidades de comunicación y confort sensorial."
+        "paedisTip": "Las atenciones psicológicas están disponibles en modalidad online y presencial, adaptándose a tus necesidades de comunicación y confort sensorial.",
+        "actionLabel": "Ir a Bienestar Estudiantil Duoc UC"
       }
     ],
     "faqs": [
@@ -827,7 +859,7 @@
         "id": "matricula-arancel-pagos",
         "title": "Matrícula y Arancel",
         "description": "Aquí encontrarás toda la información que necesitas sobre los pagos de tu matrícula, incluyendo los métodos disponibles y los pasos a seguir si cuentas con algún tipo de financiamiento.",
-        "directUrl": "https://experienciavivo.duoc.cl/alumnos/finanzas",
+        "directUrl": "https://www.duoc.cl/portal-de-pago/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32254690156429-Matr%C3%ADcula-y-Arancel",
         "steps": [
           {
@@ -846,13 +878,14 @@
             "instruction": "Si tienes CAE, revisa los plazos y el copago o pago de matrícula según corresponda."
           }
         ],
-        "paedisTip": "El portal de Finanzas permite pagar en línea sin necesidad de hacer filas presenciales en caja."
+        "paedisTip": "El portal de Finanzas permite pagar en línea sin necesidad de hacer filas presenciales en caja.",
+        "actionLabel": "Paga aquí"
       },
       {
         "id": "deudas-repactacion",
         "title": "Deudas",
         "description": "En esta sección te proporcionamos toda la información que necesitas para gestionar tus deudas de manera sencilla. Desde cómo repactar tus deudas hasta los diferentes métodos de pago disponibles, te explicamos todo lo que debes saber para que puedas tomar el control de tu situación financiera.",
-        "directUrl": "https://experienciavivo.duoc.cl/alumnos/finanzas",
+        "directUrl": "https://www.duoc.cl/portal-de-pago/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32254699120397-Deudas",
         "steps": [
           {
@@ -871,7 +904,8 @@
             "instruction": "Si el sistema arroja error al firmar el Contrato de Deuda, revisa la guía paso a paso de solución."
           }
         ],
-        "paedisTip": "Regularizar o repactar a tiempo evita bloqueos administrativos en el periodo de inscripción de asignaturas."
+        "paedisTip": "Regularizar o repactar a tiempo evita bloqueos administrativos en el periodo de inscripción de asignaturas.",
+        "actionLabel": "Paga aquí"
       }
     ],
     "faqs": [
@@ -909,7 +943,8 @@
             "instruction": "Si el WiFi de la sede no conecta en tu notebook o celular, sigue el Checklist WiFi oficial configurando la seguridad de red."
           }
         ],
-        "paedisTip": "Si tienes problemas técnicos persistentes, puedes abrir un Ticket directamente en la pestaña \"Tickets Servicios Digitales\" de Nexo360."
+        "paedisTip": "Si tienes problemas técnicos persistentes, puedes abrir un Ticket directamente en la pestaña \"Tickets Servicios Digitales\" de Nexo360.",
+        "actionLabel": "Ver Artículos de Cuentas y Accesos en Centro de Ayuda"
       },
       {
         "id": "seguridad-autenticacion-mfa-clave",
@@ -934,7 +969,8 @@
             "instruction": "Si cambiaste de teléfono y perdiste el MFA, solicita el reseteo de MFA en Mesa de Servicios Digitales."
           }
         ],
-        "paedisTip": "Recuerda que Nexo360 cuenta con pantalla de Número Gigante para facilitar la lectura del código de 2 dígitos de Microsoft Authenticator."
+        "paedisTip": "Recuerda que Nexo360 cuenta con pantalla de Número Gigante para facilitar la lectura del código de 2 dígitos de Microsoft Authenticator.",
+        "actionLabel": "Ver Artículos de Seguridad en Centro de Ayuda"
       },
       {
         "id": "plataformas-herramientas-m365-teams-vivo",
@@ -954,7 +990,8 @@
             "instruction": "Si la App Vivo Duoc no muestra tus horarios o notas, sigue el tutorial oficial de sincronización y limpieza de caché."
           }
         ],
-        "paedisTip": "Microsoft 365 incluye de forma nativa el Lector Inmersivo (Immersive Reader) ideal para dislexia, baja visión y lectura en voz alta."
+        "paedisTip": "Microsoft 365 incluye de forma nativa el Lector Inmersivo (Immersive Reader) ideal para dislexia, baja visión y lectura en voz alta.",
+        "actionLabel": "Abrir Portal Microsoft 365 Gratis"
       },
       {
         "id": "convenios-software-carrera",
@@ -974,7 +1011,8 @@
             "instruction": "Según las asignaturas que curses, también dispones de licencias educativas de Adobe, Autodesk y Toon Boom Harmony."
           }
         ],
-        "paedisTip": "Aprovecha Azure Dev Tools para descargar herramientas de desarrollo oficiales en tu computador personal sin costo."
+        "paedisTip": "Aprovecha Azure Dev Tools para descargar herramientas de desarrollo oficiales en tu computador personal sin costo.",
+        "actionLabel": "Ver Artículos de Convenios Software en Centro de Ayuda"
       }
     ],
     "faqs": [
@@ -1012,13 +1050,14 @@
             "instruction": "Si no pudiste asistir a tu ceremonia, consulta el procedimiento y horarios de Punto Estudiantil para retirar tu diploma físico."
           }
         ],
-        "paedisTip": "En la confirmación de asistencia a la Ceremonia de Titulación puedes indicar requerimientos de accesibilidad (intérprete de lengua de señas, rampa en escenario o asientos reservados)."
+        "paedisTip": "En la confirmación de asistencia a la Ceremonia de Titulación puedes indicar requerimientos de accesibilidad (intérprete de lengua de señas, rampa en escenario o asientos reservados).",
+        "actionLabel": "Ver Artículos de Ceremonia y Diploma en Centro de Ayuda"
       },
       {
         "id": "certificados-titulados",
         "title": "Certificados",
         "description": "Aquí encontrarás toda la información sobre los certificados que recibirás a lo largo de tu vida académica. Te explicamos qué son, cómo obtenerlos y para qué puedes usarlos.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30224535234573-Certificados",
+        "directUrl": "https://experienciavivo.duoc.cl/alumnos/certificados",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30224535234573-Certificados",
         "steps": [
           {
@@ -1032,7 +1071,8 @@
             "instruction": "Descarga tu Certificado de Título con código de verificación electrónica."
           }
         ],
-        "paedisTip": "Los certificados digitales emitidos por Duoc UC son 100% accesibles por lectores de pantalla y tienen plena validez legal."
+        "paedisTip": "Los certificados digitales emitidos por Duoc UC son 100% accesibles por lectores de pantalla y tienen plena validez legal.",
+        "actionLabel": "Descargar Certificados en Vivo Duoc"
       },
       {
         "id": "cuenta-de-titulados",
@@ -1052,7 +1092,8 @@
             "instruction": "Sigue los pasos para activar tu cuenta y acceder a beneficios, descuentos, educación continua y bolsa de empleo."
           }
         ],
-        "paedisTip": "Como titulado sigues teniendo acceso a Duoc Laboral y asesorías de empleabilidad inclusiva."
+        "paedisTip": "Como titulado sigues teniendo acceso a Duoc Laboral y asesorías de empleabilidad inclusiva.",
+        "actionLabel": "Ver Artículos de Cuenta de Titulados en Centro de Ayuda"
       }
     ],
     "faqs": [
@@ -1076,7 +1117,7 @@
         "id": "convivencia-denuncias-nombre-social",
         "title": "Convivencia, inclusión y equidad de género",
         "description": "Guía de apoyo en Convivencia, Inclusión y Equidad de Género: encuentra orientación para ejercer tu derecho al Cambio de Nombre Social y conoce los pasos, causales y canales de ayuda disponibles para denunciar situaciones de violencia sexual o de género, junto con los recursos que acompañan estos procesos.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30616499763981-Convivencia-inclusi%C3%B3n-y-equidad-de-g%C3%A9nero",
+        "directUrl": "https://www.duoc.cl/vida-estudiantil/convivencia-e-inclusion/",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30616499763981-Convivencia-inclusi%C3%B3n-y-equidad-de-g%C3%A9nero",
         "steps": [
           {
@@ -1095,7 +1136,8 @@
             "instruction": "Solicita el uso de tu nombre social en listas académicas, correo y plataformas institucionales."
           }
         ],
-        "paedisTip": "Cualquier trato discriminatorio o vulneración de derechos por motivo de discapacidad puede ser reportado y acompañado por la Unidad de Apoyo y PAEDIS."
+        "paedisTip": "Cualquier trato discriminatorio o vulneración de derechos por motivo de discapacidad puede ser reportado y acompañado por la Unidad de Apoyo y PAEDIS.",
+        "actionLabel": "Ir a Convivencia e Inclusión Duoc UC"
       }
     ],
     "faqs": [
@@ -1133,7 +1175,8 @@
             "instruction": "Sigue el procedimiento indicado para gestionar certificados para asignación familiar, impuestos o trámites laborales."
           }
         ],
-        "paedisTip": "La información médica y diagnóstica de PAEDIS es estrictamente confidencial y está protegida por la ley de derechos y deberes de los pacientes."
+        "paedisTip": "La información médica y diagnóstica de PAEDIS es estrictamente confidencial y está protegida por la ley de derechos y deberes de los pacientes.",
+        "actionLabel": "Ver Artículos de Sostenedor en Centro de Ayuda"
       }
     ],
     "faqs": [

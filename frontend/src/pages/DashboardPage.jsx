@@ -606,11 +606,11 @@ export const DashboardPage = () => {
                       </p>
                       <div className="flex flex-wrap items-center gap-2.5">
                         <a
-                          href="https://experienciavivo.duoc.cl/alumnos"
+                          href="https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi#"
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label="Abrir Experiencia Vivo para Inscripción de Asignaturas (nueva pestaña)"
-                          {...getVoiceProps('Ir a Toma de Ramos Oficial en Experiencia Vivo')}
+                          aria-label="Abrir Portal Oficial de Inscripción de Asignaturas (Toma de Ramos) (nueva pestaña)"
+                          {...getVoiceProps('Ir a Toma de Ramos Oficial')}
                           className="min-h-[44px] px-5 py-2.5 bg-brand-navy hover:bg-brand-navyDark text-white font-medium text-xs sm:text-sm rounded-xl inline-flex items-center gap-2 shadow-xs transition-transform active:scale-95"
                         >
                           <span>Ir a Toma de Ramos Oficial</span>
@@ -1368,6 +1368,13 @@ export const DashboardPage = () => {
           initialSubmodule={selectedSubmodule}
           initialArticle={selectedArticle}
           hasSharedTitleTransition={Boolean(transitionCategoryId)}
+          onOpenSimulator={() => {
+            setSelectedCategory(null);
+            setSelectedSubmodule(null);
+            setSelectedArticle(null);
+            setTransitionCategoryId(null);
+            handleTabChange('toma-ramos');
+          }}
           onClose={() => {
             runViewTransition(
               () => {

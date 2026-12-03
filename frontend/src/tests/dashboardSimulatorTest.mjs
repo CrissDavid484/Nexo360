@@ -55,19 +55,20 @@ assert.ok(
   'DashboardPage must render VivoDuocSummaryView directly for Experiencia Vivo'
 );
 assert.ok(
-  !dashboardContent.includes('portalinsc.duoc.cl') &&
-    dashboardContent.includes('https://experienciavivo.duoc.cl/alumnos') &&
+  dashboardContent.includes('https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi#') &&
+    dashboardContent.includes('onOpenSimulator') &&
     dashboardContent.includes('Inicia sesión → Menú lateral → Inscripción de Asignaturas'),
-  'DashboardPage must point Toma de Ramos to experienciavivo.duoc.cl/alumnos with contextual guidance'
+  'DashboardPage must point Toma de Ramos to portalinsc.duoc.cl and wire onOpenSimulator'
 );
 const modalPath = path.join(rootDir, 'frontend/src/components/dashboard/ModuleModal.jsx');
 const modalContent = fs.readFileSync(modalPath, 'utf-8');
 assert.ok(
-  !modalContent.includes('portalinsc.duoc.cl') &&
-    modalContent.includes('https://experienciavivo.duoc.cl/alumnos') &&
+  modalContent.includes('https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi#') &&
     modalContent.includes("activeTramite.id === 'inscripcion-asignaturas'") &&
-    modalContent.includes('Inicia sesión → Menú lateral → Inscripción de Asignaturas'),
-  'ModuleModal must point Toma de Ramos to experienciavivo.duoc.cl/alumnos with contextual guidance'
+    modalContent.includes('onOpenSimulator') &&
+    modalContent.includes('https://www.duoc.cl/calendario-academico/') &&
+    modalContent.includes('https://www.duoc.cl/wp-content/uploads/2026/05/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf'),
+  'ModuleModal must point Toma de Ramos to portalinsc.duoc.cl, support onOpenSimulator, and render two calendar/reglamento buttons'
 );
 console.log('✓ Test 3: Dashboard greeting, Toma de Ramos URL/guidance, and simulator access control modal verified');
 

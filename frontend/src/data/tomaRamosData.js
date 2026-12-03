@@ -9,7 +9,8 @@
 
 import infrastructureCatalog from './infrastructureCatalog.json' with { type: 'json' };
 
-export const PORTAL_INSC_URL = 'https://experienciavivo.duoc.cl/alumnos';
+export const PORTAL_INSC_URL =
+  'https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi#';
 
 export const TOMA_RAMOS_TUTORIAL_VIDEO = {
   videoId: '2vwT2RCj3FA',

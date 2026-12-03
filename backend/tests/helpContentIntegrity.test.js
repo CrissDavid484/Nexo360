@@ -366,7 +366,6 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
     for (const proc of masterSeed) {
       assert.ok(Array.isArray(proc.articles) && proc.articles.length > 0, `Trámite '${proc.procedureId}' en masterSeed no debe quedar sin artículos`);
       assert.notEqual(proc.officialUrl, 'https://centroayuda.duoc.cl/hc/es-419', `Trámite '${proc.procedureId}' no debe apuntar al home genérico`);
-      assert.ok(!proc.officialUrl.includes('portalinsc.duoc.cl'), `Trámite '${proc.procedureId}' no debe usar portalinsc.duoc.cl`);
       assert.ok(!proc.officialUrl.includes('/categories/30142093504141-Titulados'), `Trámite '${proc.procedureId}' no debe apuntar a la categoría padre Titulados`);
       const orig = duocMap.get(proc.procedureId);
       assert.ok(orig, `Trámite '${proc.procedureId}' debe existir en duocModulesData.js`);
@@ -384,14 +383,45 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
         const orig = duocMap.get(sub.id);
         assert.ok(orig, `Fuente B '${sub.id}' debe existir en duocModulesData.js`);
         assert.equal(sub.directUrl, orig.link, `Fuente B '${sub.id}' directUrl debe coincidir 1:1 con link de duocModulesData.js`);
+        assert.equal(sub.actionLabel, orig.actionLabel, `Fuente B '${sub.id}' actionLabel debe coincidir 1:1 con duocModulesData.js`);
         assert.equal(sub.helpCenterSectionUrl, orig.helpCenterSectionUrl, `Fuente B '${sub.id}' helpCenterSectionUrl debe coincidir 1:1`);
       }
     }
     assert.equal(totalInstSubs, 43, 'institutionalModules.json debe estar alineado con exactamente 43 submódulos canónicos');
 
     const seedMap = new Map(masterSeed.map((p) => [p.procedureId, p]));
+    for (const [id, orig] of duocMap.entries()) {
+      const seedEntry = seedMap.get(id);
+      assert.ok(seedEntry, `Master seed debe incluir '${id}'`);
+      assert.equal(seedEntry.actionLabel, orig.actionLabel, `Master seed '${id}' actionLabel debe coincidir 1:1`);
+      const isSectionUrl = /centroayuda\.duoc\.cl\/hc\/es-419\/sections\//i.test(String(orig.link || ''));
+      if (!isSectionUrl) {
+        assert.ok(
+          !/Ver Artículos de .* en Centro de Ayuda/i.test(String(orig.actionLabel || '')),
+          `Trámite '${id}' (${orig.link}) no puede conservar etiqueta genérica "${orig.actionLabel}"`
+        );
+      }
+    }
+
     const cambioOtra = seedMap.get('cambio-otra-institucion');
-    assert.equal(cambioOtra.actionLabel, 'Ver Guía de Cambio desde otra Institución en Centro de Ayuda');
+    assert.equal(cambioOtra.actionLabel, 'Ir a Admisión Especial en Duoc.cl');
+    assert.equal(cambioOtra.officialUrl, 'https://www.duoc.cl/admision/especial');
+    assert.ok(cambioOtra.aliases.includes('cambio-institucion'));
+
+    assert.equal(
+      seedMap.get('inscripcion-asignaturas').officialUrl,
+      'https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi#'
+    );
+    assert.equal(seedMap.get('creditos-becas').actionLabel, 'Becas internas, estatales, FUAS y gratuidad');
+    assert.equal(seedMap.get('creditos-becas').officialUrl, 'https://www.duoc.cl/admision/financiamiento/becas-estatales/');
+    assert.equal(seedMap.get('matricula-arancel-pagos').actionLabel, 'Paga aquí');
+    assert.equal(seedMap.get('matricula-arancel-pagos').officialUrl, 'https://www.duoc.cl/portal-de-pago/');
+    assert.equal(seedMap.get('deudas-repactacion').actionLabel, 'Paga aquí');
+    assert.equal(seedMap.get('deudas-repactacion').officialUrl, 'https://www.duoc.cl/portal-de-pago/');
+    assert.ok(
+      seedMap.get('interrupcion-semestre-nuevos').rawInstructions.includes('ticket en la página del Centro de Ayuda')
+    );
+
     assert.ok(!seedMap.has('servicios-digitales-nuevos'), 'servicios-digitales-nuevos no debe existir como trámite independiente');
     assert.ok(!seedMap.has('cambio-carrera-sede-estudiantes'), 'cambio-carrera-sede-estudiantes no debe existir como trámite independiente');
 
@@ -407,13 +437,6 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
       'https://centroayuda.duoc.cl/hc/es-419/sections/30224571877005-Diploma-y-Ceremonia-de-T%C3%ADtulos'
     );
     assert.ok(titulos.aliases.includes('diplomas') && titulos.aliases.includes('ceremonias'));
-
-    const cambioInst = seedMap.get('cambio-otra-institucion');
-    assert.equal(
-      cambioInst.officialUrl,
-      'https://centroayuda.duoc.cl/hc/es-419/sections/32251449954061-Cambio-desde-otra-instituci%C3%B3n-a-Duoc-UC'
-    );
-    assert.ok(cambioInst.aliases.includes('cambio-institucion'));
 
     assert.equal(seedMap.get('talleres-extracurriculares-inicio').categoryKey, 'orientacion-nuevos');
     assert.equal(seedMap.get('talleres-extracurriculares-continuidad').categoryKey, 'vida-academica');

@@ -41,7 +41,7 @@ export const ServiciosDigitalesTicketsView = () => {
   return (
     <section aria-labelledby="tickets-view-title" className="space-y-8 w-full max-w-full">
       {/* 1. Banda Hero Estandarizada con Degradado Metalizado Duoc */}
-      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-between px-5 py-6 sm:px-6 lg:px-8 lg:py-7 text-white overflow-hidden">
+      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-center px-4 sm:px-6 lg:px-10 py-6 lg:py-7 text-white overflow-hidden">
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
         <div className="nexo-fluid-container relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">

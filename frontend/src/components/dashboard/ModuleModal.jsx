@@ -9,6 +9,7 @@ import {
   FileText,
   Info,
   ChevronRight,
+  Video,
 } from 'lucide-react';
 import { useAccessibility } from '../../context/AccessibilityContext';
 import { useAccessibleModal } from '../../hooks/useAccessibleModal';
@@ -17,11 +18,44 @@ import { lazyLoad } from '../../utils/lazyLoad';
 import { simplifyText, simplifyArticleHtml } from '../../utils/clearReadingUtils';
 import { sanitizeArticleHtml, escapeHtml } from '../../utils/sanitizeHtml';
 import { AcademicCalendarViewer } from '../common/AcademicCalendarViewer';
+import { YouTubeTutorialPlayer } from '../common/YouTubeTutorialPlayer';
 
 const TomaRamosSimulator = lazyLoad(
   () => import('../simulation/TomaRamosSimulator'),
   'TomaRamosSimulator'
 );
+
+const YOUTUBE_URL_RE =
+  /(?:https?:)?\/\/(?:www\.)?(?:youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|watch\?(?:[^"'\s<]*&)?v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/gi;
+
+const YOUTUBE_IFRAME_RE =
+  /<iframe\b[^>]*src\s*=\s*["'][^"']*youtube(?:-nocookie)?\.com\/[^"']*["'][^>]*>(?:[\s\S]*?<\/iframe>)?/gi;
+
+function extractYouTubeVideos(html) {
+  if (typeof html !== 'string' || !html) return [];
+  const seen = new Set();
+  const videos = [];
+  YOUTUBE_URL_RE.lastIndex = 0;
+  let match = YOUTUBE_URL_RE.exec(html);
+  while (match) {
+    const id = match[1];
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      videos.push({
+        id,
+        embedUrl: `https://www.youtube.com/embed/${id}`,
+        watchUrl: `https://www.youtube.com/watch?v=${id}`,
+      });
+    }
+    match = YOUTUBE_URL_RE.exec(html);
+  }
+  return videos;
+}
+
+function stripYouTubeIframes(html) {
+  if (typeof html !== 'string' || !html) return '';
+  return html.replace(YOUTUBE_IFRAME_RE, '');
+}
 
 function normalizeEmbeddedYouTubeHtml(html) {
   return sanitizeArticleHtml(html);
@@ -81,6 +115,7 @@ export const ModuleModal = ({
   initialSubmodule = null,
   initialArticle = null,
   hasSharedTitleTransition = false,
+  onOpenSimulator = null,
   onClose,
 }) => {
   const { announce, getVoiceProps, clearReadingMode, reducedMotion } = useAccessibility();
@@ -211,13 +246,17 @@ export const ModuleModal = ({
 
   const rawArticleHtml =
     activeArticle?.body || `<p>${escapeHtml(activeArticle?.summary || '')}</p>`;
+  const articleVideos =
+    activeArticle && !isAcademicCalendarArticle ? extractYouTubeVideos(rawArticleHtml) : [];
+  const sanitizedInputArticleHtml =
+    articleVideos.length > 0 ? stripYouTubeIframes(rawArticleHtml) : rawArticleHtml;
   const simplifiedArticleHtml =
-    activeArticle && !isAcademicCalendarArticle ? simplifyArticleHtml(rawArticleHtml) : '';
+    activeArticle && !isAcademicCalendarArticle ? simplifyArticleHtml(sanitizedInputArticleHtml) : '';
   const isClearReadingArticle = Boolean(
     clearReadingMode && !showFullArticleText && simplifiedArticleHtml
   );
   const renderedArticleHtml = normalizeEmbeddedYouTubeHtml(
-    isClearReadingArticle ? simplifiedArticleHtml : rawArticleHtml
+    isClearReadingArticle ? simplifiedArticleHtml : sanitizedInputArticleHtml
   );
   const articleToggleLabel = isClearReadingArticle ? 'Ver texto completo' : 'Ver resumen claro';
 
@@ -379,6 +418,50 @@ export const ModuleModal = ({
                   __html: renderedArticleHtml,
                 }}
               />
+
+              {articleVideos.length > 0 && (
+                <section
+                  aria-labelledby="article-video-heading"
+                  className="pt-5 border-t border-slate-200 space-y-4"
+                >
+                  <div className="flex items-center gap-2">
+                    <Video className="w-5 h-5 text-[#002B49] shrink-0" aria-hidden="true" />
+                    <h4
+                      id="article-video-heading"
+                      {...getVoiceProps(
+                        articleVideos.length > 1
+                          ? `Videos tutoriales oficiales sobre ${activeArticle.title}`
+                          : `Video tutorial oficial sobre ${activeArticle.title}`
+                      )}
+                      className="text-sm sm:text-base font-bold text-[#002B49]"
+                    >
+                      {articleVideos.length > 1
+                        ? 'Videos tutoriales oficiales'
+                        : 'Video tutorial oficial'}
+                    </h4>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5">
+                    {articleVideos.map((video, idx) => {
+                      const videoLabel =
+                        articleVideos.length > 1
+                          ? `Video tutorial ${idx + 1}: ${activeArticle.title}`
+                          : `Video tutorial: ${activeArticle.title}`;
+                      return (
+                        <div key={video.id} className="w-full max-w-[820px] mx-auto">
+                          <YouTubeTutorialPlayer
+                            embedUrl={video.embedUrl}
+                            watchUrl={video.watchUrl}
+                            title={videoLabel}
+                            voiceProps={getVoiceProps(videoLabel)}
+                            fallbackAriaLabel={`Enlace directo al ${videoLabel}`}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
             </div>
 
             {/* Otras guías relacionadas de este apartado si existen */}
@@ -440,10 +523,10 @@ export const ModuleModal = ({
                     </p>
                   </div>
                   <a
-                    href="https://experienciavivo.duoc.cl/alumnos"
+                    href="https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi#"
                     target="_blank"
                     rel="noopener noreferrer"
-                    {...getVoiceProps('Ir a Toma de Ramos Oficial en Experiencia Vivo')}
+                    {...getVoiceProps('Ir a Toma de Ramos Oficial')}
                     className="min-h-[44px] px-5 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white font-medium text-xs sm:text-sm rounded-xl shrink-0 flex items-center gap-2 shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C]"
                   >
                     <span>Ir a Toma de Ramos Oficial</span>
@@ -463,6 +546,11 @@ export const ModuleModal = ({
                   <button
                     type="button"
                     onClick={() => {
+                      if (typeof onOpenSimulator === 'function') {
+                        announce('Abriendo vista completa del simulador de Toma de Ramos y Modificación de Asignaturas', 'polite');
+                        onOpenSimulator();
+                        return;
+                      }
                       setShowSimulator(true);
                       announce('Abriendo simulador de Toma de Ramos y Modificación de Asignaturas', 'polite');
                     }}
@@ -545,21 +633,46 @@ export const ModuleModal = ({
                 </div>
 
                 {/* Acción principal centrada horizontalmente y equidistante entre pasos y nota */}
-                <div className="grow shrink-0 flex items-center justify-center py-2 min-w-0">
-                  <a
-                    href={
-                      activeTramite.id === 'inscripcion-asignaturas'
-                        ? 'https://experienciavivo.duoc.cl/alumnos'
-                        : activeTramite.link || activeTramite.directUrl || 'https://www.duoc.cl'
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    {...getVoiceProps(activeTramite.actionLabel || 'Ir al portal oficial para este trámite')}
-                    className="mx-auto min-h-[44px] px-6 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs inline-flex items-center justify-center gap-2 text-center transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2"
-                  >
-                    <span>{activeTramite.actionLabel || 'Ir al portal oficial para este trámite'}</span>
-                    <span className="sr-only"> (abre en nueva pestaña)</span>
-                  </a>
+                <div className="grow shrink-0 flex flex-wrap items-center justify-center gap-3 py-2 min-w-0">
+                  {activeTramite.id === 'calendario-academico-2026' ? (
+                    <>
+                      <a
+                        href="https://www.duoc.cl/calendario-academico/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        {...getVoiceProps('Ver Calendario Académico oficial de Duoc UC')}
+                        className="min-h-[44px] px-5 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs inline-flex items-center justify-center gap-2 text-center transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2"
+                      >
+                        <span>Ver Calendario Académico</span>
+                        <span className="sr-only"> (abre en nueva pestaña)</span>
+                      </a>
+                      <a
+                        href="https://www.duoc.cl/wp-content/uploads/2026/05/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        {...getVoiceProps('Ver Reglamento Académico oficial de Duoc UC')}
+                        className="min-h-[44px] px-5 py-2.5 bg-white hover:bg-slate-100 text-[#002B49] border border-[#002B49]/30 rounded-xl text-xs sm:text-sm font-semibold shadow-xs inline-flex items-center justify-center gap-2 text-center transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2"
+                      >
+                        <span>Ver Reglamento Académico</span>
+                        <span className="sr-only"> (abre en nueva pestaña)</span>
+                      </a>
+                    </>
+                  ) : (
+                    <a
+                      href={
+                        activeTramite.id === 'inscripcion-asignaturas'
+                          ? 'https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi#'
+                          : activeTramite.link || activeTramite.directUrl || 'https://www.duoc.cl'
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      {...getVoiceProps(activeTramite.actionLabel || 'Ir al portal oficial para este trámite')}
+                      className="mx-auto min-h-[44px] px-6 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs inline-flex items-center justify-center gap-2 text-center transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2"
+                    >
+                      <span>{activeTramite.actionLabel || 'Ir al portal oficial para este trámite'}</span>
+                      <span className="sr-only"> (abre en nueva pestaña)</span>
+                    </a>
+                  )}
                 </div>
 
                 <div className="shrink-0 pt-3 border-t border-slate-200/70 flex items-start gap-2.5 text-xs text-slate-600">
@@ -731,7 +844,7 @@ export const ModuleModal = ({
       activeTramite.articles.length > 0
   );
 
-  const isWideModalView = isTwoColumnTramiteView || isAcademicCalendarArticle;
+  const isWideModalView = isTwoColumnTramiteView || Boolean(activeArticle);
 
   const modalContent = (
     <div

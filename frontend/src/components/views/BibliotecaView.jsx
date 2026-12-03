@@ -217,11 +217,11 @@ export const BibliotecaView = () => {
   return (
     <section aria-labelledby="biblioteca-view-title" className="space-y-8 w-full max-w-none">
       {/* 1. Banda Hero Estandarizada con Degradado Metalizado Duoc */}
-      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-between px-5 py-6 sm:px-6 lg:px-8 lg:py-7 text-white overflow-hidden">
+      <div className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 min-h-[248px] md:min-h-[232px] flex flex-col justify-center px-4 sm:px-6 lg:px-10 py-6 lg:py-7 text-white overflow-hidden">
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
         <div className="nexo-fluid-container relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-3xl min-w-0">
+          <div className="space-y-2.5 max-w-3xl min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
               <p className="text-xs font-semibold text-slate-200">
@@ -237,20 +237,9 @@ export const BibliotecaView = () => {
               Reserva de salas de estudio y lentes VR
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal">
+            <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed font-normal">
               Entorno interactivo de práctica formativa para <strong className="text-white">Duoc UC - {DEFAULT_CAMPUS}</strong>. Permite ejercitar la selección de bloques horarios y validación de check-in sin alterar el sistema de inventario oficial. Para reservas vinculantes, accede directamente a LibCal.
             </p>
-
-            <div
-              role="note"
-              aria-label="Aviso legal de simulación formativa de biblioteca"
-              className="nexo-glass-on-dark p-3.5 rounded-xl border text-slate-100 text-xs font-medium flex items-start gap-2.5"
-            >
-              <Info className="w-4 h-4 text-[#FFB800] shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                <strong className="text-white">Simulación formativa — No vinculante con Springshare LibCal:</strong> Las reservas reales de salas y recursos se realizan exclusivamente en el portal oficial de Bibliotecas Duoc UC.
-              </span>
-            </div>
           </div>
 
           {/* Botones directos a las rutas oficiales de Duoc UC */}
@@ -291,6 +280,20 @@ export const BibliotecaView = () => {
               <span>Check-in Oficial</span>
             </a>
           </div>
+        </div>
+      </div>
+
+      {/* Aviso legal fuera del banner para mantener altura uniforme */}
+      <div className="nexo-fluid-container">
+        <div
+          role="note"
+          aria-label="Aviso legal de simulación formativa de biblioteca"
+          className="bg-[#F5F9FF] border border-[#C9DAEC] text-[#001B2E] rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-start gap-2.5"
+        >
+          <Info className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
+          <span>
+            <strong className="font-bold">Simulación formativa — No vinculante con Springshare LibCal:</strong> Las reservas reales de salas y recursos se realizan exclusivamente en el portal oficial de Bibliotecas Duoc UC.
+          </span>
         </div>
       </div>
 

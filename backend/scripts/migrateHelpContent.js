@@ -431,34 +431,21 @@ export async function enrichExistingHelpProcedures(dbModels, proceduresToEnrich)
         }
       }
 
-      // C. Enriquecer pasos estructurados si están ausentes, eran genéricos o referenciaban URL obsoleta en v1
-      const hasOnlyGenericStep =
-        existing.steps &&
-        existing.steps.length === 1 &&
-        (existing.steps[0].title === 'Ingreso al portal' ||
-          existing.steps[0].title === 'Acceso al portal o servicio');
-      const hasNoSteps = !existing.steps || existing.steps.length === 0;
-      const hasLegacyPortalUrl =
-        typeof existing.rawInstructions === 'string' &&
-        existing.rawInstructions.includes('portalinsc.duoc.cl');
-
-      if (
-        (hasNoSteps || hasOnlyGenericStep || hasLegacyPortalUrl) &&
+      // C. Enriquecer/sincronizar pasos e instrucciones cuando están ausentes o difieren en v1 (sin sobrescribir v > 1)
+      const shouldSyncV1Instructions =
         (existing.version || 1) === 1 &&
-        doc.steps &&
-        doc.steps.length > 0
-      ) {
+        Boolean(doc.rawInstructions) &&
+        existing.rawInstructions !== doc.rawInstructions;
+      const hasNoSteps = !existing.steps || existing.steps.length === 0;
+
+      if ((hasNoSteps || shouldSyncV1Instructions) && doc.steps && doc.steps.length > 0) {
         updates.steps = doc.steps;
-      } else if (!hasNoSteps && !hasOnlyGenericStep && !hasLegacyPortalUrl) {
+      } else if ((existing.version || 1) > 1) {
         auditResults.preservedEdits++;
       }
 
-      // D. Preservar texto original de instrucciones (actualizando si era genérico o URL obsoleta en v1)
-      if (
-        (!existing.rawInstructions ||
-          ((hasOnlyGenericStep || hasLegacyPortalUrl) && (existing.version || 1) === 1)) &&
-        doc.rawInstructions
-      ) {
+      // D. Preservar texto original de instrucciones (actualizando si falta o difiere en v1)
+      if ((!existing.rawInstructions || shouldSyncV1Instructions) && doc.rawInstructions) {
         updates.rawInstructions = doc.rawInstructions;
       }
 

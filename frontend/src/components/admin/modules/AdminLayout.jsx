@@ -472,11 +472,11 @@ export const AdminLayout = ({ onExit }) => {
   );
 
   return (
-    <div className="-mx-4 sm:-mx-6 lg:-mx-10 -mt-2 sm:-mt-4 min-h-[calc(100vh-84px)] nexo-clean-blue-canvas flex flex-col overflow-x-clip">
+    <div className="-mx-4 sm:-mx-6 lg:-mx-10 min-h-[calc(100vh-84px)] nexo-clean-blue-canvas flex flex-col overflow-x-clip">
       {/* Encabezado estandarizado del Panel Admin con dimensiones idénticas a las demás secciones */}
       <section
         aria-labelledby="admin-panel-title"
-        className="duoc-banner-metallic relative min-h-[248px] md:min-h-[232px] flex flex-col justify-between px-5 py-6 sm:px-6 lg:px-8 lg:py-7 text-white overflow-hidden"
+        className="duoc-banner-metallic relative min-h-[248px] md:min-h-[232px] flex flex-col justify-center px-4 sm:px-6 lg:px-10 py-6 lg:py-7 text-white overflow-hidden"
       >
         <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
         <div className="nexo-fluid-container relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
