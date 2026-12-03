@@ -27,6 +27,16 @@ function normalizeEmbeddedYouTubeHtml(html) {
   return sanitizeArticleHtml(html);
 }
 
+function formatInlineRequirements(requirements) {
+  if (!Array.isArray(requirements) || requirements.length === 0) return '';
+  const cleaned = requirements
+    .map((req) => String(req || '').trim().replace(/[.;]+$/, ''))
+    .filter(Boolean);
+  if (cleaned.length === 0) return '';
+  if (cleaned.length === 1) return cleaned[0];
+  return `${cleaned.slice(0, -1).join(', ')} y ${cleaned[cleaned.length - 1]}`;
+}
+
 function resolveModalHeader(category, activeTramite, activeArticle, clearReadingMode) {
   let headerData;
   if (activeArticle) {
@@ -36,10 +46,17 @@ function resolveModalHeader(category, activeTramite, activeArticle, clearReading
       description: 'Guía oficial del Centro de Ayuda Duoc UC - Sede Alameda para consulta inmediata.',
     };
   } else if (activeTramite) {
+    const baseDesc = String(activeTramite.description || '').trim();
+    const inlineReqs = formatInlineRequirements(activeTramite.requirements);
+    let combinedDesc = baseDesc;
+    if (inlineReqs && !baseDesc.toLowerCase().includes(inlineReqs.toLowerCase())) {
+      const normalizedBase = baseDesc ? `${baseDesc.replace(/[.]$/, '')}. ` : '';
+      combinedDesc = `${normalizedBase}Requiere: ${inlineReqs}.`;
+    }
     headerData = {
       eyebrow: category.title,
       title: activeTramite.title,
-      description: activeTramite.description,
+      description: combinedDesc,
     };
   } else {
     headerData = {
@@ -459,42 +476,13 @@ export const ModuleModal = ({
               </div>
             )}
 
-            {/* Requisitos del trámite si existen */}
-            {Array.isArray(activeTramite.requirements) && activeTramite.requirements.length > 0 && (
-              <section
-                aria-labelledby="modal-requirements-heading"
-                {...getVoiceProps(`Requisitos para este trámite: ${activeTramite.requirements.join(', ')}`)}
-                className="bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200/80 space-y-3"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className="w-9 h-9 rounded-xl bg-[#002B49] text-[#FFB81C] flex items-center justify-center shrink-0"
-                    aria-hidden="true"
-                  >
-                    <CheckCircle className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                  <h3 id="modal-requirements-heading" className="text-base sm:text-lg font-bold text-slate-900">
-                    Requisitos para este trámite
-                  </h3>
-                </div>
-                <ul className="space-y-2 pl-1">
-                  {activeTramite.requirements.map((req, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 min-w-0 break-words">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#002B49] mt-2 shrink-0" aria-hidden="true" />
-                      <span className="min-w-0 break-words">{req}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
             {/* Disposición a dos columnas: Izquierda instrucciones y CTA (DOM primero), Derecha artículos relacionados */}
             <div className={hasRelatedArticles ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-stretch' : 'space-y-6'}>
               {/* Columna Izquierda: Cómo realizar este trámite */}
               <section
                 aria-labelledby="modal-steps-heading"
                 {...getVoiceProps(`Cómo realizar este trámite. ${displayedInstructions}`)}
-                className={`${hasRelatedArticles ? 'lg:col-span-6 h-full lg:h-[min(60vh,540px)] lg:overflow-hidden ' : 'lg:max-h-[min(62vh,560px)] lg:overflow-hidden '}bg-slate-50/80 p-5 sm:p-6 lg:p-7 rounded-2xl border border-slate-200/80 flex flex-col gap-4 min-w-0`}
+                className={`${hasRelatedArticles ? 'lg:col-span-6 h-full lg:h-[min(64vh,580px)] lg:overflow-hidden ' : 'lg:max-h-[min(64vh,580px)] lg:overflow-hidden '}bg-slate-50/80 p-5 sm:p-6 lg:p-7 rounded-2xl border border-slate-200/80 flex flex-col gap-4 min-w-0`}
               >
                 <div className="flex items-center gap-2.5 shrink-0">
                   <div
@@ -582,7 +570,7 @@ export const ModuleModal = ({
               {hasRelatedArticles && (
                 <section
                   aria-labelledby="modal-articles-heading"
-                  className="lg:col-span-6 h-full lg:h-[min(60vh,540px)] lg:overflow-hidden bg-slate-50/80 p-5 sm:p-6 lg:p-7 rounded-2xl border border-slate-200/80 flex flex-col gap-4 min-w-0"
+                  className="lg:col-span-6 h-full lg:h-[min(64vh,580px)] lg:overflow-hidden bg-slate-50/80 p-5 sm:p-6 lg:p-7 rounded-2xl border border-slate-200/80 flex flex-col gap-4 min-w-0"
                 >
                   <div className="space-y-1 shrink-0">
                     <h3
@@ -771,7 +759,7 @@ export const ModuleModal = ({
             </h2>
             <p
               id="modal-description"
-              className="text-slate-600 text-xs sm:text-sm mt-1 leading-relaxed line-clamp-2 sm:line-clamp-none"
+              className="text-slate-700 text-xs sm:text-sm mt-1 leading-relaxed"
             >
               {description}
             </p>

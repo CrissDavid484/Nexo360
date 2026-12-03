@@ -106,14 +106,17 @@ const COMPONENT_SPECS = [
       'items-stretch',
       'overflow-y-auto',
       'nexo-modal-scroll',
-      'lg:h-[min(60vh,540px)]',
+      'lg:h-[min(64vh,580px)]',
       'AcademicCalendarViewer',
       'isAcademicCalendarArticle',
+      'formatInlineRequirements',
     ],
     mustExclude: [
       'Ver otros trámites',
       'overflow-y-scroll',
       'Plazo por confirmar',
+      'Requisitos para este trámite',
+      'modal-requirements-heading',
     ],
   },
   {
