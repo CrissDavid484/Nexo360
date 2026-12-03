@@ -435,15 +435,15 @@ export const ModuleModal = ({
                     <span className="text-xs font-semibold text-[#002B49] uppercase tracking-wider block">
                       Portal Oficial — Toma de Ramos y Modificación de Asignaturas
                     </span>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed font-normal">
-                      Accede directamente al portal oficial SICOL WebDynpro de Duoc UC para realizar tu inscripción o modificación real de asignaturas en Sede Alameda.
+                    <p className="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed font-normal">
+                      Accede a Experiencia Vivo de Duoc UC (Sede Alameda) para realizar tu inscripción o modificación real de asignaturas: <strong className="font-semibold text-[#002B49]">Inicia sesión → Menú lateral → Inscripción de Asignaturas</strong>.
                     </p>
                   </div>
                   <a
-                    href="https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi#"
+                    href="https://experienciavivo.duoc.cl/alumnos"
                     target="_blank"
                     rel="noopener noreferrer"
-                    {...getVoiceProps('Ir a Toma de Ramos Oficial en SICOL')}
+                    {...getVoiceProps('Ir a Toma de Ramos Oficial en Experiencia Vivo')}
                     className="min-h-[44px] px-5 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white font-medium text-xs sm:text-sm rounded-xl shrink-0 flex items-center gap-2 shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB81C]"
                   >
                     <span>Ir a Toma de Ramos Oficial</span>
@@ -547,7 +547,11 @@ export const ModuleModal = ({
                 {/* Acción principal centrada horizontalmente y equidistante entre pasos y nota */}
                 <div className="grow shrink-0 flex items-center justify-center py-2 min-w-0">
                   <a
-                    href={activeTramite.link || activeTramite.directUrl || 'https://www.duoc.cl'}
+                    href={
+                      activeTramite.id === 'inscripcion-asignaturas'
+                        ? 'https://experienciavivo.duoc.cl/alumnos'
+                        : activeTramite.link || activeTramite.directUrl || 'https://www.duoc.cl'
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
                     {...getVoiceProps(activeTramite.actionLabel || 'Ir al portal oficial para este trámite')}

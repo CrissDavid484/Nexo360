@@ -35,14 +35,14 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
     });
   });
 
-  it('2. Conserva los 45 submódulos originales de Fuente A con correspondencia 1:1', () => {
+  it('2. Conserva los 43 submódulos canónicos de Fuente A con correspondencia 1:1', () => {
     const originalSubmodules = [];
     duocModulesData.DUOC_CATEGORIES.forEach((cat) => {
       (cat.submodules || []).forEach((sub) => {
         originalSubmodules.push({ id: sub.id.toLowerCase().trim(), title: sub.title, catId: cat.id });
       });
     });
-    assert.equal(originalSubmodules.length, 45, 'Fuente A debe contener 45 submódulos');
+    assert.equal(originalSubmodules.length, 43, 'Fuente A debe contener 43 submódulos');
 
     const seedProcMap = new Map(masterSeed.map((p) => [p.procedureId, p]));
     originalSubmodules.forEach((sub) => {
@@ -53,7 +53,7 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
     });
   });
 
-  it('3. Conserva el 100% de los 131 artículos originales con su HTML íntegro', () => {
+  it('3. Conserva el 100% de los 127 artículos originales con su HTML íntegro', () => {
     let originalArticleCount = 0;
     const originalArticlesMap = new Map();
 
@@ -70,7 +70,7 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
         });
       });
     });
-    assert.equal(originalArticleCount, 131, 'Fuente A debe contener exactamente 131 artículos');
+    assert.equal(originalArticleCount, 127, 'Fuente A debe contener exactamente 127 artículos');
 
     let seedArticleCount = 0;
     masterSeed.forEach((p) => {
@@ -84,10 +84,10 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
       });
     });
 
-    assert.equal(seedArticleCount, 131, 'La semilla maestra debe contener exactamente 131 artículos (cero pérdidas)');
+    assert.equal(seedArticleCount, 127, 'La semilla maestra debe contener exactamente 127 artículos (cero pérdidas)');
   });
 
-  it('4. Recupera los 179 enlaces externos con URLs válidas (cero URLs vacías)', () => {
+  it('4. Recupera los 165 enlaces externos con URLs válidas (cero URLs vacías)', () => {
     let totalLinks = 0;
     let emptyUrls = 0;
 
@@ -104,11 +104,11 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
       });
     });
 
-    assert.equal(totalLinks, 179, 'Deben haberse recuperado exactamente 179 enlaces externos');
+    assert.equal(totalLinks, 165, 'Deben haberse recuperado exactamente 165 enlaces externos');
     assert.equal(emptyUrls, 0, 'No debe existir NINGÚN enlace con URL vacía');
   });
 
-  it('5. Conserva las instrucciones originales en los 45 procedimientos con pasos estructurados', () => {
+  it('5. Conserva las instrucciones originales en los 43 procedimientos con pasos estructurados', () => {
     const original45Subs = [];
     duocModulesData.DUOC_CATEGORIES.forEach((cat) => {
       (cat.submodules || []).forEach((sub) => {
@@ -198,7 +198,7 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
   it('9. Simulación de Enriquecimiento No Destructivo sobre una base previamente sembrada', async () => {
     const { enrichExistingHelpProcedures } = await import('../scripts/migrateHelpContent.js');
 
-    // Crear mock in-memory simulando base con los 47 registros antiguos
+    // Crear mock in-memory simulando base heredada (registros de Fuente B + duplicados v1 heredados)
     const mockDb = new Map();
     institutionalModules.forEach((cat) => {
       (cat.submodules || []).forEach((sub) => {
@@ -209,7 +209,7 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
           categoryTitle: cat.categoryTitle,
           title: sub.title,
           description: sub.description,
-          status: id === 'seguro-medico' ? 'archived' : id === 'reintegros' ? 'draft' : 'published',
+          status: id === 'seguro-medico' ? 'archived' : 'published',
           requirements: id === 'asistencias-inasistencias' ? ['Requisito personalizado por admin humano'] : [],
           documents: [],
           steps: [{ stepNumber: 1, title: 'Ingreso al portal', instruction: 'Paso genérico antiguo' }],
@@ -223,7 +223,46 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
       });
     });
 
-    assert.equal(mockDb.size, 47, 'Base inicial debe tener los 47 registros antiguos de Fuente B');
+    // Inyectar duplicados heredados v1 vacíos, apartados retirados v1 y un borrador heredado para verificar limpieza segura
+    const legacyStubs = [
+      { id: 'reintegros', categoryKey: 'admision-matricula', status: 'draft', articles: [] },
+      { id: 'cambio-institucion', categoryKey: 'admision-matricula', status: 'published', articles: [] },
+      { id: 'talleres-extracurriculares', categoryKey: 'orientacion-nuevos', status: 'published', articles: [] },
+      { id: 'servicios-digitales-induccion', categoryKey: 'orientacion-nuevos', status: 'published', articles: [] },
+      { id: 'servicios-digitales-nuevos', categoryKey: 'orientacion-nuevos', status: 'published', articles: [{ id: 'ret-1', title: 'Retirado 1' }] },
+      { id: 'cambio-carrera', categoryKey: 'vida-academica', status: 'published', articles: [] },
+      { id: 'cambio-carrera-sede-estudiantes', categoryKey: 'vida-academica', status: 'published', articles: [{ id: 'ret-2', title: 'Retirado 2' }] },
+      { id: 'diplomas', categoryKey: 'titulados', status: 'published', articles: [] },
+      { id: 'ceremonias', categoryKey: 'titulados', status: 'published', articles: [] },
+    ];
+    for (const stub of legacyStubs) {
+      mockDb.set(stub.id, {
+        procedureId: stub.id,
+        categoryKey: stub.categoryKey,
+        categoryTitle: stub.categoryKey,
+        title: stub.id,
+        description: 'Registro heredado Fuente B / retirado',
+        status: stub.status,
+        requirements: [],
+        documents: [],
+        steps: [{ stepNumber: 1, title: 'Ingreso al portal', instruction: 'Paso genérico antiguo' }],
+        articles: stub.articles,
+        version: 1,
+        versionHistory: [],
+        publishedAt: new Date('2026-01-01'),
+      });
+    }
+
+    const legacyEmptyB = [
+      'revalidacion-tne', 'practicas', 'renuncia',
+      'estudiantes-cuidadores', 'paedis-modulo', 'apoyo-psicologico',
+      'pago-matricula', 'pago-arancel', 'repactacion',
+      'acceso-ava', 'correo-institucional', 'wifi-duoc',
+      'microsoft-365', 'ciberseguridad',
+      'canal-denuncias', 'cambio-nombre-social',
+      'solicitudes-sostenedor', 'certificados-alumno',
+    ];
+    const expectedDuplicatesRemoved = legacyStubs.filter((s) => s.status === 'published').length + legacyEmptyB.length;
 
     // Mock del modelo HelpProcedure
     const mockModel = {
@@ -241,31 +280,33 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
           Object.assign(existing, $set);
         }
       },
+      deleteOne: async ({ procedureId }) => {
+        mockDb.delete(procedureId);
+      },
     };
 
     // Ejecutar enriquecimiento
     const audit = await enrichExistingHelpProcedures({ HelpProcedure: mockModel }, masterSeed);
 
-    assert.equal(mockDb.size, 77, 'Tras enriquecimiento, el total de trámites debe ser 77');
-    assert.equal(audit.created, 30, 'Deben crearse 30 trámites nuevos provenientes exclusivamente de A');
-    assert.equal(audit.articlesAdded, 43, 'Deben incorporarse 43 artículos en los 15 trámites preexistentes');
+    assert.equal(mockDb.size, 44, 'Tras enriquecimiento y limpieza de duplicados/retirados v1, quedan 43 canónicos + 1 draft preservado');
+    assert.ok(audit.created > 0, 'Deben crearse los trámites canónicos faltantes de Fuente A');
+    assert.equal(audit.duplicatesRemoved, expectedDuplicatesRemoved, 'Deben limpiarse exactamente los duplicados y retirados v1 publicados');
+    assert.ok(!mockDb.has('servicios-digitales-nuevos'), 'servicios-digitales-nuevos v1 debe haberse eliminado');
+    assert.ok(!mockDb.has('cambio-carrera-sede-estudiantes'), 'cambio-carrera-sede-estudiantes v1 debe haberse eliminado');
 
     let totalArticlesInDb = 0;
     mockDb.forEach((p) => {
       totalArticlesInDb += (p.articles || []).length;
     });
-    assert.equal(totalArticlesInDb, 131, 'La base enriquecida debe contener los 131 artículos en total');
+    assert.equal(totalArticlesInDb, 127, 'La base enriquecida debe contener los 127 artículos en total');
 
-    // A. Comprobar que los 43 artículos de los 15 compartidos se incorporaron
-    const shared15 = ['admision-regular', 'semestre-cero', 'tne-primera-vez', 'seguro-medico', 'programa-movilidad', 'especializaciones-informatica', 'calendario-academico-2026', 'inscripcion-asignaturas', 'asistencias-inasistencias', 'creditos-becas', 'notas-examenes', 'fondos-concursables-2026', 'duoc-laboral', 'suspension-academica', 'certificados-titulados'];
-    let sharedArticlesFound = 0;
-    shared15.forEach((id) => {
+    // A. Comprobar que procedimientos compartidos recibieron sus artículos sin sobrescribir edición humana
+    const sharedCheck = ['admision-regular', 'semestre-cero', 'tne-primera-vez', 'seguro-medico', 'programa-movilidad', 'especializaciones-informatica', 'calendario-academico-2026', 'inscripcion-asignaturas', 'asistencias-inasistencias', 'creditos-becas', 'notas-examenes', 'fondos-concursables-2026', 'duoc-laboral', 'suspension-academica', 'certificados-titulados'];
+    sharedCheck.forEach((id) => {
       const doc = mockDb.get(id);
       assert.ok(doc, `Procedimiento compartido '${id}' debe existir`);
       assert.ok(doc.articles.length > 0, `Procedimiento compartido '${id}' debe haber recibido sus artículos`);
-      sharedArticlesFound += doc.articles.length;
     });
-    assert.equal(sharedArticlesFound, 43, 'Los 15 procedimientos compartidos deben sumar exactamente 43 artículos');
 
     // B. Comprobar que no se sobrescribieron cambios humanos en asistencias-inasistencias
     const asistencias = mockDb.get('asistencias-inasistencias');
@@ -274,11 +315,12 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
     assert.equal(asistencias.requirements[0], 'Requisito personalizado por admin humano', 'No debe sobrescribir requisitos humanos');
     assert.equal(asistencias.lastReviewedBy.email, 'coordinador.humano@duoc.cl', 'No debe sobrescribir revisor humano');
 
-    // C. Comprobar que no se reactivó trámite archivado ni borrador
+    // C. Comprobar que no se reactivó trámite archivado ni se eliminó borrador heredado
     const seguro = mockDb.get('seguro-medico');
     assert.equal(seguro.status, 'archived', 'Trámite archivado no debe reactivarse a published');
 
     const reintegros = mockDb.get('reintegros');
+    assert.ok(reintegros, 'Borrador heredado debe preservarse intacto');
     assert.equal(reintegros.status, 'draft', 'Borrador no debe pasarse a published');
   });
 
@@ -301,6 +343,9 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
         const existing = mockDb.get(procedureId);
         if (existing) Object.assign(existing, $set);
       },
+      deleteOne: async ({ procedureId }) => {
+        mockDb.delete(procedureId);
+      },
     };
 
     // Segunda ejecución sobre una base que ya tiene todo
@@ -308,13 +353,68 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
 
     assert.equal(secondRun.created, 0, 'Segunda ejecución no debe crear documentos');
     assert.equal(secondRun.articlesAdded, 0, 'Segunda ejecución no debe duplicar artículos');
-    assert.equal(mockDb.size, 77, 'El total sigue siendo 77 trámites exactos');
+    assert.equal(secondRun.duplicatesRemoved, 0, 'Segunda ejecución no debe eliminar documentos');
+    assert.equal(mockDb.size, 43, 'El total sigue siendo 43 trámites canónicos exactos');
 
     // Verificar que los artículos no se duplicaron
     let totalArticles = 0;
     mockDb.forEach((p) => {
       totalArticles += (p.articles || []).length;
     });
-    assert.equal(totalArticles, 131, 'Los artículos deben ser exactamente 131 sin duplicación');
+    assert.equal(totalArticles, 127, 'Los artículos deben ser exactamente 127 sin duplicación');
+  });
+
+  it('11. Sin URLs genéricas/rotas, sin retirados y con paridad 1:1 de URLs respecto a duocModulesData.js', () => {
+    assert.equal(masterSeed.length, 43, 'masterSeed debe contener exactamente 43 trámites canónicos');
+
+    const duocMap = new Map();
+    duocModulesData.DUOC_CATEGORIES.forEach((cat) => {
+      (cat.submodules || []).forEach((sub) => duocMap.set(sub.id, sub));
+    });
+
+    for (const proc of masterSeed) {
+      assert.ok(Array.isArray(proc.articles) && proc.articles.length > 0, `Trámite '${proc.procedureId}' en masterSeed no debe quedar sin artículos`);
+      assert.notEqual(proc.officialUrl, 'https://centroayuda.duoc.cl/hc/es-419', `Trámite '${proc.procedureId}' no debe apuntar al home genérico`);
+      assert.ok(!proc.officialUrl.includes('portalinsc.duoc.cl'), `Trámite '${proc.procedureId}' no debe usar portalinsc.duoc.cl`);
+      assert.ok(!proc.officialUrl.includes('/categories/30142093504141-Titulados'), `Trámite '${proc.procedureId}' no debe apuntar a la categoría padre Titulados`);
+      const orig = duocMap.get(proc.procedureId);
+      assert.ok(orig, `Trámite '${proc.procedureId}' debe existir en duocModulesData.js`);
+      assert.equal(proc.officialUrl, orig.link, `officialUrl de '${proc.procedureId}' debe coincidir con link de duocModulesData.js`);
+      assert.equal(proc.helpCenterSectionUrl, orig.helpCenterSectionUrl, `helpCenterSectionUrl de '${proc.procedureId}' debe coincidir con duocModulesData.js`);
+    }
+
+    for (const cat of institutionalModules) {
+      for (const sub of cat.submodules || []) {
+        assert.notEqual(sub.directUrl, 'https://centroayuda.duoc.cl/hc/es-419', `Fuente B '${sub.id}' no debe apuntar al home genérico`);
+        assert.ok(!String(sub.directUrl || '').includes('/categories/30142093504141-Titulados'), `Fuente B '${sub.id}' no debe apuntar a la categoría padre Titulados`);
+      }
+    }
+
+    const seedMap = new Map(masterSeed.map((p) => [p.procedureId, p]));
+    assert.ok(!seedMap.has('servicios-digitales-nuevos'), 'servicios-digitales-nuevos no debe existir como trámite independiente');
+    assert.ok(!seedMap.has('cambio-carrera-sede-estudiantes'), 'cambio-carrera-sede-estudiantes no debe existir como trámite independiente');
+
+    const cuentas = seedMap.get('cuentas-accesos-correo-ava-wifi');
+    assert.ok(cuentas.aliases.includes('servicios-digitales-nuevos') && cuentas.aliases.includes('servicios-digitales-induccion'));
+
+    const cambioCarrera = seedMap.get('cambio-carrera-jornada-sede');
+    assert.ok(cambioCarrera.aliases.includes('cambio-carrera-sede-estudiantes') && cambioCarrera.aliases.includes('cambio-carrera'));
+
+    const titulos = seedMap.get('diploma-ceremonia-titulos');
+    assert.equal(
+      titulos.officialUrl,
+      'https://centroayuda.duoc.cl/hc/es-419/sections/30224571877005-Diploma-y-Ceremonia-de-T%C3%ADtulos'
+    );
+    assert.ok(titulos.aliases.includes('diplomas') && titulos.aliases.includes('ceremonias'));
+
+    const cambioInst = seedMap.get('cambio-otra-institucion');
+    assert.equal(
+      cambioInst.officialUrl,
+      'https://centroayuda.duoc.cl/hc/es-419/sections/32251449954061-Cambio-desde-otra-instituci%C3%B3n-a-Duoc-UC'
+    );
+    assert.ok(cambioInst.aliases.includes('cambio-institucion'));
+
+    assert.equal(seedMap.get('talleres-extracurriculares-inicio').categoryKey, 'orientacion-nuevos');
+    assert.equal(seedMap.get('talleres-extracurriculares-continuidad').categoryKey, 'vida-academica');
   });
 });

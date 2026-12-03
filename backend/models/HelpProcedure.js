@@ -135,6 +135,11 @@ const HelpProcedureSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    helpCenterSectionUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     destinationPortal: {
       type: String,
       trim: true,

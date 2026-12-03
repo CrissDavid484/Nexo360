@@ -27,6 +27,14 @@ assert.ok(
   modulesContent.includes('certificados de notas') || modulesContent.includes('certificado de notas'),
   'duocModulesData must include certificados intent keywords'
 );
+const { INTENT_SHORTCUTS } = await import('../data/duocModulesData.js');
+const certShortcut = INTENT_SHORTCUTS.find((sc) => sc.id === 'intent-certificados-notas');
+assert.ok(
+  certShortcut &&
+    certShortcut.categoryId === 'vida-academica' &&
+    certShortcut.submoduleId === 'certificados-alumnos-notas',
+  'intent-certificados-notas must point to vida-academica/certificados-alumnos-notas'
+);
 console.log('✓ Test 2: duocModulesData intentionality search for certificados de notas and direct Vivo Duoc link verified');
 
 // 3. DashboardPage.jsx test
@@ -46,7 +54,22 @@ assert.ok(
   dashboardContent.includes('VivoDuocSummaryView'),
   'DashboardPage must render VivoDuocSummaryView directly for Experiencia Vivo'
 );
-console.log('✓ Test 3: Dashboard greeting and simulator access control modal verified');
+assert.ok(
+  !dashboardContent.includes('portalinsc.duoc.cl') &&
+    dashboardContent.includes('https://experienciavivo.duoc.cl/alumnos') &&
+    dashboardContent.includes('Inicia sesión → Menú lateral → Inscripción de Asignaturas'),
+  'DashboardPage must point Toma de Ramos to experienciavivo.duoc.cl/alumnos with contextual guidance'
+);
+const modalPath = path.join(rootDir, 'frontend/src/components/dashboard/ModuleModal.jsx');
+const modalContent = fs.readFileSync(modalPath, 'utf-8');
+assert.ok(
+  !modalContent.includes('portalinsc.duoc.cl') &&
+    modalContent.includes('https://experienciavivo.duoc.cl/alumnos') &&
+    modalContent.includes("activeTramite.id === 'inscripcion-asignaturas'") &&
+    modalContent.includes('Inicia sesión → Menú lateral → Inscripción de Asignaturas'),
+  'ModuleModal must point Toma de Ramos to experienciavivo.duoc.cl/alumnos with contextual guidance'
+);
+console.log('✓ Test 3: Dashboard greeting, Toma de Ramos URL/guidance, and simulator access control modal verified');
 
 // 4. tomaRamosData.js imports and functions test
 const {

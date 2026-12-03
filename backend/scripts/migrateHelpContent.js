@@ -169,26 +169,47 @@ export function normalizeInstructions(rawInstructions) {
   return { steps, rawInstructions: rawText };
 }
 
-// 5. Tabla de Equivalencias Semánticas entre Fuente B y Fuente A (Defecto 6)
+// 5. Tabla de Equivalencias Semánticas entre Fuente B / apartados retirados y Fuente A (Defecto 6)
+export const RETIRED_CANONICAL_IDS = new Set([
+  'servicios-digitales-nuevos',
+  'cambio-carrera-sede-estudiantes',
+]);
+
 export const SEMANTIC_EQUIVALENCES = [
   ['cambio-institucion', 'cambio-otra-institucion', 'Cambio desde otra institución a Duoc UC'],
   ['reintegros', 'reintegros-reincorporaciones', 'Reintegros y Reincorporaciones académicas'],
   ['talleres-extracurriculares', 'talleres-extracurriculares-inicio', 'Inscripción de Talleres Extracurriculares alumnos inicio'],
   ['semana-cero', 'semana-cero-jornada-inicio', 'Semana Cero y Jornada de Inicio'],
-  ['servicios-digitales-induccion', 'servicios-digitales-nuevos', 'Servicios Digitales para estudiantes nuevos'],
+  ['servicios-digitales-induccion', 'cuentas-accesos-correo-ava-wifi', 'Servicios Digitales para estudiantes nuevos'],
+  ['servicios-digitales-nuevos', 'cuentas-accesos-correo-ava-wifi', 'Servicios Digitales (estudiantes nuevos) consolidado en Servicios Digitales'],
   ['talleres-academicos', 'talleres-extracurriculares-continuidad', 'Inscripción de Talleres alumnos continuidad'],
+  ['revalidacion-tne', 'revalidacion-reposicion-tne', 'Revalidación y reposición de TNE'],
   ['tav', 'tav-verano', 'Temporada Académica de Verano (TAV)'],
   ['practicas', 'practicas-profesionales', 'Prácticas profesionales y laborales'],
   ['continuidad-estudios', 'continuidad-estudios-contrato', 'Continuidad de estudios y articulación curricular'],
-  ['cambio-carrera', 'cambio-carrera-sede-estudiantes', 'Cambio de Carrera o Sede para estudiantes'],
+  ['cambio-carrera', 'cambio-carrera-jornada-sede', 'Cambio de Carrera, Jornada o Sede'],
+  ['cambio-carrera-sede-estudiantes', 'cambio-carrera-jornada-sede', 'Cambio de Carrera o Sede consolidado en Admisión y Matrícula'],
   ['renuncia', 'renuncia-caducidad', 'Renuncia a carrera y caducidad de matrícula'],
   ['estudiantes-cuidadores', 'apoyo-estudiantes-cuidadores', 'Apoyo a estudiantes cuidadores Ley N° 21.790'],
   ['paedis-modulo', 'paedis-discapacidad', 'Acompañamiento a Estudiantes con Discapacidad (PAEDIS)'],
   ['programas-apoyo', 'programas-apoyo-estudiante', 'Programas de Apoyo al Estudiante institucional'],
   ['bienestar', 'bienestar-salud-mental', 'Bienestar estudiantil y salud mental'],
+  ['apoyo-psicologico', 'bienestar-salud-mental', 'Apoyo psicológico y bienestar estudiantil'],
   ['pago-matricula', 'matricula-arancel-pagos', 'Proceso de pago de matrícula y arancel'],
   ['pago-arancel', 'matricula-arancel-pagos', 'Proceso de pago de cuotas de arancel'],
+  ['repactacion', 'deudas-repactacion', 'Opciones de repactación y deudas'],
+  ['acceso-ava', 'cuentas-accesos-correo-ava-wifi', 'Acceso AVA y cuentas estudiantiles'],
+  ['correo-institucional', 'cuentas-accesos-correo-ava-wifi', 'Correo institucional y accesos'],
+  ['wifi-duoc', 'cuentas-accesos-correo-ava-wifi', 'Red WiFi institucional y accesos'],
+  ['microsoft-365', 'plataformas-herramientas-m365-teams-vivo', 'Plataformas y herramientas Microsoft 365'],
+  ['ciberseguridad', 'seguridad-autenticacion-mfa-clave', 'Ciberseguridad y verificación en dos pasos (MFA)'],
   ['convenios-software', 'convenios-software-carrera', 'Convenios de software y licencias de carrera'],
+  ['diplomas', 'diploma-ceremonia-titulos', 'Diploma y Ceremonia de Títulos'],
+  ['ceremonias', 'diploma-ceremonia-titulos', 'Ceremonia de Títulos y Diplomas'],
+  ['canal-denuncias', 'convivencia-denuncias-nombre-social', 'Canal de denuncias y convivencia'],
+  ['cambio-nombre-social', 'convivencia-denuncias-nombre-social', 'Cambio de nombre social y convivencia'],
+  ['solicitudes-sostenedor', 'sostenedor-solicitudes-certificados', 'Solicitudes del sostenedor financiero'],
+  ['certificados-alumno', 'sostenedor-solicitudes-certificados', 'Certificados del alumno para sostenedor'],
 ].map(([bId, aId, reason]) => ({ bId, aId, reason }));
 
 const aliasMapA = new Map();
@@ -255,6 +276,7 @@ DUOC_CATEGORIES.forEach((cat) => {
       rawInstructions,
       aliases,
       officialUrl: sub.link || sub.helpCenterSectionUrl || cat.officialCategoryUrl || '',
+      helpCenterSectionUrl: sub.helpCenterSectionUrl || '',
       destinationPortal: 'Portal Duoc UC - Experiencia Vivo',
       paedisTip: sub.paedisTip || '',
       isInstitutionalService: true,
@@ -274,13 +296,14 @@ DUOC_CATEGORIES.forEach((cat) => {
   });
 });
 
-// 7. Suplementar con trámites de Fuente B (32 submódulos complementarios)
+// 7. Suplementar únicamente con trámites genuinamente nuevos de Fuente B (omitiendo duplicados/alias de Fuente A)
+const legacyDuplicateIds = new Set(SEMANTIC_EQUIVALENCES.map((e) => e.bId));
 let countSuppB = 0;
 bData.forEach((cat) => {
   const catFaqs = faqMap.get(cat.categoryKey) || [];
   (cat.submodules || []).forEach((sub) => {
     const procedureId = String(sub.id).toLowerCase().trim();
-    if (seenProcedureIds.has(procedureId)) return;
+    if (seenProcedureIds.has(procedureId) || legacyDuplicateIds.has(procedureId)) return;
     seenProcedureIds.add(procedureId);
     countSuppB++;
 
@@ -349,7 +372,7 @@ bData.forEach((cat) => {
 });
 
 if (isDirectRun) {
-  console.log(`✓ Submódulos procesados desde Fuente A: 45`);
+  console.log(`✓ Submódulos procesados desde Fuente A: ${unifiedProcedures.length - countSuppB}`);
   console.log(`✓ Artículos oficiales preservados desde Fuente A: ${countArticlesA}`);
   console.log(`✓ Enlaces externos recuperados sin URLs vacías: ${totalRecoveredLinks} (URLs vacías: ${emptyUrlCount})`);
   console.log(`✓ Submódulos complementarios procesados desde Fuente B: ${countSuppB}`);
@@ -372,6 +395,7 @@ export async function enrichExistingHelpProcedures(dbModels, proceduresToEnrich)
     created: 0,
     enriched: 0,
     skipped: 0,
+    duplicatesRemoved: 0,
     preservedEdits: 0,
     preservedDrafts: 0,
     preservedArchived: 0,
@@ -407,22 +431,34 @@ export async function enrichExistingHelpProcedures(dbModels, proceduresToEnrich)
         }
       }
 
-      // C. Enriquecer pasos estructurados si están ausentes o eran de la semilla genérica inicial
+      // C. Enriquecer pasos estructurados si están ausentes, eran genéricos o referenciaban URL obsoleta en v1
       const hasOnlyGenericStep =
         existing.steps &&
         existing.steps.length === 1 &&
         (existing.steps[0].title === 'Ingreso al portal' ||
           existing.steps[0].title === 'Acceso al portal o servicio');
       const hasNoSteps = !existing.steps || existing.steps.length === 0;
+      const hasLegacyPortalUrl =
+        typeof existing.rawInstructions === 'string' &&
+        existing.rawInstructions.includes('portalinsc.duoc.cl');
 
-      if ((hasNoSteps || hasOnlyGenericStep) && (existing.version || 1) === 1 && doc.steps && doc.steps.length > 0) {
+      if (
+        (hasNoSteps || hasOnlyGenericStep || hasLegacyPortalUrl) &&
+        (existing.version || 1) === 1 &&
+        doc.steps &&
+        doc.steps.length > 0
+      ) {
         updates.steps = doc.steps;
-      } else if (!hasNoSteps && !hasOnlyGenericStep) {
+      } else if (!hasNoSteps && !hasOnlyGenericStep && !hasLegacyPortalUrl) {
         auditResults.preservedEdits++;
       }
 
-      // D. Preservar texto original de instrucciones (actualizando si era el paso genérico inicial en v1)
-      if ((!existing.rawInstructions || (hasOnlyGenericStep && (existing.version || 1) === 1)) && doc.rawInstructions) {
+      // D. Preservar texto original de instrucciones (actualizando si era genérico o URL obsoleta en v1)
+      if (
+        (!existing.rawInstructions ||
+          ((hasOnlyGenericStep || hasLegacyPortalUrl) && (existing.version || 1) === 1)) &&
+        doc.rawInstructions
+      ) {
         updates.rawInstructions = doc.rawInstructions;
       }
 
@@ -437,24 +473,54 @@ export async function enrichExistingHelpProcedures(dbModels, proceduresToEnrich)
       }
       if (!existing.actionLabel && doc.actionLabel) updates.actionLabel = doc.actionLabel;
       if (!existing.paedisTip && doc.paedisTip) updates.paedisTip = doc.paedisTip;
-      if (doc.officialUrl && (!existing.officialUrl || ((existing.version || 1) === 1 && existing.officialUrl !== doc.officialUrl))) {
+      if (
+        doc.officialUrl &&
+        (!existing.officialUrl ||
+          ((existing.version || 1) === 1 && existing.officialUrl !== doc.officialUrl))
+      ) {
         updates.officialUrl = doc.officialUrl;
       }
       if (
-        (!existing.aliases || existing.aliases.length === 0) &&
-        doc.aliases &&
-        doc.aliases.length > 0
+        doc.helpCenterSectionUrl &&
+        (!existing.helpCenterSectionUrl ||
+          ((existing.version || 1) === 1 && existing.helpCenterSectionUrl !== doc.helpCenterSectionUrl))
       ) {
-        updates.aliases = doc.aliases;
+        updates.helpCenterSectionUrl = doc.helpCenterSectionUrl;
+      }
+      if (Array.isArray(doc.aliases) && doc.aliases.length > 0) {
+        const currentAliases = Array.isArray(existing.aliases) ? existing.aliases : [];
+        const mergedAliases = Array.from(new Set([...currentAliases, ...doc.aliases]));
+        if (mergedAliases.length > currentAliases.length) {
+          updates.aliases = mergedAliases;
+        }
       }
 
-      updates.importedAt = new Date();
-
       if (Object.keys(updates).length > 0) {
+        updates.importedAt = new Date();
         await HelpProcedure.updateOne({ procedureId: doc.procedureId }, { $set: updates });
         auditResults.enriched++;
       } else {
         auditResults.skipped++;
+      }
+    }
+  }
+
+  // F. Limpiar duplicados vacíos de Fuente B y apartados retirados (solo v1 y publicados, con trámite canónico existente)
+  if (typeof HelpProcedure.deleteOne === 'function') {
+    for (const { bId, aId } of SEMANTIC_EQUIVALENCES) {
+      if (!bId || !aId || bId === aId) continue;
+      const canonical = await HelpProcedure.findOne({ procedureId: aId });
+      if (!canonical) continue;
+      const duplicate = await HelpProcedure.findOne({ procedureId: bId });
+      const hasNoArticles = !Array.isArray(duplicate?.articles) || duplicate.articles.length === 0;
+      if (
+        duplicate &&
+        (duplicate.version || 1) === 1 &&
+        duplicate.status === 'published' &&
+        (hasNoArticles || RETIRED_CANONICAL_IDS.has(bId))
+      ) {
+        await HelpProcedure.deleteOne({ procedureId: bId });
+        auditResults.duplicatesRemoved++;
       }
     }
   }

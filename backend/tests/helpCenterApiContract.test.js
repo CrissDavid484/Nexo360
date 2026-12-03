@@ -64,7 +64,7 @@ describe('Fase 3: Contrato Canónico de la API del Centro de Ayuda', () => {
     }
   });
 
-  test('2. Integridad de los 131 artículos oficiales con HTML y enlaces externos', async () => {
+  test('2. Integridad de los 127 artículos oficiales con HTML y enlaces externos', async () => {
     const res = await getResponse('GET', '/api/modules');
     assert.equal(res.statusCode, 200);
 
@@ -90,8 +90,8 @@ describe('Fase 3: Contrato Canónico de la API del Centro de Ayuda', () => {
       }
     }
 
-    assert.equal(totalArticles, 131, 'Deben presentarse exactamente los 131 artículos oficiales');
-    assert.equal(totalExternalLinks, 179, 'Deben conservarse los 179 enlaces externos oficiales');
+    assert.equal(totalArticles, 127, 'Deben presentarse exactamente los 127 artículos oficiales');
+    assert.equal(totalExternalLinks, 165, 'Deben conservarse los 165 enlaces externos oficiales');
   });
 
   test('3. Integridad de instrucciones estructuradas y texto plano para lectura clara', async () => {

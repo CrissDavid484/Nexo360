@@ -84,8 +84,8 @@ export const INTENT_SHORTCUTS = [
     "question": "Certificados de Notas y Alumno Regular",
     "subtitle": "Descarga de certificados oficiales con código QR y validación electrónica",
     "badge": "Certificados Oficiales",
-    "categoryId": "titulados",
-    "submoduleId": "certificados-titulados",
+    "categoryId": "vida-academica",
+    "submoduleId": "certificados-alumnos-notas",
     "iconName": "FileText",
     "colorTheme": "blue"
   },
@@ -123,7 +123,7 @@ export const DUOC_CATEGORIES = [
         "intentGoal": "Postular por primera vez, conocer fechas de matrícula, requisitos y sostenedor.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30173709001613-Admisi%C3%B3n-Regular",
         "link": "https://centroayuda.duoc.cl/hc/es-419/sections/30173709001613-Admisi%C3%B3n-Regular",
-        "actionLabel": "Ir al Portal de Admisión Duoc UC",
+        "actionLabel": "Ver Artículos de Admisión en Centro de Ayuda",
         "instructions": "1. Revisa las fechas del proceso de admisión y carreras disponibles por sede.\n2. Reúne tu Licencia de Enseñanza Media, Cédula de Identidad y datos de tu sostenedor financiero.\n3. Completa tu postulación y firma el contrato de matrícula en línea.",
         "paedisTip": "Si eres postulante en situación de discapacidad, declara tu condición al matricularte para activar el acompañamiento temprano de PAEDIS en tu sede.",
         "intentTags": [
@@ -173,7 +173,7 @@ export const DUOC_CATEGORIES = [
         "description": "Si eres estudiante de Duoc UC y estás considerando realizar un cambio en tu vida estudiantil, como: cambiar de carrera, sede o jornada, aquí encontrarás toda la información necesaria para realizar el proceso de manera clara y eficiente.",
         "intentGoal": "Cambiar de carrera (Admisión Especial Interna), pasar de diurno a vespertino o trasladarme de sede.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32251435844365-Cambio-de-Carrera-Jornada-o-Sede",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/32251435844365-Cambio-de-Carrera-Jornada-o-Sede",
+        "link": "https://experienciavivo.duoc.cl/alumnos",
         "actionLabel": "Solicitar Cambio en Vivo Duoc",
         "instructions": "1. Ingresa al Portal Experiencia Vivo > Solicitudes.\n2. Selecciona \"Cambio de Jornada o Sede\" o postula por \"Admisión Especial Interna\" para cambio de carrera.\n3. Verifica cómo aplica tu beneficio de Gratuidad o beca antes de confirmar el cambio.",
         "paedisTip": "Los estudiantes PAEDIS pueden solicitar cambio de jornada (diurna/vespertina) con prioridad si requieren compatibilizar tratamientos médicos o terapias.",
@@ -272,7 +272,7 @@ export const DUOC_CATEGORIES = [
         "description": "Si has tenido un retiro temporal o definitivo de Duoc UC y deseas retomar tus estudios, esta sección es para ti. Aquí encontrarás toda la información y los pasos que necesitas para realizar tu reintegro o reincorporación de forma clara y sencilla.",
         "intentGoal": "Retomar mis estudios en Duoc UC después de haber congelado, suspendido o abandonado.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32251450605837-Reintegros-y-Reincorporaciones",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/32251450605837-Reintegros-y-Reincorporaciones",
+        "link": "https://experienciavivo.duoc.cl/alumnos",
         "actionLabel": "Gestionar Reintegro en Vivo Duoc",
         "instructions": "1. Verifica los plazos oficiales de postulación al Reintegro antes del inicio del semestre.\n2. Ingresa a Experiencia Vivo o al formulario oficial de Reintegro.\n3. Si tu carrera actualizó su malla o no aparece en el formulario, contacta a tu coordinación académica.",
         "paedisTip": "Al reincorporarte, notifica a tu coordinador/a PAEDIS para reactivar de inmediato tu Ficha de Ajustes Razonables y tutorías.",
@@ -382,8 +382,8 @@ export const DUOC_CATEGORIES = [
         "description": "Aquí encontrarás toda la información que necesitas para comenzar tu vida estudiantil en Duoc UC. Te ayudamos a dar los primeros pasos de manera clara y sencilla. ¡Bienvenido!",
         "intentGoal": "Revisar mi Kit/Correo de Bienvenida y encontrar mi primer horario de clases.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30202289601293-Ingreso",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/30202376543117--D%C3%B3nde-puedo-conseguir-mi-horario-de-clases",
-        "actionLabel": "Ver Mi Horario en Vivo Duoc",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/30202289601293-Ingreso",
+        "actionLabel": "Ver Artículos de Ingreso en Centro de Ayuda",
         "instructions": "1. Revisa tu bandeja de entrada y carpeta de spam para localizar tu Correo de Bienvenida con credenciales.\n2. Una vez activada tu cuenta, ingresa a Experiencia Vivo > Horarios para conocer tus salas y bloques de clases.",
         "paedisTip": "Si necesitas cambio de sala a primer piso o acceso por ascensor, revísalo con anticipación junto al equipo PAEDIS antes del primer día.",
         "intentTags": [
@@ -465,60 +465,6 @@ export const DUOC_CATEGORIES = [
         ]
       },
       {
-        "id": "servicios-digitales-nuevos",
-        "zendeskSectionId": 33730428242189,
-        "title": "Servicios Digitales",
-        "description": "Aquí encontrarás toda la información que necesitas para activar y acceder a las plataformas digitales que apoyarán tu experiencia académica. Desde el acceso a tu cuenta institucional hasta el uso de herramientas para la gestión de tu aprendizaje.",
-        "intentGoal": "Activar mi cuenta institucional @duocuc.cl y conocer las plataformas digitales (AVA, Vivo Duoc).",
-        "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/33730428242189-Servicios-Digitales",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/33730691064973-Activaci%C3%B3n-de-Servicios-Digitales",
-        "actionLabel": "Ver Guía de Activación Digital",
-        "instructions": "1. Activa tu cuenta institucional siguiendo el enlace enviado a tu correo personal al matricularte.\n2. Configura tu contraseña y el segundo factor de autenticación (Microsoft Authenticator).\n3. Explora Experiencia Vivo, AVA Blackboard y tu correo @duocuc.cl.",
-        "paedisTip": "Todas las cuentas @duocuc.cl incluyen licencias de Microsoft 365 con lector inmersivo, dictado por voz y herramientas de lectura accesible.",
-        "intentTags": [
-          "activar cuenta",
-          "plataformas duoc",
-          "cuenta nueva",
-          "activar correo",
-          "servicios digitales inicio"
-        ],
-        "articlesCount": 2,
-        "articles": [
-          {
-            "id": 33730691064973,
-            "title": "Activación de Servicios Digitales",
-            "url": "https://centroayuda.duoc.cl/hc/es-419/articles/33730691064973-Activaci%C3%B3n-de-Servicios-Digitales",
-            "summary": "¡Bienvenido a Duoc UC! Sabemos que comenzar tu vida académica en una nueva institución puede ser un proceso emocionante, pero también desafiante, sobre todo cuando se trata de activación de servicios digitales. Por eso, hemos preparado esta guía amigable para ayudarte a activar tus cuentas que te acompañarán en tu experiencia como estudiante. 1. Revisa tu Correo Personal y Activa tu Cuenta y Contraseña Una vez que te...",
-            "body": "<p>¡Bienvenido a Duoc UC! Sabemos que comenzar tu vida académica en una nueva institución puede ser un proceso emocionante, pero también desafiante, sobre todo cuando se trata de activación de servicios digitales. Por eso, hemos preparado esta guía amigable para ayudarte a activar tus cuentas que te acompañarán en tu experiencia como estudiante.</p>\n\n<h3 id=\"h_01JJAAPZV3A4985BE7XA8V2TR0\">1. Revisa tu Correo Personal y Activa tu Cuenta y Contraseña</h3>\n<p>Una vez que te hayas matriculado en Duoc UC, lo primero que debes hacer es revisar tu correo personal. Allí recibirás un mensaje con tu <strong>Cuenta Duoc UC</strong> y el enlace para activar tu <strong>contraseña</strong>. Sigue estos pasos para completar la activación:</p>\n<ol>\n<li>\n<p><strong>Dirígete al enlace de activación</strong> que aparece en el correo.<br><br></p>\n</li>\n<li>\n<p>En el campo <strong>Contraseña Anterior</strong>, escribe la clave genérica que te entregó Duoc UC. Esta clave consiste en:</p>\n<ul>\n<li>La <strong>inicial</strong> de tu primer apellido.</li>\n<li>El número de tu <strong>RUT</strong>\n</li>\n<li>El guión y el <strong>Dígito Verificador</strong> (todo en <strong>MAYÚSCULAS</strong>)</li>\n</ul>\n<p><span class=\"wysiwyg-color-black50\"><em>Ejemplo: Si tu apellido es Valdez y tu RUT es 21.345.678-9, tu contraseña sería: V21345678-K<br><br></em></span></p>\n</li>\n<li>\n<p><strong>Escribe tu nueva contraseña</strong>. La nueva clave debe cumplir con los siguientes requisitos:</p>\n<ul>\n<li>Al menos 8 caracteres</li>\n<li>Letras <strong>mayúsculas</strong> y <strong>minúsculas</strong>\n</li>\n<li>Al menos un <strong>carácter especial</strong> (como @, #, $, etc.)</li>\n<li>No puede contener características similares a tu contraseña anterior, el año actual ni tu RUT.<br><br>\n</li>\n</ul>\n</li>\n<li>\n<p><strong>Ingresa tus Datos de Contacto</strong> para recuperar tu cuenta. Asegúrate de añadir un correo electrónico y un número de teléfono personal, ya que esta información será útil si necesitas recuperar el acceso a tu cuenta en el futuro.<br><br></p>\n</li>\n<li>\n<p><strong>Tu Cuenta de Usuario</strong>: Para acceder a los portales de Duoc UC, tu cuenta de usuario estará formada por tu <strong>nombre de usuario</strong> seguido de <strong>@duocuc.cl</strong>.</p>\n<p><span class=\"wysiwyg-color-black50\"><em>Ejemplo: Si tu nombre de usuario es miguel.valdez, tu cuenta será: miguel.valdez@duocuc.cl</em></span></p>\n</li>\n</ol>\n<p>Si necesitas más detalles sobre las cuentas y accesos, puedes consultar la página <a href=\"https://www.duoc.cl/alumnos/servicios-digitales/cuentas-y-accesos/\" target=\"_blank\" rel=\"noopener noreferrer\"  >Cuentas y Accesos</a>.</p>\n\n<h3 id=\"h_01JJAAPZV44XM99FE6YCCXMP9J\">2. Ingresa a tu Portal de Alumnos con \"Vivo Duoc\"</h3>\n<p>Ahora que ya tienes tu cuenta activada, te recomendamos que descargues la aplicación <strong>Vivo Duoc</strong>, una herramienta diseñada especialmente para estudiantes como tú. Esta aplicación agrupa varios servicios útiles en una sola plataforma para tu smartphone.</p>\n<p>Con <strong>Vivo Duoc</strong> podrás acceder a lo siguiente:</p>\n<ul>\n<li>\n<strong>AVS (Blackboard)</strong>: La plataforma de aprendizaje en línea.</li>\n<li>\n<strong>Notas</strong>: Consulta tus calificaciones.</li>\n<li>\n<strong>Horario</strong>: Consulta tu horario de clases.</li>\n<li>\n<strong>Información de pagos</strong>: Accede a los detalles sobre tu matrícula y pagos.</li>\n<li>\n<strong>Certificados</strong>: Solicita certificados académicos.</li>\n<li>\n<strong>Asistencias</strong>: Revisa tu asistencia a clases.</li>\n<li>\n<strong>Credencial Virtual</strong>: Ten siempre a mano tu credencial de estudiante.</li>\n</ul>\n\n<h4 id=\"h_01JJAAPZV47DPZ0VYPEJR8379A\">¿Cómo descargar Vivo Duoc?</h4>\n<p>La aplicación <strong>Vivo Duoc</strong> está disponible de forma gratuita para iPhone y Android. Solo debes acceder a tu “Market” o “App Store” desde tu teléfono móvil y buscar <strong>Vivo Duoc</strong> para descargarla.</p>\n<p>Una vez descargada, abre la aplicación e ingresa con tu <strong>nombre de usuario</strong> y <strong>contraseña</strong> (los mismos que usas para los servicios institucionales). Recuerda que la descarga y el uso de la aplicación son completamente gratuitos.</p>\n<p>¡Y listo! Ahora tienes todo lo necesario para comenzar a explorar y aprovechar al máximo los servicios digitales que Duoc UC tiene para ti. Si tienes alguna duda o necesitas ayuda, no dudes en contactarnos. </p>",
-            "externalLinks": [
-              "https://www.duoc.cl/alumnos/servicios-digitales/cuentas-y-accesos/"
-            ]
-          },
-          {
-            "id": 33731062285197,
-            "title": "Explora las Plataformas de Duoc UC",
-            "url": "https://centroayuda.duoc.cl/hc/es-419/articles/33731062285197-Explora-las-Plataformas-de-Duoc-UC",
-            "summary": "Ahora que ya tienes acceso a tus credenciales, es momento de comenzar a explorar las diferentes plataformas digitales que te ayudarán a gestionar tu experiencia académica. A continuación, te presentamos un resumen de las plataformas más importantes a las que podrás acceder, todas ellas diseñadas para facilitarte la vida estudiantil. Correo Institucional Tu correo institucional es una herramienta clave para mantenerte...",
-            "body": "<p>Ahora que ya tienes acceso a tus credenciales, es momento de comenzar a explorar las diferentes plataformas digitales que te ayudarán a gestionar tu experiencia académica. A continuación, te presentamos un resumen de las plataformas más importantes a las que podrás acceder, todas ellas diseñadas para facilitarte la vida estudiantil.</p><h3 id=\"h_01JJAB81X0B6MQ9107TPSXMSCZ\">Correo Institucional</h3><p>Tu correo institucional es una herramienta clave para mantenerte en contacto con tus docentes, coordinadores, directores de carrera y otros miembros de Duoc UC. A través de él, recibirás comunicaciones importantes sobre tu carrera y otras actualizaciones relevantes.</p><p>Para acceder a tu correo institucional, solo necesitas ingresar a tu <strong>Portal de Alumnos Experiencia Vivo Duoc</strong> y pinchar en el botón <strong>Correo</strong>. Desde allí, podrás acceder a la <strong>Bandeja de Entrada</strong> de tu correo institucional, revisar los mensajes que has recibido, escribir nuevos correos o responder a los que te han enviado.</p><p>Recuerda que tu cuenta de usuario es tu nombre de usuario seguido de <strong>@duocuc.cl</strong>.</p><p><span style=\"color: #808080;\"><em>Ejemplo: Si tu nombre de usuario</em> <em>es miguel.valdez, tu correo institucional será: miguel.valdez@duocuc.cl.</em></span></p><p>Para más detalles sobre el correo institucional, consulta la sección <a href=\"https://www.duoc.cl/alumnos/servicios-digitales/correo-institucional/\" target=\"_blank\" rel=\"noopener noreferrer\"  >Correo Institucional.</a></p><h3 id=\"h_01JJAB81X1Q1JGDPHK26WTVZXM\">Ambiente Virtual de Aprendizaje (AVA – Blackboard Ultra)</h3><p>Tu proceso de aprendizaje no se limita a las clases presenciales. El <strong>Ambiente Virtual de Aprendizaje (AVA)</strong> es una plataforma en línea donde podrás acceder a todos los contenidos y actividades de tus asignaturas. Desde aquí podrás ver los materiales de clase, entregar tareas, revisar tus calificaciones, y comunicarte con tus docentes a través de mensajes y recordatorios.</p><p>Para ingresar a AVA, solo debes acceder a tu <strong>Portal de Alumnos Experiencia Vivo Duoc</strong> y hacer clic en el botón <strong>AVA</strong>. Esto te llevará directamente a tu plataforma <strong>Blackboard Ultra</strong>, donde encontrarás todos los detalles sobre tus cursos y más.</p><p><strong>Recuerda que para acceder</strong>, utilizas las mismas credenciales de usuario que usas para acceder a tu correo institucional.</p><p><span style=\"color: #808080;\"><em>Ejemplo: Si tu nombre de usuario es miguel.valdez, tu cuenta para acceder a AVA será: miguel.valdez@duocuc.cl.</em></span></p><p>Más información sobre AVA la encontrarás en la sección <a href=\"https://www.duoc.cl/alumnos/ava-blackboard/\" target=\"_blank\" rel=\"noopener noreferrer\"  >AVA-Blackboard</a>.</p><h3 id=\"h_01JJAB81X1MAQB4QE8TPYSKBY6\">Otras Plataformas Disponibles con tu Cuenta Duoc UC</h3><p>Además del correo institucional y el ambiente de aprendizaje, existen otras plataformas clave a las que puedes acceder usando tus credenciales de Duoc UC. Algunas de ellas incluyen:</p><ol>\n<li>\n<a href=\"https://bibliotecas.duoc.cl/inicio\" target=\"_blank\" rel=\"noopener noreferrer\"  ><strong>Biblioteca</strong></a>: Accede a recursos digitales, bibliografía recomendada, y servicios de préstamo de libros.</li>\n<li>\n<a href=\"https://experienciavivo.duoc.cl/alumnos/finanzas\" target=\"_blank\" rel=\"noopener noreferrer\"  ><strong>Finanzas Alumnos</strong></a>: Consulta tus estados de cuenta, pagos pendientes, y más sobre tu situación financiera.</li>\n<li>\n<a href=\"https://experienciavivo.duoc.cl/alumnos/certificados\" target=\"_blank\" rel=\"noopener noreferrer\"  ><strong>Certificados Alumnos en Línea</strong></a>: Solicita tus certificados académicos en línea de forma rápida y sencilla.</li>\n<li>\n<a href=\"https://experienciavivo.duoc.cl/alumnos/Solicitudes\" target=\"_blank\" rel=\"noopener noreferrer\"  ><strong>Solicitudes en Línea</strong></a>: Realiza solicitudes administrativas como cambios de carrera, constancias, entre otros.</li>\n<li>\n<a href=\"https://experienciavivo.duoc.cl/alumnos/progreso-academico\" target=\"_blank\" rel=\"noopener noreferrer\"  ><strong>Progreso Académico</strong></a>: Revisa tu progreso académico, materias aprobadas y pendientes por cursar.</li>\n<li>\n<a href=\"https://inscripciones.duoc.cl/IA/\" target=\"_blank\" rel=\"noopener noreferrer\"  ><strong>Inscripción de Asignaturas</strong></a>: Inscribe tus asignaturas para cada semestre de acuerdo con el plan de estudios.</li>\n<li>\n<a href=\"https://inscripciones.duoc.cl/TAV/\" target=\"_blank\" rel=\"noopener noreferrer\"  ><strong>Temporada Académica de Verano (TAV)</strong></a>: Accede a la información sobre cursos y asignaturas ofrecidas durante el verano.</li>\n<li>\n<a href=\"https://portafolio.duoc.cl/\" target=\"_blank\" rel=\"noopener noreferrer\"  ><strong>Portafolio de Título</strong></a>: Gestiona los documentos relacionados con tu proceso de titulación.</li>\n<li>\n<a href=\"http://www.duoc.cl/practica\" target=\"_blank\" rel=\"noopener noreferrer\"  ><strong>Portal de Prácticas</strong></a>: Encuentra oportunidades de prácticas profesionales y gestiona tu proceso de prácticas.</li>\n<li>\n<a href=\"https://seiduoc.integridadcorporativa.cl/\" target=\"_blank\" rel=\"noopener noreferrer\"  ><strong>Plataforma de Denuncias</strong></a>: Realiza denuncias sobre situaciones que requieran atención institucional.</li>\n<li>\n<a href=\"https://centroayuda.duoc.cl/\" target=\"_blank\" rel=\"noopener noreferrer\"  ><strong>Centro de Ayuda</strong></a>: Un espacio donde puedes generar solicitudes de soporte y recibir asistencia sobre problemas técnicos o académicos.</li>\n</ol><p>Estas plataformas están disponibles para ti de manera continua, lo que te permite gestionar de manera autónoma y eficiente tu vida académica. Todas son accesibles con las credenciales que ya has activado.</p>",
-            "externalLinks": [
-              "https://www.duoc.cl/alumnos/servicios-digitales/correo-institucional/",
-              "https://www.duoc.cl/alumnos/ava-blackboard/",
-              "https://bibliotecas.duoc.cl/inicio",
-              "https://experienciavivo.duoc.cl/alumnos/finanzas",
-              "https://experienciavivo.duoc.cl/alumnos/certificados",
-              "https://experienciavivo.duoc.cl/alumnos/Solicitudes",
-              "https://experienciavivo.duoc.cl/alumnos/progreso-academico",
-              "https://inscripciones.duoc.cl/IA/",
-              "https://inscripciones.duoc.cl/TAV/",
-              "https://portafolio.duoc.cl/",
-              "http://www.duoc.cl/practica",
-              "https://seiduoc.integridadcorporativa.cl/",
-              "https://centroayuda.duoc.cl/"
-            ]
-          }
-        ]
-      },
-      {
         "id": "semestre-cero",
         "zendeskSectionId": 30174262169357,
         "title": "Semestre Cero",
@@ -575,8 +521,8 @@ export const DUOC_CATEGORIES = [
         "description": "Esta sección está pensada para los estudiantes que quieren sacar su pase escolar por primera vez. Aquí encontrarás todo lo que necesitas saber para obtenerlo fácilmente.",
         "intentGoal": "Obtener mi Pase Escolar (TNE) por primera vez y tomarme la fotografía.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30209368710925-TNE-Primera-Vez",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/30209661545997--C%C3%B3mo-es-el-proceso-de-solicitud-de-la-TNE",
-        "actionLabel": "Ir al Portal Oficial TNE Junaeb",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/30209368710925-TNE-Primera-Vez",
+        "actionLabel": "Ver Artículos de TNE en Centro de Ayuda",
         "instructions": "1. Tómate la fotografía oficial en el capturador online de Junaeb o en los módulos presenciales de tu sede.\n2. Verifica que Duoc UC haya informado tu calidad de alumno regular de primer año.\n3. Haz seguimiento del estado de impresión y entrega de tu tarjeta.",
         "paedisTip": "Los módulos de captura fotográfica en sede cuentan con atención preferencial para estudiantes en situación de discapacidad.",
         "intentTags": [
@@ -623,8 +569,8 @@ export const DUOC_CATEGORIES = [
         "description": "Interrumpir el semestre o ejercer retracto/renuncia siendo estudiante de primer año.",
         "intentGoal": "Interrumpir el semestre o ejercer retracto/renuncia siendo estudiante de primer año.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30224494352525-Interrupci%C3%B3n-del-Semestre",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/30226515469837--Qu%C3%A9-es-la-renuncia-y-c%C3%B3mo-puedo-solicitarla",
-        "actionLabel": "Solicitar Retiro o Renuncia",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/30224494352525-Interrupci%C3%B3n-del-Semestre",
+        "actionLabel": "Ver Artículos de Interrupción en Centro de Ayuda",
         "instructions": "1. Revisa los plazos legales de retracto o renuncia temprana en el calendario académico.\n2. Ingresa tu solicitud formal en Experiencia Vivo > Solicitudes o acude a Financiamiento en tu sede.",
         "paedisTip": "Antes de desertar por barreras académicas o de salud, conversa con el equipo PAEDIS o Bienestar para evaluar ajustes o suspensión temporal.",
         "intentTags": [
@@ -877,9 +823,9 @@ export const DUOC_CATEGORIES = [
         "description": "Guía paso a paso basada en el tutorial oficial de Duoc UC para realizar tu Toma de Ramos o Modificación de Asignaturas en SICOL, con acceso directo al portal real y al simulador interactivo de Nexo360.",
         "intentGoal": "Inscribir o modificar mis asignaturas (Toma de Ramos), revisar mi ventana horaria o practicar en el simulador.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30498564570381-Inscripci%C3%B3n-de-Asignaturas",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/38053897518477-Preguntas-Frecuentes-Inscripci%C3%B3n-de-Asignaturas",
-        "actionLabel": "Ir a Toma de Ramos Oficial",
-        "instructions": "1. Ingresa al portal oficial (portalinsc.duoc.cl), verifica tu nombre, RUT, período, carrera y créditos acumulados, y presiona «Haz Click Para Continuar >>».\n2. En el listado de asignaturas disponibles, haz clic en el ícono de selección de sección de cada ramo para desplegar «* Seleccione una Sección para su Asignatura» y escoge tu sección según horario, jornada y sala.\n3. Revisa tus bloques en la pestaña «Horario» (sin topes) y confirma tus ramos agregados en «Cursos seleccionados». En período de Modificación de Asignaturas podrás eliminar o cambiar secciones ya inscritas.\n4. Presiona «Siguiente >» para verificar tu «Malla Alumno» y el estado general de tu horario.\n5. Haz clic en «Inscribir» y confirma en el cuadro «Información» presionando «Aceptar» (recuerda que tras aceptar no podrás modificar hasta el período oficial de modificación).\n6. Al mostrarse «Se ha realizado la Inscripción de asignaturas.», pulsa «Ver Horario» para revisar o imprimir tu Boletín de Carga Académica. Utiliza los botones inferiores para ir directo a Toma de Ramos Oficial o practicar ambos modos en el Simulador.",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/30498564570381-Inscripci%C3%B3n-de-Asignaturas",
+        "actionLabel": "Ver Artículos de Inscripción en Centro de Ayuda",
+        "instructions": "1. Ingresa a Experiencia Vivo (experienciavivo.duoc.cl/alumnos → Menú lateral → Inscripción de Asignaturas), verifica tu nombre, RUT, período, carrera y créditos acumulados, y presiona «Haz Click Para Continuar >>».\n2. En el listado de asignaturas disponibles, haz clic en el ícono de selección de sección de cada ramo para desplegar «* Seleccione una Sección para su Asignatura» y escoge tu sección según horario, jornada y sala.\n3. Revisa tus bloques en la pestaña «Horario» (sin topes) y confirma tus ramos agregados en «Cursos seleccionados». En período de Modificación de Asignaturas podrás eliminar o cambiar secciones ya inscritas.\n4. Presiona «Siguiente >» para verificar tu «Malla Alumno» y el estado general de tu horario.\n5. Haz clic en «Inscribir» y confirma en el cuadro «Información» presionando «Aceptar» (recuerda que tras aceptar no podrás modificar hasta el período oficial de modificación).\n6. Al mostrarse «Se ha realizado la Inscripción de asignaturas.», pulsa «Ver Horario» para revisar o imprimir tu Boletín de Carga Académica. Utiliza los botones inferiores para ir directo a Toma de Ramos Oficial o practicar ambos modos en el Simulador.",
         "paedisTip": "Los estudiantes adscritos a PAEDIS pueden gestionar apoyo en la toma de ramos cuando requieren horarios compatibles con terapias médicas o transporte accesible.",
         "intentTags": [
           "toma de ramos",
@@ -953,8 +899,8 @@ export const DUOC_CATEGORIES = [
         "description": "Aquí encontrarás toda la información sobre los requisitos de asistencia, qué hacer si te ausentaste a alguna evaluación y los pasos a seguir si reprobaste por inasistencia.",
         "intentGoal": "Justificar una inasistencia a prueba/examen, revisar mi porcentaje (mínimo 70%) o apelar Reprobación por Inasistencia (RI).",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32252809336717-Asistencias-e-inasistencias",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/30503605299213--C%C3%B3mo-puedo-justificar-inasistencias-a-evaluaciones",
-        "actionLabel": "Revisar Asistencia y Justificar en Vivo Duoc",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/32252809336717-Asistencias-e-inasistencias",
+        "actionLabel": "Ver Artículos de Asistencias en Centro de Ayuda",
         "instructions": "1. El porcentaje mínimo de asistencia para aprobar en Duoc UC es de 70%.\n2. Si faltaste a una evaluación por motivos médicos o fuerza mayor, presenta tu justificativo en un plazo máximo de 5 días hábiles desde la evaluación.\n3. Si estás en riesgo de Reprobación por Inasistencia (RI) por salud o trabajo, o crees que tu RI es un error, ingresa una solicitud en Experiencia Vivo > Solicitudes adjuntando tus respaldos.",
         "paedisTip": "Si tienes una condición de salud crónica o discapacidad acreditada en PAEDIS que afecte tu asistencia, coordina oportunamente tus respaldos médicos con tu jefatura de carrera y PAEDIS.",
         "intentTags": [
@@ -1038,8 +984,8 @@ export const DUOC_CATEGORIES = [
         "description": "Aquí encontrarás toda la información que necesitas para solicitar ayudas financieras, desde la gratuidad hasta el CAE. Te explicamos los requisitos y el proceso de manera clara y sencilla, para que puedas aprovechar las opciones disponibles.",
         "intentGoal": "Postular o mantener la Gratuidad, Crédito CAE y becas de financiamiento.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32253954109837-Cr%C3%A9ditos-y-Becas",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/30565508314509--Qu%C3%A9-es-el-CAE-y-c%C3%B3mo-puedo-solicitarlo",
-        "actionLabel": "Revisar Beneficios en Vivo Duoc",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/32253954109837-Cr%C3%A9ditos-y-Becas",
+        "actionLabel": "Ver Artículos de Créditos y Becas en Centro de Ayuda",
         "instructions": "1. Postula al FUAS dentro de los plazos oficiales del Mineduc para acceder a Gratuidad, becas estatales o CAE.\n2. Revisa el estado de asignación de tu beneficio en los portales oficiales (Resultados Beneficios Estudiantiles / Ingresa.cl) y en Finanzas de Vivo Duoc.",
         "paedisTip": "Recuerda que Mineduc dispone de cupos especiales de Becas de Discapacidad; consulta en Financiamiento de tu sede cómo complementarlas.",
         "intentTags": [
@@ -1133,8 +1079,8 @@ export const DUOC_CATEGORIES = [
         "description": "Aquí encontrarás toda la información sobre tus calificaciones y exámenes, desde cómo dejar una asignatura con Nota Pendiente hasta cómo solicitar nuevas fechas para rendir exámenes.",
         "intentGoal": "Consultar mis calificaciones, fechas de exámenes finales, recalendarizar un examen o pedir Nota Pendiente.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32253086608525-Notas-y-Ex%C3%A1menes",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/30535739956749--Qu%C3%A9-es-una-Nota-Pendiente",
-        "actionLabel": "Ver Mis Notas en Vivo Duoc",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/32253086608525-Notas-y-Ex%C3%A1menes",
+        "actionLabel": "Ver Artículos de Notas y Exámenes en Centro de Ayuda",
         "instructions": "1. Revisa tus notas parciales y promedio de presentación en Experiencia Vivo > Notas.\n2. Los docentes cuentan con el plazo reglamentario para publicar tus calificaciones en el sistema.\n3. Si por razones médicas graves no puedes terminar el semestre o rendir un examen en su fecha, solicita \"Nota Pendiente\" o una nueva fecha de examen con respaldo documentado.",
         "paedisTip": "En cada evaluación parcial y examen transversal tienes derecho a que se apliquen tus Ajustes Razonables PAEDIS (ej. tiempo adicional, lector de pantalla o adecuación de formato).",
         "intentTags": [
@@ -1308,8 +1254,8 @@ export const DUOC_CATEGORIES = [
         "description": "Aquí encontrarás toda la información sobre la última etapa de tu vida académica, incluyendo los procesos para la realización de exámenes o cómo hacer solicitudes de convalidación.",
         "intentGoal": "Conocer las horas de práctica, validar mi empresa/centro de práctica, convalidar trabajo o descargar el seguro.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30560219943181-Pr%C3%A1cticas",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/30561303734797--Puedo-realizar-la-Pr%C3%A1ctica-si-est%C3%A1-como-Nota-Pendiente",
-        "actionLabel": "Gestionar Práctica en Vivo Duoc",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/30560219943181-Pr%C3%A1cticas",
+        "actionLabel": "Ver Artículos de Prácticas en Centro de Ayuda",
         "instructions": "1. Revisa en tu malla cuántas horas exige tu Práctica Laboral o Profesional.\n2. Inscribe y valida los datos de tu Centro de Práctica antes de comenzar.\n3. Descarga el Certificado de Seguro de Accidentes para entregarlo a la empresa, o solicita Convalidación de Práctica si ya trabajas en el área.",
         "paedisTip": "El Programa de Acompañamiento Laboral y PAEDIS asesoran en prácticas inclusivas y ajustes en el puesto de trabajo (Ley de Inclusión Laboral N° 21.015).",
         "intentTags": [
@@ -1475,42 +1421,6 @@ export const DUOC_CATEGORIES = [
         ]
       },
       {
-        "id": "cambio-carrera-sede-estudiantes",
-        "zendeskSectionId": 30307549420045,
-        "title": "Cambio de Carrera o Sede 🔁",
-        "description": "Aquí encontrarás toda la información que necesitas para solicitar un cambio de carrera o sede. Te explicamos los requisitos, los pasos a seguir y todo lo que debes saber para hacer el proceso de manera sencilla y sin complicaciones.",
-        "intentGoal": "Resolver dudas sobre toma de ramos y pago de matrícula mientras espero respuesta de Cambio de Carrera o Sede.",
-        "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30307549420045-Cambio-de-Carrera-o-Sede",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/32251820558221-Admisi%C3%B3n-Especial-Interna-cambio-de-carrera",
-        "actionLabel": "Ver Estado de Solicitud en Vivo Duoc",
-        "instructions": "1. Revisa si debes inscribir asignaturas mientras se resuelve tu postulación de Admisión Especial.\n2. Verifica cómo opera la exención de pago de matrícula si cuentas con Gratuidad vigente.",
-        "paedisTip": "Si te cambias de sede, tu expediente PAEDIS se transfiere internamente al equipo de inclusión de la nueva sede.",
-        "intentTags": [
-          "admision especial pendiente",
-          "cambio de sede gratuidad",
-          "cambio de carrera"
-        ],
-        "articlesCount": 2,
-        "articles": [
-          {
-            "id": 30308979503117,
-            "title": "Aún no responden mi Admisión Especial, ¿Debo tomar asignaturas?",
-            "url": "https://centroayuda.duoc.cl/hc/es-419/articles/30308979503117-A%C3%BAn-no-responden-mi-Admisi%C3%B3n-Especial-Debo-tomar-asignaturas",
-            "summary": "Si tu postulación para la Admisión Especial está pendiente de respuesta por parte de la sede, te recomendamos que esperes a recibir una respuesta antes de inscribir nuevas asignaturas. Mientras tanto, si tienes alguna duda o necesitas más información sobre tu caso, puedes hablar con tu Coordinador de Carrera .",
-            "body": "<p>Si tu postulación para la <strong>Admisión Especial</strong> está pendiente de respuesta por parte de la sede, te recomendamos que <strong>esperes a recibir</strong> una respuesta antes de inscribir nuevas asignaturas. Mientras tanto, <strong>si tienes alguna duda</strong> o necesitas más información sobre tu caso, puedes hablar con tu <strong>Coordinador de Carrera</strong>.</p>",
-            "externalLinks": []
-          },
-          {
-            "id": 30338529409805,
-            "title": "¿Debo pagar mi matrícula si tengo gratuidad?",
-            "url": "https://centroayuda.duoc.cl/hc/es-419/articles/30338529409805--Debo-pagar-mi-matr%C3%ADcula-si-tengo-gratuidad",
-            "summary": "Si estás ingresando a Duoc UC a través de Admisión Especial , es importante que estés muy atento a la respuesta de tu postulación . Esta respuesta te proporcionará todos los detalles sobre los pasos a seguir para completar tu proceso de matrícula 📋. Asegúrate de revisar cuidadosamente toda la información que te envíen, ya que te indicarán cómo proceder y qué necesitas hacer para finalizar tu inscripción exitosamente...",
-            "body": "<p>Si estás ingresando a Duoc UC a través de <strong>Admisión Especial</strong>, es importante que estés muy atento a la <strong>respuesta de tu postulación</strong>. Esta respuesta te proporcionará todos los detalles sobre los <strong>pasos a seguir</strong> para completar tu proceso de matrícula 📋.</p>\n<p>Asegúrate de revisar cuidadosamente toda la información que te envíen, ya que te indicarán cómo proceder y qué necesitas hacer para finalizar tu inscripción exitosamente.</p>\n<p>Para más información sobre tu beneficio puedes asesorarte con el equipo de Financiamiento de tu sede.</p>\n<p><!-- notionvc: 0aab4749-a624-4246-b4b4-aae21c0dd463 --></p>",
-            "externalLinks": []
-          }
-        ]
-      },
-      {
         "id": "duoc-laboral",
         "zendeskSectionId": 30561342601101,
         "title": "Duoc Laboral 👩🏻‍💻",
@@ -1579,8 +1489,8 @@ export const DUOC_CATEGORIES = [
         "description": "Si por alguna razón necesitas interrumpir tus estudios, aquí te brindamos toda la información que necesitas para hacerlo de manera clara y sencilla. Te explicamos los requisitos, los pasos a seguir y el proceso de solicitud para que puedas tomar decisiones informadas.",
         "intentGoal": "Solicitar la Renuncia definitiva a mi carrera o entender qué es la Caducidad de alumno regular.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30336842601869-Renuncia",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/30226515469837--Qu%C3%A9-es-la-renuncia-y-c%C3%B3mo-puedo-solicitarla",
-        "actionLabel": "Gestionar en Portal de Solicitudes",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/30336842601869-Renuncia",
+        "actionLabel": "Ver Artículos de Renuncia en Centro de Ayuda",
         "instructions": "1. Revisa las implicancias académicas y financieras de la Renuncia antes de ingresarla.\n2. Si perdiste la calidad de alumno regular por Caducidad (abandono sin trámite formal), revisa el procedimiento de reincorporación.",
         "paedisTip": "Si estás pensando en renunciar por dificultades de accesibilidad o salud, solicita antes una entrevista de orientación con PAEDIS; existen alternativas como la Suspensión Académica.",
         "intentTags": [
@@ -1619,8 +1529,8 @@ export const DUOC_CATEGORIES = [
         "description": "Aquí encontrarás toda la información que necesitas para suspender tus estudios de manera temporal. Te explicamos los requisitos y los pasos a seguir para que el proceso sea fácil y claro.",
         "intentGoal": "Congelar o suspender temporalmente mi semestre o año académico conservando mi cupo.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30338643009165-Suspensi%C3%B3n-Acad%C3%A9mica",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/30337233746317--Qu%C3%A9-es-la-Suspensi%C3%B3n-Acad%C3%A9mica-y-c%C3%B3mo-solicitarla",
-        "actionLabel": "Solicitar Suspensión en Vivo Duoc",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/30338643009165-Suspensi%C3%B3n-Acad%C3%A9mica",
+        "actionLabel": "Ver Artículos de Suspensión en Centro de Ayuda",
         "instructions": "1. Ingresa a Experiencia Vivo > Solicitudes > Suspensión Académica dentro de los plazos del Calendario Académico.\n2. Adjunta la documentación de respaldo y revisa cómo se gestiona la suspensión de tus beneficios estudiantiles (Gratuidad/Becas/CAE).",
         "paedisTip": "Recuerda que si tienes Gratuidad o becas Mineduc, debes tramitar también la suspensión del beneficio para no perder meses de cobertura.",
         "intentTags": [
@@ -1667,8 +1577,8 @@ export const DUOC_CATEGORIES = [
         "description": "Aquí encontrarás información sobre los derechos y medidas de flexibilidad académica establecidos por la Ley N.° 21.790 para estudiantes cuidadores. Conoce quiénes pueden acreditarse, qué documentación necesitas, cómo solicitar la acreditación y cómo acceder a las medidas que correspondan.",
         "intentGoal": "Acreditarme como Estudiante Cuidador/a (Ley N° 21.790) y acceder a medidas de flexibilidad académica.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/44620494835597-Apoyo-a-estudiantes-cuidadores",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/44621145254669-Ley-N-21-790-Apoyo-para-estudiantes-cuidadores",
-        "actionLabel": "Acreditar Condición de Cuidador en Vivo Duoc",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/44620494835597-Apoyo-a-estudiantes-cuidadores",
+        "actionLabel": "Ver Artículos de Apoyo Cuidadores en Centro de Ayuda",
         "instructions": "1. Revisa el alcance de la Ley N° 21.790 que protege a estudiantes que ejercen labores de cuidado de personas con discapacidad, dependencia severa o niños/as.\n2. Presenta tu credencial o certificado de persona cuidadora del Registro Social de Hogares.\n3. Conoce y activa tus medidas de flexibilidad académica (justificación de asistencia, reprogramación de evaluaciones y prioridad en toma de ramos).",
         "paedisTip": "La Ley N° 21.790 garantiza que ningún estudiante cuidador acreditado sea perjudicado académicamente por asistir a urgencias o controles de la persona a su cuidado.",
         "intentTags": [
@@ -1888,7 +1798,7 @@ export const DUOC_CATEGORIES = [
         "description": "Aquí encontrarás toda la información que necesitas sobre los pagos de tu matrícula, incluyendo los métodos disponibles y los pasos a seguir si cuentas con algún tipo de financiamiento.",
         "intentGoal": "Pagar mi matrícula o mensualidad, conocer medios de pago o saber si debo pagar teniendo Gratuidad o CAE.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32254690156429-Matr%C3%ADcula-y-Arancel",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/32254690156429-Matr%C3%ADcula-y-Arancel",
+        "link": "https://experienciavivo.duoc.cl/alumnos/finanzas",
         "actionLabel": "Ir al Portal de Finanzas y Pagos",
         "instructions": "1. Revisa las fechas de vencimiento de matrícula y arancel mensual en Experiencia Vivo > Finanzas.\n2. Si tienes Gratuidad asignada, estás exento de pago de matrícula y arancel durante la duración formal de la carrera.\n3. Si tienes CAE, revisa los plazos y el copago o pago de matrícula según corresponda.",
         "paedisTip": "El portal de Finanzas permite pagar en línea sin necesidad de hacer filas presenciales en caja.",
@@ -1955,7 +1865,7 @@ export const DUOC_CATEGORIES = [
         "description": "En esta sección te proporcionamos toda la información que necesitas para gestionar tus deudas de manera sencilla. Desde cómo repactar tus deudas hasta los diferentes métodos de pago disponibles, te explicamos todo lo que debes saber para que puedas tomar el control de tu situación financiera.",
         "intentGoal": "Repactar una deuda atrasada o solucionar problemas al firmar mi Contrato de Deuda.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32254699120397-Deudas",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/32254699120397-Deudas",
+        "link": "https://experienciavivo.duoc.cl/alumnos/finanzas",
         "actionLabel": "Gestionar Deudas y Repactación",
         "instructions": "1. Si mantienes cuotas morosas, consulta las opciones de Repactación disponibles en el portal de Finanzas.\n2. Incluso si no recibiste notificación previa, puedes consultar si cumples condiciones para reprogramar.\n3. Si el sistema arroja error al firmar el Contrato de Deuda, revisa la guía paso a paso de solución.",
         "paedisTip": "Regularizar o repactar a tiempo evita bloqueos administrativos en el periodo de inscripción de asignaturas.",
@@ -2023,8 +1933,8 @@ export const DUOC_CATEGORIES = [
         "description": "Aquí encontrarás información o ayuda para gestionar tus cuentas y accesos, tu correo institucional y la conexión a la red de Duoc UC.",
         "intentGoal": "Resolver problemas de ingreso a AVA Blackboard, conectarme al WiFi de la sede o usar mi correo @duocuc.cl.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/31266022889997-Cuentas-accesos-y-correo",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/31266236046477--C%C3%B3mo-puedo-gestionar-mi-cuenta-y-accesos-en-Duoc-UC",
-        "actionLabel": "Acceder a AVA / Correo Institucional",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/31266022889997-Cuentas-accesos-y-correo",
+        "actionLabel": "Ver Artículos de Cuentas y Accesos en Centro de Ayuda",
         "instructions": "1. Para ingresar a AVA Blackboard y a tu Correo Institucional, utiliza siempre tu usuario completo (@duocuc.cl).\n2. Si el WiFi de la sede no conecta en tu notebook o celular, sigue el Checklist WiFi oficial configurando la seguridad de red.",
         "paedisTip": "Si tienes problemas técnicos persistentes, puedes abrir un Ticket directamente en la pestaña \"Tickets Servicios Digitales\" de Nexo360.",
         "intentTags": [
@@ -2196,7 +2106,7 @@ export const DUOC_CATEGORIES = [
         "description": "Aquí encontrarás cómo acceder y sacarle provecho a las plataformas y herramientas digitales que Duoc UC pone a tu disposición para estudiar.",
         "intentGoal": "Descargar Microsoft 365 gratis (Word, Excel, Teams) o solucionar cuando la App Vivo no muestra mis datos.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/31266025601293-Plataformas-y-herramientas-digitales",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/categories/31265973977357-Servicios-Digitales",
+        "link": "https://www.office.com",
         "actionLabel": "Abrir Portal Microsoft 365 Gratis",
         "instructions": "1. Inicia sesión en office.com con tu correo @duocuc.cl para descargar gratis Word, Excel, PowerPoint, OneNote y Microsoft Teams.\n2. Si la App Vivo Duoc no muestra tus horarios o notas, sigue el tutorial oficial de sincronización y limpieza de caché.",
         "paedisTip": "Microsoft 365 incluye de forma nativa el Lector Inmersivo (Immersive Reader) ideal para dislexia, baja visión y lectura en voz alta.",
@@ -2252,8 +2162,8 @@ export const DUOC_CATEGORIES = [
         "description": "Aquí encontrarás el software profesional disponible para tu carrera a través de los convenios de Duoc UC, como Adobe, Autodesk y Azure, con los pasos para acceder a cada uno.",
         "intentGoal": "Activar licencias gratuitas para mi carrera: Microsoft Azure Dev Tools, Adobe Creative Cloud, Suite Autodesk o Toon Boom.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/31266044583181-Convenios-y-software-para-tu-carrera",
-        "link": "https://centroayuda.duoc.cl/hc/es-419/articles/31266713854221-Convenio-Suite-Autodesk-Duoc-UC-Herramientas-para-dise%C3%B1ar-tu-futuro",
-        "actionLabel": "Acceder a Licencias Azure / Software",
+        "link": "https://centroayuda.duoc.cl/hc/es-419/sections/31266044583181-Convenios-y-software-para-tu-carrera",
+        "actionLabel": "Ver Artículos de Convenios Software en Centro de Ayuda",
         "instructions": "1. Como estudiante de Informática tienes acceso gratuito a Microsoft Azure Dev Tools for Teaching (software profesional, servidores y recursos cloud).\n2. Según las asignaturas que curses, también dispones de licencias educativas de Adobe, Autodesk y Toon Boom Harmony.",
         "paedisTip": "Aprovecha Azure Dev Tools para descargar herramientas de desarrollo oficiales en tu computador personal sin costo.",
         "intentTags": [

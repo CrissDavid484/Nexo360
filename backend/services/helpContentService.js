@@ -63,6 +63,7 @@ function formatStepsToText(steps) {
 
 const HC_BASE_ROOT = 'https://centroayuda.duoc.cl/hc/es-419';
 const HC_BASE = `${HC_BASE_ROOT}/categories`;
+const RETIRED_PROCEDURE_IDS = ['servicios-digitales-nuevos', 'cambio-carrera-sede-estudiantes'];
 
 const CATEGORY_DEFINITIONS = [
   ['admision-matricula', 'Admisión y Matrícula', 'Descubre toda la información sobre las diversas opciones de admisión en Duoc UC, incluyendo el proceso de admisión para nuevos estudiantes, el ingreso para quienes provienen de otras instituciones, los cambios de carrera para estudiantes actuales o los procesos de reintegros y reincorporaciones a Duoc UC.', 'GraduationCap', '30141678666125-Admisi%C3%B3n-y-Matr%C3%ADcula'],
@@ -179,6 +180,47 @@ class HelpContentService {
         error: 'DATABASE_UNAVAILABLE',
         failedProcedures: [],
       };
+    }
+
+    // Cuando se usa semilla maestra en MongoDB real con datos previos, limpiar retirados v1 publicados y alinear URLs/alias v1 sin tocar ediciones humanas
+    if (
+      isDbReady &&
+      mongoose.connection?.db &&
+      Array.isArray(MASTER_SEED_DATA) &&
+      MASTER_SEED_DATA.length > 0
+    ) {
+      const seedById = new Map(MASTER_SEED_DATA.map((d) => [d.procedureId, d]));
+      await HelpProcedure.deleteMany({
+        procedureId: { $in: RETIRED_PROCEDURE_IDS },
+        status: 'published',
+        version: 1,
+      });
+
+      const currentV1Docs = await HelpProcedure.find(
+        { procedureId: { $in: Array.from(seedById.keys()) }, version: 1 },
+        { procedureId: 1, officialUrl: 1, helpCenterSectionUrl: 1, aliases: 1 }
+      ).lean();
+
+      for (const existing of currentV1Docs) {
+        const seedDoc = seedById.get(existing.procedureId);
+        if (!seedDoc) continue;
+        const updates = {};
+        if (seedDoc.officialUrl && existing.officialUrl !== seedDoc.officialUrl) {
+          updates.officialUrl = seedDoc.officialUrl;
+        }
+        if (seedDoc.helpCenterSectionUrl && existing.helpCenterSectionUrl !== seedDoc.helpCenterSectionUrl) {
+          updates.helpCenterSectionUrl = seedDoc.helpCenterSectionUrl;
+        }
+        const seedAliases = Array.isArray(seedDoc.aliases) ? seedDoc.aliases : [];
+        const currAliases = Array.isArray(existing.aliases) ? existing.aliases : [];
+        const mergedAliases = Array.from(new Set([...currAliases, ...seedAliases]));
+        if (mergedAliases.length > currAliases.length) {
+          updates.aliases = mergedAliases;
+        }
+        if (Object.keys(updates).length > 0) {
+          await HelpProcedure.updateOne({ procedureId: { $eq: existing.procedureId } }, { $set: updates });
+        }
+      }
     }
 
     // Solo omitir si ya existe el catálogo completo sembrado y sin fallos previos;

@@ -595,32 +595,37 @@ export const DashboardPage = () => {
                 {/* Banner de Intencionalidad Específica: Toma de Ramos Oficial Duoc UC */}
                 {searchAnalysis.isTomaRamosIntent && (
                   <IntentPortalBanner
-                    tag="Portal Oficial Directo — SICOL WebDynpro"
+                    tag="Portal Oficial — Experiencia Vivo Duoc UC"
                     title="Inscripción de Asignaturas (Toma de Ramos)"
-                    description="Accede directamente a la plataforma oficial de Duoc UC - Sede Alameda para inscribir tus asignaturas, revisar secciones y confirmar tu carga horaria del semestre."
+                    description="Accede a Experiencia Vivo de Duoc UC - Sede Alameda para inscribir tus asignaturas, revisar secciones y confirmar tu carga horaria del semestre."
                     getVoiceProps={getVoiceProps}
                   >
-                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                      <a
-                        href="https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi#"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Abrir Portal Oficial de Inscripción de Asignaturas (Toma de Ramos) (nueva pestaña)"
-                        {...getVoiceProps('Ir a Toma de Ramos Oficial')}
-                        className="min-h-[44px] px-5 py-2.5 bg-brand-navy hover:bg-brand-navyDark text-white font-medium text-xs sm:text-sm rounded-xl inline-flex items-center gap-2 shadow-xs transition-transform active:scale-95"
-                      >
-                        <span>Ir a Toma de Ramos Oficial</span>
-                        <span className="sr-only"> (abre en nueva pestaña)</span>
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => handleTabChange('toma-ramos')}
-                        {...getVoiceProps('Practicar en Simulador de Toma de Ramos')}
-                        className="min-h-[44px] px-4 py-2.5 bg-brand-gold hover:bg-amber-400 text-slate-950 font-medium text-xs sm:text-sm rounded-xl inline-flex items-center gap-2 shadow-xs transition-transform active:scale-95"
-                      >
-                        <Package className="w-4 h-4 text-slate-950" aria-hidden="true" />
-                        <span>Practicar en Simulador</span>
-                      </button>
+                    <div className="flex flex-col items-start lg:items-end gap-2 shrink-0">
+                      <p className="text-xs font-medium text-brand-navy bg-sky-50 border border-sky-200 rounded-lg px-3 py-1.5">
+                        Ruta: Inicia sesión → Menú lateral → Inscripción de Asignaturas
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <a
+                          href="https://experienciavivo.duoc.cl/alumnos"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Abrir Experiencia Vivo para Inscripción de Asignaturas (nueva pestaña)"
+                          {...getVoiceProps('Ir a Toma de Ramos Oficial en Experiencia Vivo')}
+                          className="min-h-[44px] px-5 py-2.5 bg-brand-navy hover:bg-brand-navyDark text-white font-medium text-xs sm:text-sm rounded-xl inline-flex items-center gap-2 shadow-xs transition-transform active:scale-95"
+                        >
+                          <span>Ir a Toma de Ramos Oficial</span>
+                          <span className="sr-only"> (abre en nueva pestaña)</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleTabChange('toma-ramos')}
+                          {...getVoiceProps('Practicar en Simulador de Toma de Ramos')}
+                          className="min-h-[44px] px-4 py-2.5 bg-brand-gold hover:bg-amber-400 text-slate-950 font-medium text-xs sm:text-sm rounded-xl inline-flex items-center gap-2 shadow-xs transition-transform active:scale-95"
+                        >
+                          <Package className="w-4 h-4 text-slate-950" aria-hidden="true" />
+                          <span>Practicar en Simulador</span>
+                        </button>
+                      </div>
                     </div>
                   </IntentPortalBanner>
                 )}

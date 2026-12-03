@@ -114,10 +114,26 @@ describe('Fase 6: Integridad Referencial de Identificadores, Categorías y Acces
     }
   });
 
-  test('4. Identificadores únicos y normalizados en los 45 Submódulos del Centro de Ayuda (77 totales unificados)', () => {
-    assert.equal(masterSeed.length, 77, 'El catálogo unificado maestro debe contener 77 trámites');
+  test('4. Identificadores únicos y normalizados en los 43 Submódulos canónicos del Centro de Ayuda', async () => {
+    assert.equal(masterSeed.length, 43, 'El catálogo unificado maestro debe contener exactamente 43 trámites canónicos');
     const helpCenterProcedures = masterSeed.filter((p) => p.helpCenterSectionUrl || (p.articles && p.articles.length > 0));
-    assert.equal(helpCenterProcedures.length, 45, 'Deben existir exactamente 45 submódulos originales del Centro de Ayuda');
+    assert.equal(helpCenterProcedures.length, 43, 'Deben existir exactamente 43 submódulos canónicos del Centro de Ayuda');
+
+    const aliasExpectations = [
+      ['cambio-institucion', 'cambio-otra-institucion'],
+      ['diplomas', 'diploma-ceremonia-titulos'],
+      ['ceremonias', 'diploma-ceremonia-titulos'],
+      ['cambio-carrera', 'cambio-carrera-jornada-sede'],
+      ['cambio-carrera-sede-estudiantes', 'cambio-carrera-jornada-sede'],
+      ['talleres-extracurriculares', 'talleres-extracurriculares-inicio'],
+      ['servicios-digitales-induccion', 'cuentas-accesos-correo-ava-wifi'],
+      ['servicios-digitales-nuevos', 'cuentas-accesos-correo-ava-wifi'],
+    ];
+    for (const [aliasId, expectedId] of aliasExpectations) {
+      const resolved = await helpContentService.getProcedureById(aliasId);
+      assert.ok(resolved, `El alias heredado '${aliasId}' debe resolverse correctamente`);
+      assert.equal(resolved.procedureId, expectedId, `El alias '${aliasId}' debe apuntar a '${expectedId}'`);
+    }
 
     const seenIds = new Set();
     for (const proc of masterSeed) {

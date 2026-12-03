@@ -5,9 +5,9 @@
  * Cobertura exhaustiva:
  * SECCIÓN 1: Integridad de migración y persistencia directa en base de datos.
  *   - 9 categorías originales.
- *   - 45 submódulos originales de Fuente A.
- *   - 131 artículos con HTML íntegro.
- *   - 179 URLs externas recuperadas (0 URLs vacías).
+ *   - 43 submódulos canónicos de Fuente A.
+ *   - 127 artículos con HTML íntegro.
+ *   - 165 URLs externas recuperadas (0 URLs vacías).
  *   - Instrucciones conservadas (100% de procedimientos con steps estructurados y rawInstructions).
  *   - 9 accesos rápidos válidos (INTENT_SHORTCUTS).
  *   - 3 artículos destacados válidos (PROMOTED_ARTICLES).
@@ -193,7 +193,7 @@ describe('FASE 8/9: VERIFICACIÓN END-TO-END, REGRESIONES Y CALIDAD REAL', () =>
       });
     });
 
-    test('1.2. Conserva los 45 submódulos originales de Fuente A', async () => {
+    test('1.2. Conserva los 43 submódulos canónicos de Fuente A', async () => {
       const allAdmin = await helpContentService.getAllProceduresAdmin();
       const adminMap = new Map(allAdmin.map((p) => [p.procedureId, p]));
 
@@ -208,7 +208,7 @@ describe('FASE 8/9: VERIFICACIÓN END-TO-END, REGRESIONES Y CALIDAD REAL', () =>
       });
     });
 
-    test('1.3. Conserva íntegramente los 131 artículos con HTML no truncado', async () => {
+    test('1.3. Conserva íntegramente los 127 artículos con HTML no truncado', async () => {
       const allAdmin = await helpContentService.getAllProceduresAdmin();
       let totalArticles = 0;
       allAdmin.forEach((p) => {
@@ -221,10 +221,10 @@ describe('FASE 8/9: VERIFICACIÓN END-TO-END, REGRESIONES Y CALIDAD REAL', () =>
           }
         });
       });
-      assert.equal(totalArticles, 131, 'Deben existir exactamente 131 artículos oficiales en persistencia');
+      assert.equal(totalArticles, 127, 'Deben existir exactamente 127 artículos oficiales en persistencia');
     });
 
-    test('1.4. Conserva 179 enlaces externos recuperados y CERO URLs vacías', async () => {
+    test('1.4. Conserva 165 enlaces externos recuperados y CERO URLs vacías', async () => {
       const allAdmin = await helpContentService.getAllProceduresAdmin();
       let totalLinks = 0;
       let emptyLinks = 0;
@@ -240,7 +240,7 @@ describe('FASE 8/9: VERIFICACIÓN END-TO-END, REGRESIONES Y CALIDAD REAL', () =>
         });
       });
 
-      assert.equal(totalLinks, 179, 'Deben existir exactamente 179 enlaces externos');
+      assert.equal(totalLinks, 165, 'Deben existir exactamente 165 enlaces externos');
       assert.equal(emptyLinks, 0, 'No debe existir ninguna URL externa vacía');
     });
 

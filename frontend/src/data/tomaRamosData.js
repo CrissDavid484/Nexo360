@@ -9,8 +9,7 @@
 
 import infrastructureCatalog from './infrastructureCatalog.json' with { type: 'json' };
 
-export const PORTAL_INSC_URL =
-  'https://portalinsc.duoc.cl/webdynpro/dispatcher/duoc.com.student/sicol/StudentSicol?inportal=xi';
+export const PORTAL_INSC_URL = 'https://experienciavivo.duoc.cl/alumnos';
 
 export const TOMA_RAMOS_TUTORIAL_VIDEO = {
   videoId: '2vwT2RCj3FA',
@@ -31,7 +30,7 @@ export const TOMA_RAMOS_TUTORIAL_VIDEO = {
       paso: '1. Ingreso y "Haz Click Para Continuar >>"',
       tiempo: '0:25',
       descripcion:
-        'Inicia sesión con tu usuario y clave institucional en portalinsc.duoc.cl, verifica tu nombre, RUT, carrera y créditos, y pulsa "Haz Click Para Continuar >>".',
+        'Ingresa a Experiencia Vivo (experienciavivo.duoc.cl/alumnos → Menú lateral → Inscripción de Asignaturas), inicia sesión, verifica tu nombre, RUT, carrera y créditos, y pulsa "Haz Click Para Continuar >>".',
     },
     {
       paso: '2. Seleccionar Asignatura ("Selecciona Opción")',

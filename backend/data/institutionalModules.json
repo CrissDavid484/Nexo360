@@ -8,14 +8,43 @@
         "id": "admision-regular",
         "title": "Admisión regular",
         "description": "Proceso de postulación y matrícula para estudiantes regulares y primer año.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30173709001613-Admisi%C3%B3n-Regular",
         "paedisTip": "Los postulantes con discapacidad pueden adjuntar el Formulario Único de Acreditación PAEDIS para coordinar ajustes desde el inicio."
       },
       {
-        "id": "cambio-institucion",
-        "title": "Cambio de institución",
+        "id": "cambio-carrera-jornada-sede",
+        "title": "Cambio de Carrera, Jornada o Sede",
+        "description": "Requisitos, plazos y postulación interna para cambio de carrera, jornada o sede para estudiantes actuales.",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32251435844365-Cambio-de-Carrera-Jornada-o-Sede",
+        "paedisTip": "Al solicitar cambio de sede o jornada, solicita la transferencia de tu Ficha de Ajustes Razonables PAEDIS.",
+        "steps": [
+          {
+            "stepNumber": 1,
+            "title": "Revisa los plazos y requisitos",
+            "instruction": "Ingresa al Centro de Ayuda o Experiencia Vivo con tu correo @duocuc.cl y verifica las fechas de Admisión Especial Interna."
+          },
+          {
+            "stepNumber": 2,
+            "title": "Evalúa el impacto en tus beneficios",
+            "instruction": "Consulta cómo aplica la gratuidad, becas o créditos antes de enviar tu postulación de cambio de carrera, jornada o sede."
+          },
+          {
+            "stepNumber": 3,
+            "title": "Envía tu solicitud en línea",
+            "instruction": "Completa el formulario de movimiento interno en Experiencia Vivo seleccionando tu nueva carrera, jornada o sede."
+          },
+          {
+            "stepNumber": 4,
+            "title": "Revisa la respuesta oficial",
+            "instruction": "Consulta el resultado en tu correo institucional @duocuc.cl o acércate a Punto Estudiantil en Sede Alameda."
+          }
+        ]
+      },
+      {
+        "id": "cambio-otra-institucion",
+        "title": "Cambio desde otra institución a Duoc UC",
         "description": "Convalidaciones, traslados y homologación de asignaturas desde otras casas de estudio.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32251449954061-Cambio-desde-otra-instituci%C3%B3n-a-Duoc-UC",
         "paedisTip": "Si contabas con ajustes en tu institución previa, puedes solicitar la convalidación de apoyos en el Departamento PAEDIS.",
         "steps": [
           {
@@ -41,10 +70,10 @@
         ]
       },
       {
-        "id": "reintegros",
-        "title": "Reintegros",
+        "id": "reintegros-reincorporaciones",
+        "title": "Reintegros y Reincorporaciones",
         "description": "Solicitud de retorno y reactivación de matrícula académica luego de una suspensión o baja temporal.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/articles/30141693699981--C%C3%B3mo-puedo-postular-al-Reintegro",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32251450605837-Reintegros-y-Reincorporaciones",
         "paedisTip": "Recuerda informar con anticipación tu reintegro para reactivar tu tutoría PAR y apoyos en aula.",
         "steps": [
           {
@@ -97,10 +126,10 @@
     "portalUrl": "https://centroayuda.duoc.cl/hc/es-419/categories/30142028615565-Orientaci%C3%B3n-Estudiantes-Nuevos",
     "submodules": [
       {
-        "id": "talleres-extracurriculares",
-        "title": "Talleres extracurriculares",
+        "id": "talleres-extracurriculares-inicio",
+        "title": "Inscripción de Talleres Extracurriculares para Alumnos de Inicio",
         "description": "Actividades recreativas, deportivas, culturales y de liderazgo estudiantil.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/35332912860301-Inscripci%C3%B3n-de-Talleres-Extracurriculares-para-Alumnos-de-Inicio",
         "paedisTip": "Todos los talleres cuentan con monitores capacitados y adaptaciones según requerimiento sensorial o motriz.",
         "steps": [
           {
@@ -126,10 +155,10 @@
         ]
       },
       {
-        "id": "semana-cero",
+        "id": "semana-cero-jornada-inicio",
         "title": "Semana Cero",
         "description": "Inducción institucional presencial y virtual para nuevos integrantes de la comunidad Duoc UC Sede Alameda.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30209665855117-Semana-Cero-y-Jornada-de-Inicio",
         "paedisTip": "Recorrido de accesibilidad guiado por Sede Alameda y reconocimiento de rampas, ascensores y salas accesibles.",
         "steps": [
           {
@@ -158,7 +187,7 @@
         "id": "semestre-cero",
         "title": "Semestre Cero",
         "description": "Nivelación en competencias básicas (Matemáticas, Lenguaje y Habilidades Digitales).",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30174262169357-Semestre-Cero",
         "paedisTip": "Cursos con material en formato accesible (lectores de pantalla, subtítulos y transcripciones de video)."
       },
       {
@@ -167,35 +196,6 @@
         "description": "Toma de fotografía y captura digital para la Tarjeta Nacional Estudiantil (Junaeb).",
         "directUrl": "https://centroayuda.duoc.cl/hc/es-419/articles/30209661545997--C%C3%B3mo-es-el-proceso-de-solicitud-de-la-TNE",
         "paedisTip": "Atención preferencial en módulos de fotografía presentando credencial de discapacidad o RND."
-      },
-      {
-        "id": "servicios-digitales-induccion",
-        "title": "Servicios Digitales",
-        "description": "Configuración inicial de correo institucional, acceso AVA y Office 365 educativo.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/articles/33730691064973-Activaci%C3%B3n-de-Servicios-Digitales",
-        "paedisTip": "Soporte asistido para configurar herramientas de accesibilidad nativas de Windows/Mac y lectores de pantalla.",
-        "steps": [
-          {
-            "stepNumber": 1,
-            "title": "Activa tu correo institucional",
-            "instruction": "Ingresa con tu cuenta @duocuc.cl y tu contraseña inicial siguiendo las indicaciones del correo de bienvenida."
-          },
-          {
-            "stepNumber": 2,
-            "title": "Configura la verificación en dos pasos",
-            "instruction": "Descarga Microsoft Authenticator en tu teléfono y vincula tu cuenta para activar la verificación en dos pasos (MFA) y proteger tus accesos."
-          },
-          {
-            "stepNumber": 3,
-            "title": "Prueba tus plataformas principales",
-            "instruction": "Comprueba que puedas entrar sin problemas a Experiencia Vivo, al Ambiente Virtual de Aprendizaje (AVA Blackboard) y a Microsoft 365."
-          },
-          {
-            "stepNumber": 4,
-            "title": "Pide soporte si algo falla",
-            "instruction": "Si tienes problemas de clave o conexión, crea un ticket en el Centro de Ayuda o acércate a Mesa de Servicios en Sede Alameda."
-          }
-        ]
       }
     ],
     "faqs": [
@@ -224,19 +224,19 @@
         "id": "programa-movilidad",
         "title": "Programa de movilidad",
         "description": "Intercambio internacional y estancias formativas en universidades en convenio.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419"
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/36572556072717-Programa-de-Movilidad-Acad%C3%A9mica-Saliente"
       },
       {
         "id": "especializaciones-informatica",
         "title": "Especializaciones Informática",
         "description": "Certificaciones de la Escuela de Informática y Telecomunicaciones (AWS, Cisco, Oracle, Azure).",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419"
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/36569484399117-Especializaciones-Escuela-de-Inform%C3%A1tica"
       },
       {
-        "id": "talleres-academicos",
-        "title": "Talleres",
+        "id": "talleres-extracurriculares-continuidad",
+        "title": "Inscripción de Talleres Extracurriculares para alumnos de continuidad",
         "description": "Reforzamiento académico grupal y tutorías disciplinares de apoyo.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/35332260906125-Inscripci%C3%B3n-de-Talleres-Extracurriculares-para-alumnos-de-continuidad",
         "steps": [
           {
             "stepNumber": 1,
@@ -322,10 +322,10 @@
         ]
       },
       {
-        "id": "tav",
+        "id": "tav-verano",
         "title": "TAV (Temporada Académica de Verano)",
         "description": "Asignaturas intensivas durante el periodo estival para adelantar o recuperar carga.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30561863525773-TAV-Temporada-Acad%C3%A9mica-de-Verano",
         "steps": [
           {
             "stepNumber": 1,
@@ -381,13 +381,13 @@
         "id": "fondos-concursables-2026",
         "title": "Fondos concursables 2026",
         "description": "Postulación a proyectos de innovación estudiantil, inclusión y vida comunitaria.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419"
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/45786656132877-Fondos-Concursables-para-proyectos-estudiantiles-2026"
       },
       {
-        "id": "continuidad-estudios",
+        "id": "continuidad-estudios-contrato",
         "title": "Continuidad de estudios",
         "description": "Articulación de carreras técnicas a profesionales o postgrados.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32253440361485-Continuidad-de-estudios",
         "steps": [
           {
             "stepNumber": 1,
@@ -412,38 +412,10 @@
         ]
       },
       {
-        "id": "cambio-carrera",
-        "title": "Cambio de carrera",
-        "description": "Requisitos y solicitud de cambio interno de plan de estudios.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/articles/32251820558221-Admisi%C3%B3n-Especial-Interna-cambio-de-carrera",
-        "steps": [
-          {
-            "stepNumber": 1,
-            "title": "Revisa los plazos del calendario académico",
-            "instruction": "Entra a Experiencia Vivo con tu correo @duocuc.cl y verifica las fechas habilitadas para la Admisión Especial Interna."
-          },
-          {
-            "stepNumber": 2,
-            "title": "Ingresa tu solicitud en línea",
-            "instruction": "Accede a Experiencia Vivo en la sección Solicitudes, selecciona Cambio de carrera y elige el nuevo plan de estudios."
-          },
-          {
-            "stepNumber": 3,
-            "title": "Adjunta respaldo y aclara dudas",
-            "instruction": "Revisa cómo afecta el cambio a tus beneficios estudiantiles y, si necesitas orientación específica, escribe a movimientosinternos@duoc.cl."
-          },
-          {
-            "stepNumber": 4,
-            "title": "Espera la resolución oficial",
-            "instruction": "Consulta el resultado en tu correo @duocuc.cl o acércate a Punto Estudiantil en Sede Alameda para recibir apoyo."
-          }
-        ]
-      },
-      {
         "id": "duoc-laboral",
         "title": "Duoc Laboral",
         "description": "Bolsa de trabajo exclusiva y ofertas laborales con foco en inclusión laboral (Ley 21.015).",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419"
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30561342601101-Duoc-Laboral"
       },
       {
         "id": "renuncia",
@@ -565,10 +537,10 @@
         ]
       },
       {
-        "id": "programas-apoyo",
+        "id": "programas-apoyo-estudiante",
         "title": "Programas de Apoyo",
         "description": "Acompañamiento pedagógico y programas socioemocionales de la Dirección de Desarrollo Estudiantil.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/42864810050957-Programas-de-Apoyo-al-Estudiante",
         "steps": [
           {
             "stepNumber": 1,
@@ -593,10 +565,10 @@
         ]
       },
       {
-        "id": "bienestar",
+        "id": "bienestar-salud-mental",
         "title": "Bienestar",
         "description": "Asistencia social, fondo solidario de emergencia y convenios de salud preventiva.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/34877029895181-Bienestar",
         "steps": [
           {
             "stepNumber": 1,
@@ -856,7 +828,7 @@
         "id": "microsoft-365",
         "title": "Microsoft 365",
         "description": "Descarga gratuita de Word, Excel, PowerPoint, Teams y 1TB de almacenamiento en OneDrive.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/articles/31266478943757-Microsoft-365-Todo-lo-que-necesitas-para-estudiar-en-Duoc-UC",
         "steps": [
           {
             "stepNumber": 1,
@@ -909,10 +881,10 @@
         ]
       },
       {
-        "id": "convenios-software",
+        "id": "convenios-software-carrera",
         "title": "Convenios de software (Azure y Adobe)",
         "description": "Licencias educativas de Adobe Creative Cloud, Azure Dev Tools for Teaching y GitHub Student Pack.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/articles/31266713854221-Convenio-Suite-Autodesk-Duoc-UC-Herramientas-para-dise%C3%B1ar-tu-futuro",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/31266044583181-Convenios-y-software-para-tu-carrera",
         "steps": [
           {
             "stepNumber": 1,
@@ -955,59 +927,31 @@
     "portalUrl": "https://centroayuda.duoc.cl/hc/es-419/categories/30142093504141-Titulados",
     "submodules": [
       {
-        "id": "diplomas",
-        "title": "Diplomas",
-        "description": "Seguimiento de confección, timbraje y entrega de título profesional y técnico.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/categories/30142093504141-Titulados",
+        "id": "diploma-ceremonia-titulos",
+        "title": "Diploma y Ceremonia de Títulos",
+        "description": "Seguimiento de confección y retiro de diploma, fechas de ceremonia de titulación, invitaciones y protocolos de graduación.",
+        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/30224571877005-Diploma-y-Ceremonia-de-T%C3%ADtulos",
+        "paedisTip": "Coordinación previa de rampas al escenario, intérprete de señas y asientos accesibles para el titulado y familiares. En la confirmación de asistencia puedes indicar requerimientos de accesibilidad.",
         "steps": [
           {
             "stepNumber": 1,
-            "title": "Verifica el estado de tu titulación",
-            "instruction": "Ingresa a Experiencia Vivo o al portal de Titulados con tu cuenta institucional para confirmar que tu proceso de título está finalizado."
+            "title": "Verifica el estado de tu titulación y fecha de ceremonia",
+            "instruction": "Ingresa a Experiencia Vivo o al portal de Titulados con tu cuenta institucional para confirmar que tu proceso de título está finalizado y revisa la fecha de tu ceremonia."
           },
           {
             "stepNumber": 2,
-            "title": "Revisa la disponibilidad del diploma",
-            "instruction": "Consulta el correo oficial de notificación donde se informa cuándo tu diploma físico está listo para retiro."
+            "title": "Confirma asistencia a la ceremonia y revisa disponibilidad del diploma",
+            "instruction": "Completa el formulario de confirmación de ceremonia y consulta el correo oficial donde se informa cuándo tu diploma físico está listo para retiro."
           },
           {
             "stepNumber": 3,
             "title": "Reúne tu identificación",
-            "instruction": "Lleva tu cédula de identidad vigente el día del retiro, o un poder simple autorizado si retirará un tercero."
+            "instruction": "Lleva tu cédula de identidad vigente el día del retiro/ceremonia, o un poder simple autorizado si retirará un tercero."
           },
           {
             "stepNumber": 4,
-            "title": "Retira tu diploma en sede",
-            "instruction": "Acércate a Punto Estudiantil en Sede Alameda en el horario informado o realiza tu consulta por el Centro de Ayuda."
-          }
-        ]
-      },
-      {
-        "id": "ceremonias",
-        "title": "Ceremonias",
-        "description": "Fechas de titulación, invitaciones y protocolos de graduación.",
-        "directUrl": "https://centroayuda.duoc.cl/hc/es-419/categories/30142093504141-Titulados",
-        "paedisTip": "Coordinación previa de rampas al escenario, intérprete de señas y asientos accesibles para el titulado y familiares.",
-        "steps": [
-          {
-            "stepNumber": 1,
-            "title": "Revisa tu correo de invitación",
-            "instruction": "Consulta tu correo institucional y personal para conocer la fecha, lugar y hora de la ceremonia de titulación de Sede Alameda."
-          },
-          {
-            "stepNumber": 2,
-            "title": "Confirma tu asistencia en el plazo",
-            "instruction": "Completa el formulario de confirmación y registra a tus acompañantes según el cupo informado en la invitación."
-          },
-          {
-            "stepNumber": 3,
-            "title": "Revisa el protocolo del evento",
-            "instruction": "Verifica la hora de llegada, acreditación previa y requisitos de acceso antes del día de la ceremonia."
-          },
-          {
-            "stepNumber": 4,
-            "title": "Consulta dudas o cambios",
-            "instruction": "Si no recibiste la invitación o no puedes asistir, escribe al Centro de Ayuda o acércate a Punto Estudiantil en Sede Alameda."
+            "title": "Retira tu diploma en sede o asiste a la ceremonia",
+            "instruction": "Acércate a Punto Estudiantil en Sede Alameda en el horario informado para retirar tu diploma, o asiste a la ceremonia en la fecha y lugar indicados."
           }
         ]
       },
