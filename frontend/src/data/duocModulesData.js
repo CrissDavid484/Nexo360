@@ -230,7 +230,7 @@ export const DUOC_CATEGORIES = [
         "intentGoal": "Trasladarme desde otra universidad o instituto y convalidar ramos aprobados.",
         "helpCenterSectionUrl": "https://centroayuda.duoc.cl/hc/es-419/sections/32251449954061-Cambio-desde-otra-instituci%C3%B3n-a-Duoc-UC",
         "link": "https://centroayuda.duoc.cl/hc/es-419/sections/32251449954061-Cambio-desde-otra-instituci%C3%B3n-a-Duoc-UC",
-        "actionLabel": "Ir a Admisión Especial y Convalidaciones",
+        "actionLabel": "Ver Guía de Cambio desde otra Institución en Centro de Ayuda",
         "instructions": "1. Solicita en tu institución de origen los certificados de notas oficiales y programas de asignaturas timbrados.\n2. Postula por vía de Admisión Especial Externa en el portal de Duoc UC.\n3. Presenta tus antecedentes para la resolución de convalidación de asignaturas.",
         "paedisTip": "Puedes presentar tu historial de ajustes razonables previos ante la coordinación PAEDIS de tu nueva sede para dar continuidad a tus apoyos.",
         "intentTags": [

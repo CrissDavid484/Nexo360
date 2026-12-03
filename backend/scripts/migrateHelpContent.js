@@ -471,7 +471,13 @@ export async function enrichExistingHelpProcedures(dbModels, proceduresToEnrich)
       ) {
         updates.intentTags = doc.intentTags;
       }
-      if (!existing.actionLabel && doc.actionLabel) updates.actionLabel = doc.actionLabel;
+      if (
+        doc.actionLabel &&
+        (!existing.actionLabel ||
+          ((existing.version || 1) === 1 && existing.actionLabel !== doc.actionLabel))
+      ) {
+        updates.actionLabel = doc.actionLabel;
+      }
       if (!existing.paedisTip && doc.paedisTip) updates.paedisTip = doc.paedisTip;
       if (
         doc.officialUrl &&

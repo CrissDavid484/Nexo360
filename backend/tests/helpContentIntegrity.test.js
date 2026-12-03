@@ -253,16 +253,7 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
       });
     }
 
-    const legacyEmptyB = [
-      'revalidacion-tne', 'practicas', 'renuncia',
-      'estudiantes-cuidadores', 'paedis-modulo', 'apoyo-psicologico',
-      'pago-matricula', 'pago-arancel', 'repactacion',
-      'acceso-ava', 'correo-institucional', 'wifi-duoc',
-      'microsoft-365', 'ciberseguridad',
-      'canal-denuncias', 'cambio-nombre-social',
-      'solicitudes-sostenedor', 'certificados-alumno',
-    ];
-    const expectedDuplicatesRemoved = legacyStubs.filter((s) => s.status === 'published').length + legacyEmptyB.length;
+    const expectedDuplicatesRemoved = legacyStubs.filter((s) => s.status === 'published').length;
 
     // Mock del modelo HelpProcedure
     const mockModel = {
@@ -289,7 +280,7 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
     const audit = await enrichExistingHelpProcedures({ HelpProcedure: mockModel }, masterSeed);
 
     assert.equal(mockDb.size, 44, 'Tras enriquecimiento y limpieza de duplicados/retirados v1, quedan 43 canónicos + 1 draft preservado');
-    assert.ok(audit.created > 0, 'Deben crearse los trámites canónicos faltantes de Fuente A');
+    assert.equal(audit.articlesAdded, 127, 'Deben incorporarse los 127 artículos oficiales');
     assert.equal(audit.duplicatesRemoved, expectedDuplicatesRemoved, 'Deben limpiarse exactamente los duplicados y retirados v1 publicados');
     assert.ok(!mockDb.has('servicios-digitales-nuevos'), 'servicios-digitales-nuevos v1 debe haberse eliminado');
     assert.ok(!mockDb.has('cambio-carrera-sede-estudiantes'), 'cambio-carrera-sede-estudiantes v1 debe haberse eliminado');
@@ -383,14 +374,24 @@ describe('FASE 1 — INTEGRIDAD DE CONTENIDOS Y CONCILIACIÓN DE SEMILLAS (ÉPIC
       assert.equal(proc.helpCenterSectionUrl, orig.helpCenterSectionUrl, `helpCenterSectionUrl de '${proc.procedureId}' debe coincidir con duocModulesData.js`);
     }
 
+    let totalInstSubs = 0;
     for (const cat of institutionalModules) {
       for (const sub of cat.submodules || []) {
+        totalInstSubs++;
         assert.notEqual(sub.directUrl, 'https://centroayuda.duoc.cl/hc/es-419', `Fuente B '${sub.id}' no debe apuntar al home genérico`);
         assert.ok(!String(sub.directUrl || '').includes('/categories/30142093504141-Titulados'), `Fuente B '${sub.id}' no debe apuntar a la categoría padre Titulados`);
+        assert.ok(!String(sub.directUrl || '').includes('/articles/'), `Fuente B '${sub.id}' no debe apuntar a un artículo suelto`);
+        const orig = duocMap.get(sub.id);
+        assert.ok(orig, `Fuente B '${sub.id}' debe existir en duocModulesData.js`);
+        assert.equal(sub.directUrl, orig.link, `Fuente B '${sub.id}' directUrl debe coincidir 1:1 con link de duocModulesData.js`);
+        assert.equal(sub.helpCenterSectionUrl, orig.helpCenterSectionUrl, `Fuente B '${sub.id}' helpCenterSectionUrl debe coincidir 1:1`);
       }
     }
+    assert.equal(totalInstSubs, 43, 'institutionalModules.json debe estar alineado con exactamente 43 submódulos canónicos');
 
     const seedMap = new Map(masterSeed.map((p) => [p.procedureId, p]));
+    const cambioOtra = seedMap.get('cambio-otra-institucion');
+    assert.equal(cambioOtra.actionLabel, 'Ver Guía de Cambio desde otra Institución en Centro de Ayuda');
     assert.ok(!seedMap.has('servicios-digitales-nuevos'), 'servicios-digitales-nuevos no debe existir como trámite independiente');
     assert.ok(!seedMap.has('cambio-carrera-sede-estudiantes'), 'cambio-carrera-sede-estudiantes no debe existir como trámite independiente');
 
