@@ -72,11 +72,23 @@ export const ACADEMIC_EVENTS_2027 = [
   { date: '2027-12-22', title: 'Cierre de actas finales 2° Semestre', type: 'deadline' },
 ];
 
-function mergeDeduplicatedEvents(events) {
+function normalizeEventKey(ev) {
+  const cleanTitle = String(ev?.title || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return `${String(ev?.date || '').trim()}|${cleanTitle}`;
+}
+
+export function mergeDeduplicatedEvents(events) {
   const seen = new Set();
   const unique = [];
-  for (const ev of events) {
-    const key = `${ev.date}|${ev.title}`;
+  for (const ev of events || []) {
+    if (!ev?.date || !ev?.title) continue;
+    const key = normalizeEventKey(ev);
     if (!seen.has(key)) {
       seen.add(key);
       unique.push(ev);
@@ -90,11 +102,14 @@ export const ACADEMIC_EVENTS = mergeDeduplicatedEvents([
   ...ACADEMIC_EVENTS_2027,
 ]);
 
-function extractEventsFromCalendarDocs(calendars) {
-  if (!Array.isArray(calendars)) return [];
+export function extractEventsFromCalendarDocs(calendars) {
+  if (!Array.isArray(calendars)) return { events: [], coveredYears: new Set() };
   const dynamicEvents = [];
+  const coveredYears = new Set();
   for (const cal of calendars) {
-    for (const sec of cal.sections || []) {
+    if (!Array.isArray(cal?.sections) || cal.sections.length === 0) continue;
+    let yearHasEvents = false;
+    for (const sec of cal.sections) {
       for (const item of sec.items || []) {
         const desc = item.description;
         if (!desc) continue;
@@ -105,6 +120,7 @@ function extractEventsFromCalendarDocs(calendars) {
         ]) {
           const cell = item[periodKey];
           if (!cell?.start) continue;
+          yearHasEvents = true;
           const prefix = sec.id === 'feriados' ? '' : `${periodLabel}: `;
           if (cell.singleDate || !cell.end) {
             dynamicEvents.push({ date: cell.start, title: `${prefix}${desc}`, type: 'milestone' });
@@ -115,8 +131,19 @@ function extractEventsFromCalendarDocs(calendars) {
         }
       }
     }
+    if (yearHasEvents && Number.isInteger(Number(cal.year))) {
+      coveredYears.add(Number(cal.year));
+    }
   }
-  return dynamicEvents;
+  return { events: mergeDeduplicatedEvents(dynamicEvents), coveredYears };
+}
+
+export function buildVisibleAcademicEvents(fallbackEvents, remoteEvents, coveredYears) {
+  const covered = coveredYears instanceof Set ? coveredYears : new Set(coveredYears || []);
+  const remainingFallback = (fallbackEvents || []).filter(
+    (ev) => !covered.has(Number.parseInt(String(ev.date || '').slice(0, 4), 10))
+  );
+  return mergeDeduplicatedEvents([...remainingFallback, ...(remoteEvents || [])]);
 }
 
 const MONTH_NAMES = [
@@ -169,7 +196,11 @@ function pad2(n) {
  * Componente accesible de Calendario Académico 2026 (Norma UNE 153101:2018 y WCAG 2.2 AA).
  * Grilla estructurada lunes a domingo, alto contraste, fecha completa en cifras y panel de lectura fácil.
  */
-export const AcademicMonthCalendar = ({ className = '', onOpenFullCalendar = null }) => {
+export const AcademicMonthCalendar = ({
+  className = '',
+  compact = false,
+  onOpenFullCalendar = null,
+}) => {
   const { announce, getVoiceProps } = useAccessibility();
 
   // Fecha de referencia actual (entorno Nexo360 2026)
@@ -183,7 +214,7 @@ export const AcademicMonthCalendar = ({ className = '', onOpenFullCalendar = nul
   const [viewMonth, setViewMonth] = useState(todayMonth);
   const [selectedYmd, setSelectedYmd] = useState(todayYmd);
   const [academicWeekInfo, setAcademicWeekInfo] = useState(null);
-  const [remoteEvents, setRemoteEvents] = useState([]);
+  const [remoteState, setRemoteState] = useState({ events: [], coveredYears: [] });
 
   // Cargar estado de semana académica y eventos anuales estructurados desde la API
   useEffect(() => {
@@ -198,8 +229,13 @@ export const AcademicMonthCalendar = ({ className = '', onOpenFullCalendar = nul
         if (info) setAcademicWeekInfo(info);
       }
       if (listRes.status === 'fulfilled' && Array.isArray(listRes.value?.calendars)) {
-        const dynamic = extractEventsFromCalendarDocs(listRes.value.calendars);
-        if (dynamic.length > 0) setRemoteEvents(dynamic);
+        const extracted = extractEventsFromCalendarDocs(listRes.value.calendars);
+        if (extracted.events.length > 0) {
+          setRemoteState({
+            events: extracted.events,
+            coveredYears: Array.from(extracted.coveredYears),
+          });
+        }
       }
     });
     return () => {
@@ -208,8 +244,13 @@ export const AcademicMonthCalendar = ({ className = '', onOpenFullCalendar = nul
   }, [todayYmd]);
 
   const allAcademicEvents = useMemo(
-    () => mergeDeduplicatedEvents([...ACADEMIC_EVENTS, ...remoteEvents]),
-    [remoteEvents]
+    () =>
+      buildVisibleAcademicEvents(
+        ACADEMIC_EVENTS,
+        remoteState.events,
+        remoteState.coveredYears
+      ),
+    [remoteState]
   );
 
   // Indexar eventos por fecha YYYY-MM-DD
@@ -349,12 +390,20 @@ export const AcademicMonthCalendar = ({ className = '', onOpenFullCalendar = nul
 
   return (
     <div
-      className={`bg-white rounded-2xl border border-neutral-200/90 shadow-xs p-4 sm:p-5 flex flex-col justify-between ${className}`}
+      className={`${
+        compact
+          ? 'bg-white rounded-xl p-3'
+          : 'bg-white rounded-2xl border border-neutral-200/90 shadow-xs p-4 sm:p-5'
+      } flex flex-col justify-between ${className}`}
       aria-labelledby="academic-calendar-card-heading"
     >
       <div>
         {/* Encabezado del componente */}
-        <div className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-3 mb-3">
+        <div
+          className={`flex items-center justify-between gap-2 border-b border-neutral-100 ${
+            compact ? 'pb-2 mb-2' : 'pb-3 mb-3'
+          }`}
+        >
           <div className="flex items-center gap-2 min-w-0">
             <div
               className="w-8 h-8 rounded-lg bg-brand-navy/5 text-brand-navy flex items-center justify-center shrink-0"
@@ -366,11 +415,13 @@ export const AcademicMonthCalendar = ({ className = '', onOpenFullCalendar = nul
               <h2
                 id="academic-calendar-card-heading"
                 {...getVoiceProps(`Calendario Académico Duoc UC ${viewYear}`)}
-                className="text-sm sm:text-base font-bold text-neutral-900 leading-tight truncate"
+                className={`${
+                  compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
+                } font-bold text-neutral-900 leading-tight truncate`}
               >
                 Calendario Académico {viewYear}
               </h2>
-              <p className="text-[11px] text-neutral-500 leading-relaxed truncate">
+              <p className="text-[11px] text-neutral-600 leading-relaxed truncate">
                 {academicWeekInfo?.label
                   ? academicWeekInfo.label
                       .split('•')
@@ -386,20 +437,22 @@ export const AcademicMonthCalendar = ({ className = '', onOpenFullCalendar = nul
             type="button"
             onClick={handleGoToday}
             {...getVoiceProps('Ir a la fecha de hoy en el calendario')}
-            className="px-2.5 py-1 text-[11px] font-bold text-[#002B49] bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
+            className={`${
+              compact ? 'min-h-[44px] min-w-[44px] px-3 py-1.5' : 'px-2.5 py-1'
+            } text-xs font-bold text-[#002B49] bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]`}
           >
             Hoy
           </button>
         </div>
 
         {/* Barra de navegación de mes */}
-        <div className="flex items-center justify-between mb-2.5">
+        <div className="flex items-center justify-between mb-2">
           <button
             type="button"
             onClick={handlePrevMonth}
             aria-label="Mes anterior"
             {...getVoiceProps('Ver mes anterior')}
-            className="min-h-[32px] min-w-[32px] p-1.5 rounded-lg text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
+            className="min-h-[44px] min-w-[44px] p-1.5 rounded-lg text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100 transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -416,7 +469,7 @@ export const AcademicMonthCalendar = ({ className = '', onOpenFullCalendar = nul
             onClick={handleNextMonth}
             aria-label="Mes siguiente"
             {...getVoiceProps('Ver mes siguiente')}
-            className="min-h-[32px] min-w-[32px] p-1.5 rounded-lg text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
+            className="min-h-[44px] min-w-[44px] p-1.5 rounded-lg text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100 transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -521,7 +574,7 @@ export const AcademicMonthCalendar = ({ className = '', onOpenFullCalendar = nul
         {selectedEvents.length > 0 ? (
           <ul className="space-y-1.5 pl-4 list-disc text-xs text-neutral-700 leading-relaxed font-normal">
             {selectedEvents.map((ev) => (
-              <li key={ev.title} className="marker:text-[#002B49]">
+              <li key={`${ev.date}-${ev.title}`} className="marker:text-[#002B49]">
                 <span className="font-semibold text-neutral-900">{ev.title}</span>
               </li>
             ))}

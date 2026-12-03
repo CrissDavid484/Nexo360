@@ -174,6 +174,29 @@ const COMPONENT_SPECS = [
     mustInclude: [
       "label: 'Experiencia Vivo'",
       'Manual interactivo oficial del portal Vivo Duoc',
+      'highlightCalendar={isSearchActive}',
+      'isHeroCalendarVisible',
+      'interactive={canOpenMiniCalendar}',
+    ],
+  },
+  {
+    relPath: '../components/common/AcademicWeekBadge.jsx',
+    mustInclude: [
+      'aria-expanded={isOpen}',
+      'aria-haspopup="dialog"',
+      'Mini calendario académico',
+      'motion-reduce:transition-none',
+      'min-h-[44px]',
+      'if (!interactive && isOpen)',
+    ],
+  },
+  {
+    relPath: '../components/dashboard/SearchBar.jsx',
+    mustInclude: [
+      'QuickTopicsDock',
+      'min-h-[44px]',
+      'onClearAll',
+      'Limpiar filtro',
     ],
   },
   {
@@ -184,7 +207,10 @@ const COMPONENT_SPECS = [
       '2027-03-08',
       '2027-12-22',
       'mergeDeduplicatedEvents',
+      'normalizeEventKey',
+      'buildVisibleAcademicEvents',
       'Calendario Académico {viewYear}',
+      'compact = false',
     ],
   },
   {
@@ -193,6 +219,9 @@ const COMPONENT_SPECS = [
       'VivoDuocSummaryView',
       'AcademicMonthCalendar',
       'Guías destacadas',
+      'isHeroSearchMode',
+      'QuickTopicsDock',
+      'isSearchActive={isHeroSearchMode}',
     ],
     mustExclude: [
       'AcademicDashboardSection',

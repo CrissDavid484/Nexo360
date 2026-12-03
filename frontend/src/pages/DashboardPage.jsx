@@ -14,7 +14,7 @@ import { lazyLoad } from '../utils/lazyLoad';
 import { runViewTransition } from '../utils/viewTransition';
 import { ModuleCard } from '../components/dashboard/ModuleCard';
 import { ModuleModal } from '../components/dashboard/ModuleModal';
-import { SearchBar } from '../components/dashboard/SearchBar';
+import { SearchBar, QuickTopicsDock } from '../components/dashboard/SearchBar';
 import { AcademicMonthCalendar } from '../components/dashboard/AcademicMonthCalendar';
 import { UnifiedNavbar, TAB_ROUTE_MAP, resolveTabFromPath } from '../components/common/UnifiedNavbar';
 import { AccessibilityBar } from '../components/common/AccessibilityBar';
@@ -353,13 +353,85 @@ export const DashboardPage = () => {
   const userName = user?.fullName || user?.nombre || getStudentDisplayName(user);
   const userCampus = DEFAULT_CAMPUS;
 
+  const isHeroSearchMode =
+    activeTab === 'centro-ayuda' &&
+    (searchTerm.trim().length > 0 || purposeFilter !== 'all');
+  const activePurposeGroup = PURPOSE_GROUPS.find((g) => g.id === purposeFilter);
+
+  const handleClearSearchAndFilter = useCallback(() => {
+    setSearchTerm('');
+    setPurposeFilter('all');
+  }, []);
+
+  const handleOpenFullCalendar = useCallback(() => {
+    if (PROMOTED_ARTICLES[0]) {
+      handleOpenPromotedArticle(PROMOTED_ARTICLES[0]);
+    }
+  }, [categories]);
+
+  const quickShortcutsList = [
+    {
+      tab: 'toma-ramos',
+      label: 'Simulador Toma de Ramos',
+      Icon: Package,
+      voice: 'Ir al Simulador Toma de Ramos',
+    },
+    {
+      tab: 'biblioteca',
+      label: 'Reserva Biblioteca',
+      Icon: BookOpen,
+      voice: 'Ir a Reserva Biblioteca',
+    },
+    {
+      tab: 'tickets',
+      label: 'Servicios Digitales',
+      Icon: Laptop,
+      voice: 'Ir a Servicios Digitales',
+    },
+  ];
+
+  const renderQuickShortcuts = (isCompact = false) => (
+    <nav
+      aria-label="Accesos directos a servicios estudiantiles"
+      className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 ${isCompact ? '' : 'pt-1'}`}
+    >
+      {quickShortcutsList.map(({ tab, label, Icon, voice }) => (
+        <button
+          key={tab}
+          type="button"
+          onClick={() => handleTabChange(tab)}
+          {...getVoiceProps(voice)}
+          className={`nexo-glass-on-dark group ${
+            isCompact ? 'min-h-[48px] px-3 py-2.5' : 'min-h-[56px] px-4 py-3'
+          } rounded-xl hover:bg-white/15 border hover:border-[#FFB800]/70 flex items-center justify-between gap-2 text-left transition-all duration-200 ease-out motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800]`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Icon className="w-4 h-4 text-[#FFB800] shrink-0" aria-hidden="true" />
+            <span className="text-xs font-bold text-white leading-snug">
+              {label}
+            </span>
+          </div>
+          <ArrowRight
+            className="w-4 h-4 text-slate-300 group-hover:text-[#FFB800] group-hover:translate-x-0.5 transition-all duration-200 ease-out motion-reduce:transition-none shrink-0"
+            aria-hidden="true"
+          />
+        </button>
+      ))}
+    </nav>
+  );
+
   return (
     <div className="min-h-screen flex flex-col nexo-clean-blue-canvas text-slate-900 transition-colors w-full max-w-full overflow-x-clip">
       {/* 1. Barra de Preferencias de Lectura y Visualización (Limpia y Amigable) */}
       <AccessibilityBar />
 
       {/* 2. Navegación Principal Luminosa */}
-      <UnifiedNavbar activeTab={activeTab} onTabChange={handleTabChange} />
+      <UnifiedNavbar
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        isSearchActive={isHeroSearchMode}
+        onOpenFullCalendar={handleOpenFullCalendar}
+      />
 
       {/* 3. Contenido Principal */}
       <main
@@ -375,15 +447,23 @@ export const DashboardPage = () => {
             {/* BANDA 1: HERO INMERSIVO CON DEGRADADO METALIZADO DUOC */}
             <section
               aria-labelledby="main-summary-heading"
-              className="duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-7 pb-9 sm:pt-12 sm:pb-12 lg:pt-14 lg:pb-14 text-white overflow-hidden"
+              className={`duoc-banner-metallic relative -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 text-white overflow-hidden transition-all duration-200 ease-out motion-reduce:transition-none ${
+                isHeroSearchMode
+                  ? 'pt-5 pb-6 sm:pt-6 sm:pb-7 lg:pt-7 lg:pb-8'
+                  : 'pt-7 pb-9 sm:pt-12 sm:pb-12 lg:pt-14 lg:pb-14'
+              }`}
             >
               <div className="nexo-hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-              <div className="nexo-fluid-container relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-                {/* Columna izquierda: Identidad editorial, H1 protagonista, Spotlight Search y accesos directos (7 columnas) */}
-                <div className="lg:col-span-7 min-w-0 flex flex-col justify-between space-y-6">
+              <div className="nexo-fluid-container relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start transition-all duration-200 ease-out motion-reduce:transition-none">
+                {/* Columna izquierda: Identidad editorial, H1 protagonista, Spotlight Search */}
+                <div
+                  className={`${
+                    isHeroSearchMode ? 'lg:col-span-6 space-y-4' : 'lg:col-span-7 space-y-6'
+                  } min-w-0 flex flex-col justify-between transition-all duration-200 ease-out motion-reduce:transition-none`}
+                >
                   <div>
-                    <div className="flex flex-wrap items-center gap-2.5 mb-3">
+                    <div className="flex flex-wrap items-center gap-2.5 mb-2.5">
                       <span className="inline-block w-6 h-0.5 bg-[#FFB800]" aria-hidden="true" />
                       <p className="text-xs font-semibold text-slate-200">
                         Duoc UC — Sede Alameda • Portal de Orientación Estudiantil
@@ -401,14 +481,16 @@ export const DashboardPage = () => {
                       Bienvenido a Nexo360, {userName}
                     </h1>
 
-                    <p
-                      {...getVoiceProps(
-                        'Nexo360 es la plataforma oficial de orientación, trámites estudiantiles, accesibilidad PAEDIS y simulación académica de Duoc UC - Sede Alameda. Encuentra guías paso a paso, requisitos, simuladores prácticos y enlaces directos a tus servicios estudiantiles.'
-                      )}
-                      className="mt-3.5 text-slate-200 text-sm sm:text-base max-w-2xl leading-relaxed text-left font-normal"
-                    >
-                      Nexo360 es la plataforma oficial de orientación, trámites estudiantiles, accesibilidad PAEDIS y simulación académica de Duoc UC - Sede Alameda. Encuentra guías paso a paso, requisitos, simuladores prácticos y enlaces directos a tus servicios estudiantiles.
-                    </p>
+                    {!isHeroSearchMode && (
+                      <p
+                        {...getVoiceProps(
+                          'Nexo360 es la plataforma oficial de orientación, trámites estudiantiles, accesibilidad PAEDIS y simulación académica de Duoc UC - Sede Alameda. Encuentra guías paso a paso, requisitos, simuladores prácticos y enlaces directos a tus servicios estudiantiles.'
+                        )}
+                        className="mt-3.5 text-slate-200 text-sm sm:text-base max-w-2xl leading-relaxed text-left font-normal"
+                      >
+                        Nexo360 es la plataforma oficial de orientación, trámites estudiantiles, accesibilidad PAEDIS y simulación académica de Duoc UC - Sede Alameda. Encuentra guías paso a paso, requisitos, simuladores prácticos y enlaces directos a tus servicios estudiantiles.
+                      </p>
+                    )}
                   </div>
 
                   <div className="pt-1">
@@ -418,73 +500,46 @@ export const DashboardPage = () => {
                       resultsCount={searchAnalysis.categories.length}
                       matchedSectionsCount={searchAnalysis.matchedSubmodules.length}
                       matchedArticlesCount={searchAnalysis.matchedArticles.length}
+                      showQuickTopics={!isHeroSearchMode}
+                      activeFilterLabel={purposeFilter !== 'all' ? activePurposeGroup?.label || '' : ''}
+                      onClearAll={handleClearSearchAndFilter}
                     />
                   </div>
 
-                  {/* Franja compacta de 3 accesos directos destacados */}
-                  <nav
-                    aria-label="Accesos directos a servicios estudiantiles"
-                    className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1"
-                  >
-                    {[
-                      {
-                        tab: 'toma-ramos',
-                        label: 'Simulador Toma de Ramos',
-                        Icon: Package,
-                        voice: 'Ir al Simulador Toma de Ramos',
-                      },
-                      {
-                        tab: 'biblioteca',
-                        label: 'Reserva Biblioteca',
-                        Icon: BookOpen,
-                        voice: 'Ir a Reserva Biblioteca',
-                      },
-                      {
-                        tab: 'tickets',
-                        label: 'Servicios Digitales',
-                        Icon: Laptop,
-                        voice: 'Ir a Servicios Digitales',
-                      },
-                    ].map(({ tab, label, Icon, voice }) => (
-                      <button
-                        key={tab}
-                        type="button"
-                        onClick={() => handleTabChange(tab)}
-                        {...getVoiceProps(voice)}
-                        className="nexo-glass-on-dark group min-h-[56px] px-4 py-3 rounded-xl hover:bg-white/15 border hover:border-[#FFB800]/70 flex items-center justify-between gap-2.5 text-left transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB800]"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Icon className="w-4 h-4 text-[#FFB800] shrink-0" aria-hidden="true" />
-                          <span className="text-xs font-bold text-white leading-snug">
-                            {label}
-                          </span>
-                        </div>
-                        <ArrowRight
-                          className="w-4 h-4 text-slate-300 group-hover:text-[#FFB800] group-hover:translate-x-0.5 transition-all duration-200 motion-reduce:transition-none shrink-0"
-                          aria-hidden="true"
-                        />
-                      </button>
-                    ))}
-                  </nav>
+                  {/* Franja compacta de 3 accesos directos destacados en modo normal */}
+                  {!isHeroSearchMode && renderQuickShortcuts(false)}
                 </div>
 
-                {/* Columna derecha: Calendario Académico elevado en blanco (5 columnas) */}
-                <div className="lg:col-span-5 min-w-0 flex flex-col justify-start">
-                  <div className="rounded-2xl bg-white text-slate-900 p-1.5 border border-[#BFD3E6]/40 shadow-[0_20px_40px_-16px_rgba(0,27,46,0.38)]">
-                    <AcademicMonthCalendar
-                      onOpenFullCalendar={() => {
-                        if (PROMOTED_ARTICLES[0]) {
-                          handleOpenPromotedArticle(PROMOTED_ARTICLES[0]);
-                        }
-                      }}
-                    />
+                {/* Columna derecha: Calendario Académico en reposo, o Temas Frecuentes + Accesos durante búsqueda */}
+                {isHeroSearchMode ? (
+                  <div className="lg:col-span-6 min-w-0 flex flex-col justify-start transition-all duration-200 ease-out motion-reduce:transition-none">
+                    <div className="nexo-glass-on-dark rounded-2xl p-4 sm:p-5 border border-white/20 space-y-4">
+                      <QuickTopicsDock
+                        searchTerm={searchTerm}
+                        onSelectTopic={setSearchTerm}
+                        className="mt-0"
+                      />
+                      <div className="pt-3 border-t border-white/15">
+                        {renderQuickShortcuts(true)}
+                      </div>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="lg:col-span-5 min-w-0 flex flex-col justify-start transition-all duration-200 ease-out motion-reduce:transition-none">
+                    <div className="rounded-2xl bg-white text-slate-900 p-1.5 border border-[#BFD3E6]/40 shadow-[0_20px_40px_-16px_rgba(0,27,46,0.38)]">
+                      <AcademicMonthCalendar onOpenFullCalendar={handleOpenFullCalendar} />
+                    </div>
+                  </div>
+                )}
               </div>
             </section>
 
             {/* BANDA 2: RESULTADOS DE BÚSQUEDA + GUÍAS DESTACADAS + CONSULTAS RÁPIDAS (#F7F8FA) */}
-            <div className="nexo-fluid-container nexo-fluid-section-py space-y-12">
+            <div
+              className={`nexo-fluid-container transition-all duration-200 ease-out motion-reduce:transition-none ${
+                isHeroSearchMode ? 'pt-5 pb-10 sm:pt-6 space-y-8' : 'nexo-fluid-section-py space-y-12'
+              }`}
+            >
 
             {/* RESULTADOS DIRECTOS DE BÚSQUEDA */}
             {searchTerm.trim() !== '' && (
@@ -501,15 +556,15 @@ export const DashboardPage = () => {
                     >
                       Resultados para &ldquo;{searchTerm}&rdquo;
                     </h2>
-                    <p className="text-xs text-neutral-500 mt-0.5">
+                    <p className="text-xs text-neutral-600 mt-0.5">
                       Selecciona un trámite para ver sus instrucciones o ir al portal oficial.
                     </p>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setSearchTerm('')}
+                    onClick={handleClearSearchAndFilter}
                     {...getVoiceProps('Cerrar búsqueda')}
-                    className="min-h-[44px] px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-medium text-xs rounded-xl transition-colors self-start sm:self-center cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-semibold text-xs rounded-xl transition-colors self-start sm:self-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
                   >
                     Cerrar búsqueda
                   </button>
@@ -720,6 +775,49 @@ export const DashboardPage = () => {
             )}
 
 
+
+            {/* RESULTADOS POR FILTRO DE ÁREA CUANDO NO HAY BÚSQUEDA POR TEXTO */}
+            {purposeFilter !== 'all' && searchTerm.trim() === '' && (
+              <section
+                aria-labelledby="filtered-categories-results-heading"
+                className="bg-white rounded-2xl p-6 sm:p-7 border border-neutral-200/80 space-y-5"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-100 pb-4">
+                  <div>
+                    <h2
+                      id="filtered-categories-results-heading"
+                      {...getVoiceProps(`Categorías filtradas: ${activePurposeGroup?.label || ''}`)}
+                      className="text-lg sm:text-xl font-bold text-neutral-900"
+                    >
+                      Áreas en {activePurposeGroup?.label || 'Filtro activo'} ({searchAnalysis.categories.length})
+                    </h2>
+                    <p className="text-xs text-neutral-600 mt-0.5">
+                      Mostrando las categorías y trámites correspondientes al filtro seleccionado.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleClearSearchAndFilter}
+                    {...getVoiceProps('Limpiar filtro de área')}
+                    className="min-h-[44px] px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-semibold text-xs rounded-xl transition-colors self-start sm:self-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
+                  >
+                    Limpiar filtro
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+                  {searchAnalysis.categories.map((category) => (
+                    <ModuleCard
+                      key={`filtered-${category.id}`}
+                      category={category}
+                      isTransitionSource={!selectedCategory && transitionCategoryId === category.id}
+                      onSelect={handleOpenCategory}
+                      onSelectSubmodule={handleOpenSubmodule}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* GUÍAS DESTACADAS (BENTO EDITORIAL ASIMÉTRICO) */}
             <section aria-labelledby="promoted-articles-heading" className="space-y-4">

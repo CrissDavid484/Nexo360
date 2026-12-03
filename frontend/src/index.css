@@ -2261,6 +2261,17 @@ html.high-contrast .nexo-calendar-table .nexo-calendar-date-chip {
   border-color: #ffb81c !important;
 }
 
+html.high-contrast .nexo-mini-calendar-popover {
+  background-color: #0b1220 !important;
+  border-color: #ffb81c !important;
+  color: #ffffff !important;
+}
+
+html.high-contrast .nexo-mini-calendar-popover > div:first-child {
+  background-color: #0f172a !important;
+  border-color: #475569 !important;
+}
+
 
 
 

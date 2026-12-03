@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { CalendarDays } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { CalendarDays, ChevronDown, X } from 'lucide-react';
 import { api } from '@services/api';
 import { useAccessibility } from '@context/AccessibilityContext';
+import { useOnClickOutside } from '../../hooks/useOnClickOutside';
+import { AcademicMonthCalendar } from '../dashboard/AcademicMonthCalendar';
 
 let cachedCalendarPromise = null;
 let cachedCalendarData = null;
@@ -35,9 +37,21 @@ async function fetchAcademicWeekOnce(force = false) {
   return cachedCalendarPromise;
 }
 
-export const AcademicWeekBadge = ({ compact = false, className = '' }) => {
-  const { getVoiceProps } = useAccessibility();
+export const AcademicWeekBadge = ({
+  compact = false,
+  className = '',
+  interactive = false,
+  highlightCalendar = false,
+  popoverAlign = 'right',
+  onOpenFullCalendar = null,
+}) => {
+  const { getVoiceProps, announce, reducedMotion } = useAccessibility();
   const [status, setStatus] = useState(() => cachedCalendarData);
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+  const triggerRef = useRef(null);
+  const prevHighlightRef = useRef(highlightCalendar);
+  const popoverId = useId();
 
   useEffect(() => {
     let mounted = true;
@@ -62,24 +76,68 @@ export const AcademicWeekBadge = ({ compact = false, className = '' }) => {
     };
   }, []);
 
+  // Cierra automáticamente el mini calendario si deja de ser interactivo o al restaurarse el calendario grande
+  useEffect(() => {
+    if (!interactive && isOpen) {
+      setIsOpen(false);
+    } else if (prevHighlightRef.current && !highlightCalendar && isOpen) {
+      setIsOpen(false);
+    }
+    prevHighlightRef.current = highlightCalendar;
+  }, [interactive, highlightCalendar, isOpen]);
+
+  useOnClickOutside(containerRef, () => setIsOpen(false), {
+    enabled: interactive && isOpen,
+    ignoreSelector: '#accessibility-panel',
+  });
+
+  useEffect(() => {
+    if (!interactive || !isOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsOpen(false);
+        announce('Mini calendario cerrado', 'polite');
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [interactive, isOpen, announce]);
+
   if (!status?.label) return null;
 
   const isWeekZero = Boolean(status.isWeekZero);
   const isExamsOrRecess = status.phase === 'EXAMS' || status.phase === 'RECESS';
 
-  const toneClass = isWeekZero
-    ? 'bg-amber-50 text-amber-950 border-amber-200'
-    : isExamsOrRecess
-      ? 'bg-indigo-50 text-indigo-950 border-indigo-200'
-      : 'bg-neutral-50 text-neutral-900 border-neutral-200';
+  const toneClass =
+    interactive && (highlightCalendar || isOpen)
+      ? 'bg-[#EAF2FA] text-[#001B2E] border-2 border-[#002B49] shadow-xs'
+      : isWeekZero
+        ? 'bg-amber-50 text-amber-950 border border-amber-200'
+        : isExamsOrRecess
+          ? 'bg-indigo-50 text-indigo-950 border border-indigo-200'
+          : 'bg-neutral-50 text-neutral-900 border border-neutral-300';
 
-  const secondaryToneClass = isWeekZero
-    ? 'text-amber-900'
-    : isExamsOrRecess
-      ? 'text-indigo-700'
-      : 'text-neutral-600';
+  const secondaryToneClass =
+    interactive && (highlightCalendar || isOpen)
+      ? 'text-[#002B49]'
+      : isWeekZero
+        ? 'text-amber-900'
+        : isExamsOrRecess
+          ? 'text-indigo-700'
+          : 'text-neutral-700';
 
-  const iconClass = isWeekZero ? 'text-amber-700' : isExamsOrRecess ? 'text-indigo-700' : 'text-brand-navy';
+  const iconClass =
+    interactive && (highlightCalendar || isOpen)
+      ? 'text-[#002B49]'
+      : isWeekZero
+        ? 'text-amber-700'
+        : isExamsOrRecess
+          ? 'text-indigo-700'
+          : 'text-brand-navy';
   const cleanLabel = (status.label || '')
     .split('•')
     .map((part) => part.trim())
@@ -94,14 +152,8 @@ export const AcademicWeekBadge = ({ compact = false, className = '' }) => {
   const primaryPart = hasLeadingWeek ? cleanLabel.slice(0, commaIdx) : cleanLabel;
   const secondaryPart = hasLeadingWeek ? cleanLabel.slice(commaIdx) : '';
 
-  return (
-    <div
-      role="status"
-      aria-label={titleText}
-      title={titleText}
-      {...getVoiceProps(titleText)}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium leading-snug select-none transition-colors whitespace-nowrap shrink-0 ${toneClass} ${className}`}
-    >
+  const content = (
+    <>
       <CalendarDays className={`w-3.5 h-3.5 shrink-0 ${iconClass}`} aria-hidden="true" />
       {hasLeadingWeek ? (
         <span>
@@ -115,6 +167,90 @@ export const AcademicWeekBadge = ({ compact = false, className = '' }) => {
         <span className="hidden 2xl:inline text-xs text-amber-900 font-normal whitespace-nowrap">
           · Cursos sup. Semana 1
         </span>
+      )}
+    </>
+  );
+
+  if (!interactive) {
+    return (
+      <div
+        role="status"
+        aria-label={titleText}
+        title={titleText}
+        {...getVoiceProps(titleText)}
+        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium leading-snug select-none transition-colors whitespace-nowrap shrink-0 ${toneClass} ${className}`}
+      >
+        {content}
+      </div>
+    );
+  }
+
+  const alignClass = popoverAlign === 'center' ? 'left-1/2 -translate-x-1/2' : 'right-0';
+
+  return (
+    <div ref={containerRef} className={`relative inline-flex shrink-0 ${className}`}>
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => {
+          const next = !isOpen;
+          setIsOpen(next);
+          announce(next ? 'Mini calendario académico abierto' : 'Mini calendario académico cerrado', 'polite');
+        }}
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
+        aria-controls={popoverId}
+        aria-label={`${titleText}. Abrir mini calendario académico`}
+        title="Abrir mini calendario académico"
+        {...getVoiceProps(`${cleanLabel}. Haz clic para abrir el mini calendario académico`)}
+        className={`min-h-[44px] min-w-[44px] inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium leading-snug transition-colors duration-200 ease-out motion-reduce:transition-none whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2 ${toneClass}`}
+      >
+        {content}
+        <ChevronDown
+          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none ${
+            isOpen ? 'rotate-180' : ''
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {isOpen && (
+        <div
+          id={popoverId}
+          role="dialog"
+          aria-modal="false"
+          aria-label="Mini calendario académico Duoc UC"
+          className={`nexo-mini-calendar-popover absolute top-full ${alignClass} mt-2 w-[min(92vw,340px)] z-50 rounded-2xl bg-white border-2 border-[#BFD5EA] shadow-[0_20px_48px_-14px_rgba(0,27,46,0.38)] overflow-hidden transition-all duration-200 ease-out ${
+            reducedMotion ? '!transition-none' : 'motion-reduce:transition-none'
+          }`}
+        >
+          <div className="px-3.5 py-2 bg-[#F4F8FC] border-b border-slate-200 flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#002B49]">Mini calendario académico</span>
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                triggerRef.current?.focus();
+              }}
+              aria-label="Cerrar mini calendario"
+              className="min-h-[44px] min-w-[44px] -my-1 -mr-1.5 rounded-xl text-slate-700 hover:text-[#002B49] hover:bg-slate-200/70 inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <AcademicMonthCalendar
+            compact
+            onOpenFullCalendar={
+              typeof onOpenFullCalendar === 'function'
+                ? () => {
+                    setIsOpen(false);
+                    onOpenFullCalendar();
+                  }
+                : null
+            }
+          />
+        </div>
       )}
     </div>
   );

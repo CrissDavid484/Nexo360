@@ -67,7 +67,12 @@ export const resolveTabFromPath = (pathname = '') => {
  * - Accesibilidad WCAG 2.2 AA/AAA: Cierre con Escape, clic fuera, soporte de voz (getVoiceProps) y áreas táctiles >= 44px.
  * - Cero colisiones con el panel de accesibilidad (AccessibilityBar en bottom-5 right-0).
  */
-export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
+export const UnifiedNavbar = ({
+  activeTab: propActiveTab,
+  onTabChange,
+  isSearchActive = false,
+  onOpenFullCalendar = null,
+}) => {
   const { user, logout } = useAuth();
   const { getVoiceProps, reducedMotion } = useAccessibility();
   const location = useLocation();
@@ -161,6 +166,9 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
     activeTab === 'toma-ramos' ||
     activeTab === 'biblioteca' ||
     activeTab === 'vivo-duoc';
+
+  const isHeroCalendarVisible = activeTab === 'centro-ayuda' && !isSearchActive;
+  const canOpenMiniCalendar = !isHeroCalendarVisible;
 
   const activeSimItem = simulationItems.find((item) => item.id === activeTab);
 
@@ -594,13 +602,27 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
               </button>
 
               {/* Semana Académica Duoc UC vigente */}
-              <AcademicWeekBadge compact className="hidden xl:inline-flex shrink-0" />
+              <AcademicWeekBadge
+                compact
+                interactive={canOpenMiniCalendar}
+                highlightCalendar={isSearchActive}
+                popoverAlign="right"
+                onOpenFullCalendar={onOpenFullCalendar}
+                className="hidden xl:inline-flex shrink-0"
+              />
           </div>
         </div>
 
         {/* Franja de Semana Académica en anchos < xl (móvil, tablet y laptop 1024-1279px) */}
         <div className="hidden lg:flex xl:hidden py-1.5 border-t border-slate-200/80 items-center justify-center">
-          <AcademicWeekBadge compact className="max-w-full" />
+          <AcademicWeekBadge
+            compact
+            interactive={canOpenMiniCalendar}
+            highlightCalendar={isSearchActive}
+            popoverAlign="center"
+            onOpenFullCalendar={onOpenFullCalendar}
+            className="max-w-full"
+          />
         </div>
 
         {/* ========================================================= */}
@@ -684,7 +706,14 @@ export const UnifiedNavbar = ({ activeTab: propActiveTab, onTabChange }) => {
 
           {/* Franja superior compacta con Semana Académica fuera del menú móvil */}
           <div className="py-2 px-2 border-t border-[#D5E2EE] flex items-center justify-center">
-            <AcademicWeekBadge compact className="max-w-full" />
+            <AcademicWeekBadge
+              compact
+              interactive={canOpenMiniCalendar}
+              highlightCalendar={isSearchActive}
+              popoverAlign="center"
+              onOpenFullCalendar={onOpenFullCalendar}
+              className="max-w-full"
+            />
           </div>
 
           {/* Menú Desplegable hacia Abajo (Dropdown animado con grid-rows + translateY + opacity) */}
