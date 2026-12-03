@@ -14,6 +14,7 @@ import { api } from '@services/api';
 import { normalizeImportPreview } from '@services/courseImportPreview';
 import { ADMIN_THEME } from '@components/admin/adminTheme';
 import { invalidateAcademicWeekCache } from '@components/common/AcademicWeekBadge';
+import { AcademicCalendarViewer } from '@components/common/AcademicCalendarViewer';
 import { ImportDryRunPreview } from '../ImportDryRunPreview';
 import { CoursesCatalogTable } from '../CoursesCatalogTable';
 import { parseCSV, normalizeCourseRows } from '@utils/csvParser';
@@ -36,6 +37,7 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
   const [pdfPreview, setPdfPreview] = useState(null);
   const [pendingFileName, setPendingFileName] = useState('');
   const [calFeedback, setCalFeedback] = useState(null);
+  const [showFullSchedule, setShowFullSchedule] = useState(false);
 
   const loadCalendars = useCallback(async () => {
     setIsLoadingCal(true);
@@ -69,8 +71,11 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
   const handleCalendarPdfSelect = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.name.toLowerCase().endsWith('.pdf')) {
-      setCalFeedback({ type: 'error', text: 'Solo se aceptan archivos PDF oficiales de Calendario Académico.' });
+    const lowerName = file.name.toLowerCase();
+    const isPdf = lowerName.endsWith('.pdf');
+    const isTxt = lowerName.endsWith('.txt');
+    if (!isPdf && !isTxt) {
+      setCalFeedback({ type: 'error', text: 'Solo se aceptan archivos .pdf o .txt oficiales de Calendario Académico.' });
       e.target.value = '';
       return;
     }
@@ -80,29 +85,35 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
     setCalFeedback(null);
     reader.onerror = () => {
       setIsParsingPdf(false);
-      setCalFeedback({ type: 'error', text: 'No se pudo leer el archivo PDF seleccionado.' });
+      setCalFeedback({ type: 'error', text: 'No se pudo leer el archivo seleccionado.' });
     };
     reader.onload = async (ev) => {
       try {
-        const dataUrl = String(ev.target?.result || '');
-        const fileBase64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-        const res = await api.importAdminAcademicCalendar(
-          { fileBase64, fileName: file.name },
-          { dryRun: true }
-        );
+        const rawResult = String(ev.target?.result || '');
+        const payload = isTxt
+          ? { textContent: rawResult, fileName: file.name }
+          : {
+              fileBase64: rawResult.includes(',') ? rawResult.split(',')[1] : rawResult,
+              fileName: file.name,
+            };
+        const res = await api.importAdminAcademicCalendar(payload, { dryRun: true });
         if (res?.success && res.preview?.calendar) {
           setPdfPreview(res.preview);
           setPendingFileName(file.name);
         } else {
-          setCalFeedback({ type: 'error', text: res?.message || 'No se pudieron extraer hitos del PDF.' });
+          setCalFeedback({ type: 'error', text: res?.message || 'No se pudieron extraer hitos del archivo.' });
         }
       } catch (err) {
-        setCalFeedback({ type: 'error', text: err.message || 'Error al analizar el PDF del calendario.' });
+        setCalFeedback({ type: 'error', text: err.message || 'Error al analizar el calendario académico.' });
       } finally {
         setIsParsingPdf(false);
       }
     };
-    reader.readAsDataURL(file);
+    if (isTxt) {
+      reader.readAsText(file, 'UTF-8');
+    } else {
+      reader.readAsDataURL(file);
+    }
     e.target.value = '';
   };
 
@@ -144,7 +155,7 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
     <div className="pb-6 border-b border-slate-200 space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h3 className={ADMIN_THEME.sectionTitle}>Programación Oficial 2026–2027 y Semana Lectiva</h3>
+          <h3 className={ADMIN_THEME.sectionTitle}>Programación Oficial y Calendario Académico</h3>
           <p className={ADMIN_THEME.moduleSubtitle}>
             La Semana 0 aplica exclusivamente a estudiantes de 1° año; cursos superiores inician en Semana 1 y el conteo se reinicia al comenzar el 2° Semestre.
           </p>
@@ -259,45 +270,75 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
         </div>
       ) : null}
 
+      {!isLoadingCal && activeCalendar && (
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => setShowFullSchedule((prev) => !prev)}
+            aria-expanded={showFullSchedule}
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#002B49] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
+          >
+            <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>
+              {showFullSchedule
+                ? `Ocultar cronograma completo ${activeCalendar.year}`
+                : `Ver cronograma completo ${activeCalendar.year} (${activeCalendar.sections?.length || 0} secciones)`}
+            </span>
+          </button>
+
+          {showFullSchedule && (
+            <div className="pt-2">
+              <AcademicCalendarViewer
+                calendars={[activeCalendar]}
+                initialYear={activeCalendar.year}
+                compact
+              />
+            </div>
+          )}
+        </div>
+      )}
+
       {isAdmin && (
         <div className="pt-4 border-t border-neutral-200 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h4 className="text-sm font-bold text-neutral-900">Actualizar Calendario Académico mediante PDF</h4>
+              <h4 className="text-sm font-bold text-neutral-900">Actualizar Calendario Académico mediante PDF o texto</h4>
               <p className={ADMIN_THEME.metaText}>
-                Sube una resolución o calendario oficial Duoc UC (.pdf) para previsualizar las fechas detectadas antes de guardar.
+                Sube una resolución o calendario oficial Duoc UC (.pdf o .txt). Se extraerán únicamente las secciones e hitos válidos omitiendo carátulas y grillas comprimidas.
               </p>
             </div>
             <label className="relative inline-flex cursor-pointer">
               <input
                 type="file"
-                accept=".pdf,application/pdf"
+                accept=".pdf,.txt,application/pdf,text/plain"
                 onChange={handleCalendarPdfSelect}
                 disabled={isParsingPdf || isSavingPdf}
-                aria-label="Seleccionar PDF de Calendario Académico Duoc UC"
+                aria-label="Seleccionar PDF o archivo de texto de Calendario Académico Duoc UC"
                 {...getVoiceProps('Subir PDF de Calendario Académico Duoc UC')}
                 className="sr-only peer"
               />
-              <span className="min-h-[42px] px-4 py-2 rounded-xl bg-brand-navy text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 hover:opacity-95 transition-opacity peer-focus-visible:outline-none peer-focus-visible:ring-4 peer-focus-visible:ring-brand-gold">
+              <span className="min-h-[44px] px-4 py-2 rounded-xl bg-brand-navy text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 hover:opacity-95 transition-opacity peer-focus-visible:outline-none peer-focus-visible:ring-4 peer-focus-visible:ring-brand-gold">
                 <FileText className="w-4 h-4" aria-hidden="true" />
-                <span>{isParsingPdf ? 'Analizando PDF...' : 'Cargar Calendario PDF'}</span>
+                <span>{isParsingPdf ? 'Analizando archivo...' : 'Cargar Calendario PDF/TXT'}</span>
               </span>
             </label>
           </div>
 
           {pdfPreview?.calendar && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3">
+            <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className={`${ADMIN_THEME.cardLabel} text-amber-900 block`}>
-                    Vista Previa Detectada ({pendingFileName})
+                    Vista Previa Selectiva ({pendingFileName})
                   </span>
                   <p className="text-sm font-bold text-neutral-900 mt-0.5">
                     Año {pdfPreview.calendar.year} — {pdfPreview.calendar.resolution}
                   </p>
                 </div>
-                <span className="text-xs font-medium text-amber-900">
-                  {pdfPreview.detectedFields?.length || 0} bloques detectados
+                <span className="text-xs font-semibold text-amber-950">
+                  {pdfPreview.stats?.totalSections ?? pdfPreview.calendar.sections?.length ?? 0} secciones •{' '}
+                  {pdfPreview.stats?.totalItems ?? 0} hitos •{' '}
+                  {pdfPreview.stats?.ignoredLinesCount ?? 0} líneas no tabulares omitidas
                 </span>
               </div>
 
@@ -309,20 +350,11 @@ function AcademicCalendarManager({ isAdmin, getVoiceProps, announce }) {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-neutral-800">
-                <div className="p-3 rounded-lg bg-white border border-neutral-200">
-                  <span className="font-bold block">1° Semestre {pdfPreview.calendar.year}</span>
-                  <span>Semana 0 (1° Año): {formatCalRange(pdfPreview.calendar.semesters?.[0]?.weekZeroStart, pdfPreview.calendar.semesters?.[0]?.weekZeroEnd)}</span>
-                  <span className="block">Clases: {formatCalRange(pdfPreview.calendar.semesters?.[0]?.classesStart, pdfPreview.calendar.semesters?.[0]?.classesEnd)}</span>
-                  <span className="block">Exámenes: {formatCalRange(pdfPreview.calendar.semesters?.[0]?.examsStart, pdfPreview.calendar.semesters?.[0]?.examsEnd)}</span>
-                </div>
-                <div className="p-3 rounded-lg bg-white border border-neutral-200">
-                  <span className="font-bold block">2° Semestre {pdfPreview.calendar.year}</span>
-                  <span>Receso Invierno: {formatCalRange(pdfPreview.calendar.winterRecess?.start, pdfPreview.calendar.winterRecess?.end)}</span>
-                  <span className="block">Clases: {formatCalRange(pdfPreview.calendar.semesters?.[1]?.classesStart, pdfPreview.calendar.semesters?.[1]?.classesEnd)}</span>
-                  <span className="block">Exámenes: {formatCalRange(pdfPreview.calendar.semesters?.[1]?.examsStart, pdfPreview.calendar.semesters?.[1]?.examsEnd)}</span>
-                </div>
-              </div>
+              <AcademicCalendarViewer
+                calendars={[pdfPreview.calendar]}
+                initialYear={pdfPreview.calendar.year}
+                compact
+              />
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Button

@@ -265,4 +265,97 @@ describe('CALENDARIO ACADÉMICO DUOC UC (2026-2027) Y SNAPSHOTS SIMULADOR (03:00
     assert.equal(dryRunRes.body.preview.calendar.year, 2029);
     assert.equal(dryRunRes.body.preview.calendar.semesters[0].weekZeroStart, '2029-03-05');
   });
+
+  test('5. Extracción selectiva omite resolución/firmas/grilla mensual y guarda secciones limpias año a año', async () => {
+    const realistic2030Buffer = buildSyntheticPdfBuffer([
+      'RESOLUCION N° 22/2029 FIJA CALENDARIO ACADEMICO 2030',
+      'VISTOS: Lo dispuesto en el Reglamento Academico Vigente',
+      'CONSIDERANDO: Que corresponde fijar el cronograma institucional',
+      'RESUELVO: APRUEBASE EL CALENDARIO ACADEMICO 2030',
+      'MATRICULAS',
+      'Descripcion TAV 1° Semestre Segundo Semestre',
+      'Inicio Termino Inicio Termino Inicio Termino',
+      'Periodo Ordinario de Matricula para Estudiantes de Continuidad - - lun 02-12-2029 lun 13-01-2030 mie 01-07-2030 lun 26-07-2030',
+      'PERIODO ACADEMICO',
+      'Periodo Induccion Estudiantes de Inicio (Semana cero) - - lun 04-03-2030 sab 09-03-2030 - -',
+      'Periodo de Clases Temporada Academica Ordinaria - - lun',
+      '11-03-2030 mar 23-07-2030 lun 12-08-2030 mar 24-12-2030',
+      'Periodo de Clases Temporada Academica Extraordinaria de Verano lun 07-01-2030 vie 08-02-2030 - - - -',
+      'Cierre Academico y Termino del Semestre lun 11-02-2030 mie 24-07-2030 mie 25-12-2030',
+      'INSCRIPCION DE ASIGNATURAS',
+      'Periodo Ordinario de Inscripcion de Asignaturas lun 30-12-2029 mar 31-12-2029 mar 14-01-2030 jue 16-01-2030 lun 29-07-2030 jue 01-08-2030',
+      'EXAMINACIONES',
+      'Periodo de Examenes - - lun 08-07-2030 mar 23-07-2030 lun 09-12-2030 mar 24-12-2030',
+      'REGLAMENTARIOS',
+      'Periodo para Retiro de Asignaturas - - lun 11-03-2030 sab 13-04-2030 lun 12-08-2030 sab 14-09-2030',
+      'PASTORAL',
+      'Misiones Solidarias - - vie 04-01-2030 vie 11-01-2030 jue 25-07-2030 mie 31-07-2030',
+      'ASUNTOS ESTUDIANTILES',
+      'Feria de Vida Estudiantil - - lun 18-03-2030 vie 22-03-2030 - -',
+      'FERIADOS, VISPERAS DE FERIADOS E INTERFERIADOS',
+      'Feriado Dia del Trabajador - jue 01-05-2030 -',
+      'ENERO FEBRERO MARZO',
+      'L M M J V S D L M M J V S D',
+      '1 2 3 4 5 6 7 8 9 10 11 12 13 14',
+      'FIRMADO ELECTRONICAMENTE POR SECRETARIO GENERAL',
+      'COMUNIQUESE, REGISTRESE Y ARCHIVESE',
+    ]);
+
+    const parsed = academicCalendarService.parseAcademicCalendarPdf({
+      buffer: realistic2030Buffer,
+      fileName: 'calendario-academico-2030.pdf',
+    });
+
+    assert.equal(parsed.calendar.year, 2030);
+    assert.ok(parsed.stats.ignoredLinesCount >= 6, 'Debe omitir líneas de resolución, encabezados y grilla mensual');
+    assert.equal(parsed.calendar.sections.length, 8);
+
+    const allDescriptions = parsed.calendar.sections.flatMap((s) => s.items.map((i) => i.description)).join(' | ');
+    assert.ok(!/VISTOS|RESUELVO|ARCHIVESE|ENERO FEBRERO/i.test(allDescriptions));
+
+    const periodoSec = parsed.calendar.sections.find((s) => s.id === 'periodo-academico');
+    const clasesItem = periodoSec.items.find((i) => i.description.includes('Temporada Academica Ordinaria'));
+    assert.equal(clasesItem.sem1.start, '2030-03-11');
+    assert.equal(clasesItem.sem1.displayStart, 'lun 11-03-2030');
+    assert.equal(clasesItem.sem2.end, '2030-12-24');
+    assert.equal(clasesItem.tav.start, null);
+
+    // Guardar y actualizar 2030 sin afectar 2026 ni duplicar año
+    await academicCalendarService.saveAcademicCalendar(parsed.calendar, 'admin-test@duoc.cl');
+    const updated2030 = await academicCalendarService.saveAcademicCalendar(
+      { ...parsed.calendar, resolution: 'Resolución N° 22/2029 Actualizada' },
+      'admin-test@duoc.cl'
+    );
+    assert.equal(updated2030.year, 2030);
+
+    const allAfter = await academicCalendarService.getAllCalendars();
+    const count2030 = allAfter.filter((c) => Number(c.year) === 2030).length;
+    assert.equal(count2030, 1);
+    const cal2026 = allAfter.find((c) => Number(c.year) === 2026);
+    assert.ok(cal2026 && cal2026.sections.length >= 6);
+  });
+
+  test('6. Endpoints públicos GET /api/calendar y GET /api/calendar/:year exponen años y validaciones', async () => {
+    const listRes = await request('/api/calendar', { headers: studentHeaders });
+    assert.equal(listRes.status, 200);
+    assert.equal(listRes.body.success, true);
+    assert.ok(listRes.body.years.includes(2026));
+    assert.ok(listRes.body.years.includes(2027));
+
+    const res2026 = await request('/api/calendar/2026', { headers: studentHeaders });
+    assert.equal(res2026.status, 200);
+    assert.equal(res2026.body.calendar.year, 2026);
+    assert.ok(Array.isArray(res2026.body.calendar.sections) && res2026.body.calendar.sections.length >= 6);
+
+    const res2027 = await request('/api/calendar/2027', { headers: studentHeaders });
+    assert.equal(res2027.status, 200);
+    assert.equal(res2027.body.calendar.year, 2027);
+    assert.ok(Array.isArray(res2027.body.calendar.sections) && res2027.body.calendar.sections.length >= 4);
+
+    const badYear = await request('/api/calendar/abc', { headers: studentHeaders });
+    assert.equal(badYear.status, 400);
+
+    const missingYear = await request('/api/calendar/2099', { headers: studentHeaders });
+    assert.equal(missingYear.status, 404);
+  });
 });

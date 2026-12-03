@@ -471,7 +471,13 @@ export const DashboardPage = () => {
                 {/* Columna derecha: Calendario Académico elevado en blanco (5 columnas) */}
                 <div className="lg:col-span-5 min-w-0 flex flex-col justify-start">
                   <div className="rounded-2xl bg-white text-slate-900 p-1.5 border border-[#BFD3E6]/40 shadow-[0_20px_40px_-16px_rgba(0,27,46,0.38)]">
-                    <AcademicMonthCalendar />
+                    <AcademicMonthCalendar
+                      onOpenFullCalendar={() => {
+                        if (PROMOTED_ARTICLES[0]) {
+                          handleOpenPromotedArticle(PROMOTED_ARTICLES[0]);
+                        }
+                      }}
+                    />
                   </div>
                 </div>
               </div>

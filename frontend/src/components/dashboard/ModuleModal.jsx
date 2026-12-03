@@ -16,6 +16,7 @@ import { useOnClickOutside } from '../../hooks/useOnClickOutside';
 import { lazyLoad } from '../../utils/lazyLoad';
 import { simplifyText, simplifyArticleHtml } from '../../utils/clearReadingUtils';
 import { sanitizeArticleHtml, escapeHtml } from '../../utils/sanitizeHtml';
+import { AcademicCalendarViewer } from '../common/AcademicCalendarViewer';
 
 const TomaRamosSimulator = lazyLoad(
   () => import('../simulation/TomaRamosSimulator'),
@@ -68,6 +69,11 @@ export const ModuleModal = ({
   const { announce, getVoiceProps, clearReadingMode, reducedMotion } = useAccessibility();
   const modalRef = useRef(null);
   const closeButtonRef = useRef(null);
+  const articleBackButtonRef = useRef(null);
+  const calendarScrollRef = useRef(null);
+  const articleTriggerRefs = useRef(new Map());
+  const lastOpenedArticleKeyRef = useRef(null);
+  const shouldRestoreArticleFocusRef = useRef(false);
 
   const [activeTramite, setActiveTramite] = useState(initialSubmodule);
   const [activeArticle, setActiveArticle] = useState(initialArticle);
@@ -78,6 +84,8 @@ export const ModuleModal = ({
     setActiveTramite(initialSubmodule || null);
     setActiveArticle(initialArticle || null);
     setShowFullArticleText(false);
+    lastOpenedArticleKeyRef.current = null;
+    shouldRestoreArticleFocusRef.current = false;
   }, [initialSubmodule, initialArticle, category]);
 
   useEffect(() => {
@@ -90,13 +98,42 @@ export const ModuleModal = ({
     );
   }, [category, initialSubmodule, initialArticle, announce]);
 
+  useEffect(() => {
+    if (activeArticle) {
+      calendarScrollRef.current?.scrollTo?.({ top: 0 });
+      const frame = requestAnimationFrame(() => {
+        articleBackButtonRef.current?.focus({ preventScroll: true });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    if (!activeArticle && activeTramite && shouldRestoreArticleFocusRef.current) {
+      shouldRestoreArticleFocusRef.current = false;
+      const key = lastOpenedArticleKeyRef.current;
+      if (key) {
+        const frame = requestAnimationFrame(() => {
+          articleTriggerRefs.current.get(key)?.focus();
+        });
+        return () => cancelAnimationFrame(frame);
+      }
+    }
+    return undefined;
+  }, [activeArticle, activeTramite]);
+
+  const handleCloseArticle = useCallback(() => {
+    shouldRestoreArticleFocusRef.current = true;
+    setActiveArticle(null);
+    announce(
+      `Regresando a ${activeTramite ? activeTramite.title : 'los artículos del tema'}`,
+      'polite'
+    );
+  }, [activeTramite, announce]);
+
   const handleModalEscape = useCallback(() => {
     if (showSimulator) {
       setShowSimulator(false);
       announce('Cerrando simulador y regresando al trámite', 'polite');
     } else if (activeArticle) {
-      setActiveArticle(null);
-      announce('Regresando a los artículos del tema', 'polite');
+      handleCloseArticle();
     } else if (activeTramite) {
       setActiveTramite(null);
       announce('Regresando a la lista de temas', 'polite');
@@ -104,7 +141,7 @@ export const ModuleModal = ({
       onClose();
       announce('Ventana cerrada', 'polite');
     }
-  }, [showSimulator, activeArticle, activeTramite, onClose, announce]);
+  }, [showSimulator, activeArticle, activeTramite, handleCloseArticle, onClose, announce]);
 
   useAccessibleModal({
     isOpen: Boolean(category),
@@ -128,6 +165,8 @@ export const ModuleModal = ({
   );
 
   const handleSelectTramite = (sub) => {
+    lastOpenedArticleKeyRef.current = null;
+    shouldRestoreArticleFocusRef.current = false;
     setActiveTramite(sub);
     setActiveArticle(null);
     setShowFullArticleText(false);
@@ -135,14 +174,28 @@ export const ModuleModal = ({
   };
 
   const handleOpenArticle = (art) => {
+    lastOpenedArticleKeyRef.current = art.id || art.title;
+    shouldRestoreArticleFocusRef.current = false;
     setActiveArticle(art);
     setShowFullArticleText(false);
     announce(`Abriendo guía completa: ${art.title}`, 'polite');
   };
 
+  const isAcademicCalendarArticle = Boolean(
+    activeArticle &&
+      (String(activeArticle.id) === '33719813119245' ||
+        String(activeTramite?.id || '').startsWith('calendario-academico') ||
+        /calendario\s+acad[eé]mico/i.test(String(activeArticle.title || '')))
+  );
+  const calendarYearMatch = `${activeArticle?.title || ''} ${activeTramite?.title || ''} ${
+    activeTramite?.id || ''
+  }`.match(/\b(20\d{2})\b/);
+  const calendarInitialYear = calendarYearMatch ? Number.parseInt(calendarYearMatch[1], 10) : null;
+
   const rawArticleHtml =
     activeArticle?.body || `<p>${escapeHtml(activeArticle?.summary || '')}</p>`;
-  const simplifiedArticleHtml = activeArticle ? simplifyArticleHtml(rawArticleHtml) : '';
+  const simplifiedArticleHtml =
+    activeArticle && !isAcademicCalendarArticle ? simplifyArticleHtml(rawArticleHtml) : '';
   const isClearReadingArticle = Boolean(
     clearReadingMode && !showFullArticleText && simplifiedArticleHtml
   );
@@ -180,6 +233,35 @@ export const ModuleModal = ({
     }
 
     if (activeArticle) {
+      if (isAcademicCalendarArticle) {
+        return (
+          /* =========================================================
+             VISTA 1B: CALENDARIO ACADÉMICO ANUAL ESTRUCTURADO
+             ========================================================= */
+          <div
+            ref={calendarScrollRef}
+            className="flex-1 min-h-0 overflow-y-auto nexo-modal-scroll"
+          >
+            <AcademicCalendarViewer initialYear={calendarInitialYear} hideTitle />
+
+            <div className="mx-4 sm:mx-8 mb-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-700">
+              <span>
+                Fuente oficial institucional: Dirección de Registros Académicos Duoc UC.
+              </span>
+              <a
+                href="https://www.duoc.cl/calendario-academico/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-400 bg-slate-50 hover:bg-[#002B49] text-[#002B49] hover:text-white font-semibold inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
+              >
+                <span>Descargar calendario oficial en Duoc UC</span>
+                <span className="sr-only"> (abre en nueva pestaña)</span>
+              </a>
+            </div>
+          </div>
+        );
+      }
+
       return (
         /* =========================================================
            VISTA 1: GUÍA COMPLETA (LEER GUÍA SIN SALIR DE NEXO360)
@@ -188,10 +270,11 @@ export const ModuleModal = ({
           {/* Barra superior de navegación interna */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <button
+              ref={articleBackButtonRef}
               type="button"
-              onClick={() => setActiveArticle(null)}
+              onClick={handleCloseArticle}
               {...getVoiceProps(`Volver a ${activeTramite ? activeTramite.title : 'artículos'}`)}
-              className="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#002B49] hover:text-[#001D33] rounded-lg px-2.5 -ml-2 hover:bg-slate-100 transition-colors"
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#002B49] hover:text-[#001D33] rounded-lg px-2.5 -ml-2 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Volver a {activeTramite ? activeTramite.title : 'artículos'}</span>
@@ -319,40 +402,19 @@ export const ModuleModal = ({
     }
 
     if (activeTramite) {
+      const hasRelatedArticles =
+        Array.isArray(activeTramite.articles) && activeTramite.articles.length > 0;
       return (
         /* =========================================================
-           VISTA 2: DETALLE DEL TRÁMITE / APARTADO (LISTA DE GUÍAS)
+           VISTA 2: DETALLE DEL TRÁMITE / APARTADO (2 COLUMNAS RESPONSIVAS)
            ========================================================= */
-        <div className="flex-1 min-h-0 p-4 sm:p-8 space-y-6 overflow-y-auto animate-fade-in">
-          <button
-            type="button"
-            onClick={() => setActiveTramite(null)}
-            {...getVoiceProps(`Ver todos los temas de ${category.title}`)}
-            className="min-h-[38px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#002B49] rounded-lg px-2 -ml-2 hover:bg-slate-50 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Ver todos los temas de {category.title}</span>
-          </button>
-
-          <article className="space-y-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
-                {activeTramite.estimatedDays !== undefined && activeTramite.estimatedDays !== null
-                  ? (activeTramite.estimatedDays > 0 ? `Plazo: ${activeTramite.estimatedDays} días hábiles` : 'Plazo: Inmediato')
-                  : 'Plazo por confirmar'}
-              </span>
-              {activeTramite.destinationPortal && (
-                <span className="text-xs font-medium px-3 py-1 rounded-full bg-blue-50 text-[#002B49]">
-                  {activeTramite.destinationPortal}
-                </span>
-              )}
-            </div>
-
+        <div className="flex-1 min-h-0 p-4 sm:p-6 lg:p-8 space-y-5 overflow-y-auto nexo-modal-scroll animate-fade-in">
+          <div className="space-y-5">
             {/* Simulador de Toma de Ramos & Acceso Oficial al Portal Real */}
             {activeTramite.id === 'inscripcion-asignaturas' && (
               <div className="p-5 bg-slate-50/80 border border-slate-200 rounded-2xl flex flex-col gap-4 shadow-xs">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-xs font-semibold text-[#002B49] uppercase tracking-wider block">
                       Portal Oficial — Toma de Ramos y Modificación de Asignaturas
                     </span>
@@ -373,7 +435,7 @@ export const ModuleModal = ({
                 </div>
 
                 <div className="pt-3 border-t border-slate-200/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-xs font-semibold text-slate-800 block">
                       ¿Deseas practicar antes? Simulador de Toma de Ramos y Modificación
                     </span>
@@ -388,7 +450,7 @@ export const ModuleModal = ({
                       announce('Abriendo simulador de Toma de Ramos y Modificación de Asignaturas', 'polite');
                     }}
                     {...getVoiceProps('Practicar en el simulador de Toma de Ramos')}
-                    className="min-h-[40px] px-4 py-2 bg-[#FFB81C] hover:bg-amber-400 text-slate-950 font-medium text-xs sm:text-sm rounded-xl shrink-0 flex items-center gap-2 shadow-xs transition-all active:scale-[0.98]"
+                    className="min-h-[44px] px-4 py-2 bg-[#FFB81C] hover:bg-amber-400 text-slate-950 font-medium text-xs sm:text-sm rounded-xl shrink-0 flex items-center gap-2 shadow-xs transition-all active:scale-[0.98]"
                   >
                     <Package className="w-4 h-4 text-slate-950" aria-hidden="true" />
                     <span>Practicar en el simulador</span>
@@ -399,7 +461,8 @@ export const ModuleModal = ({
 
             {/* Requisitos del trámite si existen */}
             {Array.isArray(activeTramite.requirements) && activeTramite.requirements.length > 0 && (
-              <div
+              <section
+                aria-labelledby="modal-requirements-heading"
                 {...getVoiceProps(`Requisitos para este trámite: ${activeTramite.requirements.join(', ')}`)}
                 className="bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200/80 space-y-3"
               >
@@ -410,171 +473,194 @@ export const ModuleModal = ({
                   >
                     <CheckCircle className="w-4 h-4" aria-hidden="true" />
                   </div>
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900">
+                  <h3 id="modal-requirements-heading" className="text-base sm:text-lg font-bold text-slate-900">
                     Requisitos para este trámite
                   </h3>
                 </div>
                 <ul className="space-y-2 pl-1">
                   {activeTramite.requirements.map((req, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                    <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 min-w-0 break-words">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#002B49] mt-2 shrink-0" aria-hidden="true" />
-                      <span>{req}</span>
+                      <span className="min-w-0 break-words">{req}</span>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             )}
 
-            {/* Pasos a seguir - Con badges numerados y espaciado generoso */}
-            <div
-              {...getVoiceProps(`Cómo realizar este trámite. ${displayedInstructions}`)}
-              className="bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200/80 space-y-5"
-            >
-              <div className="flex items-center gap-2.5">
-                <div
-                  className="w-9 h-9 rounded-xl bg-[#002B49] text-[#FFB81C] flex items-center justify-center shrink-0"
-                  aria-hidden="true"
-                >
-                  <BookOpen className="w-4 h-4" aria-hidden="true" />
-                </div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                  Cómo realizar este trámite
-                </h3>
-              </div>
-
-              {(() => {
-                // Separar las instrucciones en pasos numerados
-                const steps = displayedInstructions
-                  .split('\n')
-                  .map(line => line.trim())
-                  .filter(line => line.length > 0)
-                  .map(line => {
-                    // Detectar si la línea ya empieza con número
-                    const match = line.match(/^(\d+)[\.\:\)]\s*(.*)/);
-                    if (match) {
-                      return { number: Number.parseInt(match[1], 10), text: match[2] };
-                    }
-                    // Si no tiene número, asignar secuencialmente
-                    return { text: line };
-                  });
-
-                let stepCounter = 0;
-                return steps.map((step, idx) => {
-                  const stepNum = step.number || ++stepCounter;
-                  const stepText = step.text || step;
-                  return (
-                    <div
-                      key={`${idx}-${stepNum}`}
-                      className="flex gap-3 p-3 bg-white rounded-xl border border-slate-200/80 shadow-xs"
-                    >
-                      <span
-                        className="flex-shrink-0 w-7 h-7 rounded-full bg-[#002B49] text-[#FFB81C] font-bold text-xs flex items-center justify-center"
-                        aria-label={`Paso ${stepNum}`}
-                      >
-                        {stepNum}
-                      </span>
-                      <div className="flex-1 min-w-0 pt-0.5">
-                        <p className="text-slate-700 leading-relaxed text-sm sm:text-base whitespace-pre-wrap">
-                          {stepText}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                });
-              })()}
-
-              {/* Acción principal hacia el portal oficial inmediatamente después de los pasos */}
-              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <a
-                  href={activeTramite.link || activeTramite.directUrl || 'https://www.duoc.cl'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  {...getVoiceProps(activeTramite.actionLabel || 'Ir al portal oficial para este trámite')}
-                  className="min-h-[46px] px-6 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
-                >
-                  <span>{activeTramite.actionLabel || 'Ir al portal oficial para este trámite'}</span>
-                  <span className="sr-only"> (abre en nueva pestaña)</span>
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTramite(null)}
-                  {...getVoiceProps('Ver otros trámites')}
-                  className="min-h-[46px] px-5 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-100 transition-colors cursor-pointer"
-                >
-                  Ver otros trámites
-                </button>
-              </div>
-
-              <div className="pt-2 border-t border-slate-200/70 flex items-start gap-2.5 text-xs text-slate-600">
-                <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>
-                  Recuerda tener tu sesión iniciada con tu cuenta institucional (@duocuc.cl) de Sede Alameda.
-                </span>
-              </div>
-            </div>
-
-            {/* ARTÍCULOS DE AYUDA RELACIONADOS CON BOTÓN "LEER GUÍA" INTERNO */}
-            {Array.isArray(activeTramite.articles) && activeTramite.articles.length > 0 && (
-              <div className="space-y-3 pt-1">
-                <div className="flex items-center justify-between">
-                  <h4
-                    {...getVoiceProps(`Artículos de ayuda relacionados: ${activeTramite.articles.length}`)}
-                    className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5"
+            {/* Disposición a dos columnas: Izquierda instrucciones y CTA (DOM primero), Derecha artículos relacionados */}
+            <div className={hasRelatedArticles ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-stretch' : 'space-y-6'}>
+              {/* Columna Izquierda: Cómo realizar este trámite */}
+              <section
+                aria-labelledby="modal-steps-heading"
+                {...getVoiceProps(`Cómo realizar este trámite. ${displayedInstructions}`)}
+                className={`${hasRelatedArticles ? 'lg:col-span-6 h-full lg:h-[min(60vh,540px)] lg:overflow-hidden ' : 'lg:max-h-[min(62vh,560px)] lg:overflow-hidden '}bg-slate-50/80 p-5 sm:p-6 lg:p-7 rounded-2xl border border-slate-200/80 flex flex-col gap-4 min-w-0`}
+              >
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <div
+                    className="w-9 h-9 rounded-xl bg-[#002B49] text-[#FFB81C] flex items-center justify-center shrink-0"
+                    aria-hidden="true"
                   >
-                    <FileText className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                    <span>Artículos de ayuda relacionados ({activeTramite.articles.length})</span>
-                  </h4>
-                  <span className="text-[11px] text-slate-400">
-                    Haz clic en Leer guía para abrir la información
+                    <BookOpen className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <h3 id="modal-steps-heading" className="text-base sm:text-lg font-bold text-slate-900">
+                    Cómo realizar este trámite
+                  </h3>
+                </div>
+
+                <div
+                  tabIndex={0}
+                  aria-label="Pasos para realizar este trámite"
+                  className="min-h-0 overflow-y-auto nexo-modal-scroll pr-1 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
+                >
+                  {(() => {
+                    const steps = displayedInstructions
+                      .split('\n')
+                      .map((line) => line.trim())
+                      .filter((line) => line.length > 0)
+                      .map((line) => {
+                        const match = line.match(/^(\d+)[\.\:\)]\s*(.*)/);
+                        if (match) {
+                          return { number: Number.parseInt(match[1], 10), text: match[2] };
+                        }
+                        return { text: line };
+                      });
+
+                    let stepCounter = 0;
+                    return (
+                      <ol className="space-y-3">
+                        {steps.map((step, idx) => {
+                          const stepNum = step.number || ++stepCounter;
+                          const stepText = step.text || step;
+                          return (
+                            <li
+                              key={`${idx}-${stepNum}`}
+                              className="flex gap-3 p-3.5 bg-white rounded-xl border border-slate-200/80 shadow-xs min-w-0"
+                            >
+                              <span
+                                className="flex-shrink-0 w-7 h-7 rounded-full bg-[#002B49] text-[#FFB81C] font-bold text-xs flex items-center justify-center"
+                                aria-label={`Paso ${stepNum}`}
+                              >
+                                {stepNum}
+                              </span>
+                              <div className="flex-1 min-w-0 pt-0.5">
+                                <p className="text-slate-700 leading-relaxed text-sm sm:text-base whitespace-pre-wrap break-words">
+                                  {stepText}
+                                </p>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    );
+                  })()}
+                </div>
+
+                {/* Acción principal centrada horizontalmente y equidistante entre pasos y nota */}
+                <div className="grow shrink-0 flex items-center justify-center py-2 min-w-0">
+                  <a
+                    href={activeTramite.link || activeTramite.directUrl || 'https://www.duoc.cl'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    {...getVoiceProps(activeTramite.actionLabel || 'Ir al portal oficial para este trámite')}
+                    className="mx-auto min-h-[44px] px-6 py-2.5 bg-[#002B49] hover:bg-[#001D33] text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs inline-flex items-center justify-center gap-2 text-center transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2"
+                  >
+                    <span>{activeTramite.actionLabel || 'Ir al portal oficial para este trámite'}</span>
+                    <span className="sr-only"> (abre en nueva pestaña)</span>
+                  </a>
+                </div>
+
+                <div className="shrink-0 pt-3 border-t border-slate-200/70 flex items-start gap-2.5 text-xs text-slate-600">
+                  <CheckCircle className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span className="min-w-0 break-words">
+                    Recuerda tener tu sesión iniciada con tu cuenta institucional (@duocuc.cl) de Sede Alameda.
                   </span>
                 </div>
+              </section>
 
-                <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
-                  {activeTramite.articles.map((art) => {
-                    const artSummary = clearReadingMode
-                      ? simplifyText(art.summary, { maxSentences: 1, maxChars: 130 })
-                      : art.summary;
-                    return (
-                      <div
-                        key={art.id || art.title}
-                        className="p-4 hover:bg-slate-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+              {/* Columna Derecha: Artículos de ayuda relacionados */}
+              {hasRelatedArticles && (
+                <section
+                  aria-labelledby="modal-articles-heading"
+                  className="lg:col-span-6 h-full lg:h-[min(60vh,540px)] lg:overflow-hidden bg-slate-50/80 p-5 sm:p-6 lg:p-7 rounded-2xl border border-slate-200/80 flex flex-col gap-4 min-w-0"
+                >
+                  <div className="space-y-1 shrink-0">
+                    <h3
+                      id="modal-articles-heading"
+                      {...getVoiceProps(`Artículos de ayuda relacionados: ${activeTramite.articles.length}`)}
+                      className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"
+                    >
+                      <span
+                        className="w-9 h-9 rounded-xl bg-[#002B49] text-[#FFB81C] flex items-center justify-center shrink-0"
+                        aria-hidden="true"
                       >
-                        <div className="space-y-1 pr-2">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenArticle(art)}
-                            {...getVoiceProps(`Leer guía: ${art.title}`)}
-                            className="text-left font-semibold text-slate-900 text-xs sm:text-sm hover:text-[#002B49] hover:underline cursor-pointer"
+                        <FileText className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                      <span>Artículos de ayuda relacionados ({activeTramite.articles.length})</span>
+                    </h3>
+                    <p className="text-xs text-slate-600 pl-11">
+                      Haz clic en Leer guía para abrir la información
+                    </p>
+                  </div>
+
+                  <div className="flex-1 min-h-0 overflow-y-auto nexo-modal-scroll rounded-2xl border border-slate-200 bg-white shadow-xs">
+                    <ul className="divide-y divide-slate-200/80">
+                      {activeTramite.articles.map((art) => {
+                        const artKey = art.id || art.title;
+                        const artSummary = art.summary
+                          ? simplifyText(art.summary, {
+                              maxSentences: clearReadingMode ? 1 : 2,
+                              maxChars: clearReadingMode ? 120 : 155,
+                            })
+                          : '';
+                        return (
+                          <li
+                            key={artKey}
+                            className="p-4 sm:p-5 hover:bg-slate-50/70 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 group min-w-0"
                           >
-                            {art.title}
-                          </button>
-                          {artSummary && (
-                            <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                              {artSummary}
-                            </p>
-                          )}
-                        </div>
+                            <div className="space-y-1.5 min-w-0 flex-1">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenArticle(art)}
+                                {...getVoiceProps(`Leer guía: ${art.title}`)}
+                                className="text-left font-semibold text-slate-900 text-xs sm:text-sm hover:text-[#002B49] hover:underline cursor-pointer break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] rounded"
+                              >
+                                {art.title}
+                              </button>
+                              {artSummary && (
+                                <p className="text-xs text-slate-600 leading-relaxed break-words">
+                                  {artSummary}
+                                </p>
+                              )}
+                            </div>
 
-                        {/* Botón "Leer guía" que abre la guía directamente en Nexo360 */}
-                        <button
-                          type="button"
-                          onClick={() => handleOpenArticle(art)}
-                          aria-label={`Leer guía: ${art.title}`}
-                          {...getVoiceProps(`Leer guía: ${art.title}`)}
-                          className="min-h-[38px] px-3.5 py-1.5 bg-slate-100 hover:bg-[#002B49] text-slate-800 hover:text-white font-semibold text-xs rounded-xl shrink-0 inline-flex items-center gap-1.5 transition-colors self-start sm:self-center cursor-pointer shadow-2xs"
-                        >
-                          <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>Leer guía</span>
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-          </article>
+                            {/* Botón "Leer guía" que abre la guía directamente en Nexo360 */}
+                            <button
+                              ref={(node) => {
+                                if (node) {
+                                  articleTriggerRefs.current.set(artKey, node);
+                                } else {
+                                  articleTriggerRefs.current.delete(artKey);
+                                }
+                              }}
+                              type="button"
+                              onClick={() => handleOpenArticle(art)}
+                              aria-label={`Leer guía: ${art.title}`}
+                              {...getVoiceProps(`Leer guía: ${art.title}`)}
+                              className="min-h-[44px] min-w-[44px] px-4 py-2 bg-[#EDF4FB] hover:bg-[#002B49] text-[#002B49] hover:text-white border border-[#BFD5EA] font-semibold text-xs rounded-xl shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-colors self-start sm:self-center cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2"
+                            >
+                              <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>Leer guía</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </section>
+              )}
+            </div>
+          </div>
         </div>
       );
     }
@@ -610,18 +696,21 @@ export const ModuleModal = ({
                     {subDescription}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-1.5 mb-2">
-                    {sub.articles && sub.articles.length > 0 && (
-                      <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full inline-block">
-                        {sub.articles.length} {sub.articles.length === 1 ? 'guía oficial' : 'guías oficiales'}
-                      </span>
-                    )}
-                    <span className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full inline-block">
-                      {sub.estimatedDays !== undefined && sub.estimatedDays !== null
-                        ? (sub.estimatedDays > 0 ? `${sub.estimatedDays} días hábiles` : 'Inmediato')
-                        : 'Plazo por confirmar'}
-                    </span>
-                  </div>
+                  {((sub.articles && sub.articles.length > 0) ||
+                    (sub.estimatedDays !== undefined && sub.estimatedDays !== null)) && (
+                    <div className="flex flex-wrap items-center gap-1.5 mb-2">
+                      {sub.articles && sub.articles.length > 0 && (
+                        <span className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full inline-block">
+                          {sub.articles.length} {sub.articles.length === 1 ? 'guía oficial' : 'guías oficiales'}
+                        </span>
+                      )}
+                      {sub.estimatedDays !== undefined && sub.estimatedDays !== null && (
+                        <span className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full inline-block">
+                          {sub.estimatedDays > 0 ? `${sub.estimatedDays} días hábiles` : 'Inmediato'}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="pt-3 border-t border-slate-200/60 mt-2 flex items-center justify-between gap-2">
@@ -642,6 +731,16 @@ export const ModuleModal = ({
     );
   };
 
+  const isTwoColumnTramiteView = Boolean(
+    activeTramite &&
+      !activeArticle &&
+      !showSimulator &&
+      Array.isArray(activeTramite.articles) &&
+      activeTramite.articles.length > 0
+  );
+
+  const isWideModalView = isTwoColumnTramiteView || isAcademicCalendarArticle;
+
   const modalContent = (
     <div
       role="dialog"
@@ -652,10 +751,12 @@ export const ModuleModal = ({
     >
       <div
         ref={modalRef}
-        className="nexo-glass-modal relative w-full max-w-4xl rounded-2xl border overflow-hidden flex flex-col max-h-[calc(100dvh-7.5rem)] sm:max-h-[92vh] my-0 sm:my-auto"
+        className={`nexo-glass-modal relative ${
+          isWideModalView ? 'w-[94vw] max-w-[1320px]' : 'w-full max-w-4xl'
+        } rounded-2xl border overflow-hidden flex flex-col max-h-[calc(100dvh-7.5rem)] sm:max-h-[92vh] my-0 sm:my-auto`}
       >
         {/* Cabecera institucional limpia y calmada */}
-        <header className="nexo-glass-header text-slate-900 px-4 py-3 sm:px-8 sm:py-5 flex items-start justify-between border-b shrink-0">
+        <header className="nexo-glass-header relative z-10 bg-[#F5F9FF] text-slate-900 px-4 py-3 sm:px-8 sm:py-5 flex items-start justify-between border-b border-slate-200 shrink-0">
           <div className="pr-2 min-w-0 flex-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#002B49] block mb-1 truncate sm:whitespace-normal">
               {eyebrow}
@@ -682,7 +783,7 @@ export const ModuleModal = ({
             onClick={onClose}
             aria-label="Cerrar ventana"
             {...getVoiceProps('Cerrar ventana')}
-            className="min-h-[40px] min-w-[40px] p-2 text-slate-500 hover:text-[#001B2E] hover:bg-[#EAF2FA] rounded-xl transition-colors ml-3 sm:ml-4 shrink-0 flex items-center justify-center"
+            className="min-h-[44px] min-w-[44px] p-2 text-slate-500 hover:text-[#001B2E] hover:bg-[#EAF2FA] rounded-xl transition-colors ml-3 sm:ml-4 shrink-0 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -700,24 +801,41 @@ export const ModuleModal = ({
             <span className="truncate sm:whitespace-normal">Centro de Ayuda — Duoc UC - Sede Alameda</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {activeArticle && (
+          <div className="flex flex-wrap items-center justify-end gap-2.5 min-w-0 max-w-full">
+            {activeTramite && !activeArticle && !showSimulator && (
               <button
                 type="button"
-                onClick={() => setActiveArticle(null)}
-                {...getVoiceProps('Volver a guías')}
-                className="min-h-[38px] px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl border border-slate-200/90 transition-colors cursor-pointer"
+                onClick={() => setActiveTramite(null)}
+                aria-label={`Ver todos los temas de ${category.title}`}
+                {...getVoiceProps(`Ver todos los temas de ${category.title}`)}
+                className="min-h-[44px] min-w-[44px] max-w-full px-4 py-2 bg-[#EAF2FA] hover:bg-[#002B49] text-[#002B49] hover:text-white font-semibold text-xs rounded-xl border-2 border-[#002B49] inline-flex items-center justify-center gap-2 text-center transition-colors cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2"
               >
-                Volver a guías
+                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="break-words">Ver todos los temas de {category.title}</span>
+              </button>
+            )}
+            {activeArticle && (
+              <button
+                ref={isAcademicCalendarArticle ? articleBackButtonRef : undefined}
+                type="button"
+                onClick={handleCloseArticle}
+                aria-label="Volver a guías"
+                {...getVoiceProps('Volver a guías')}
+                className="min-h-[44px] min-w-[44px] px-4 py-2 bg-[#EAF2FA] hover:bg-[#002B49] text-[#002B49] hover:text-white font-semibold text-xs rounded-xl border-2 border-[#002B49] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Volver a guías</span>
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
+              aria-label="Cerrar ventana"
               {...getVoiceProps('Cerrar')}
-              className="min-h-[38px] px-4 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl border border-slate-200/90 transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] px-4 py-2 bg-white hover:bg-rose-50 text-slate-900 hover:text-rose-900 font-semibold text-xs rounded-xl border-2 border-slate-500 hover:border-rose-700 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2"
             >
-              Cerrar
+              <X className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Cerrar</span>
             </button>
           </div>
         </footer>

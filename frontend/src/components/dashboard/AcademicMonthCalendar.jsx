@@ -90,6 +90,35 @@ export const ACADEMIC_EVENTS = mergeDeduplicatedEvents([
   ...ACADEMIC_EVENTS_2027,
 ]);
 
+function extractEventsFromCalendarDocs(calendars) {
+  if (!Array.isArray(calendars)) return [];
+  const dynamicEvents = [];
+  for (const cal of calendars) {
+    for (const sec of cal.sections || []) {
+      for (const item of sec.items || []) {
+        const desc = item.description;
+        if (!desc) continue;
+        for (const [periodKey, periodLabel] of [
+          ['tav', 'TAV'],
+          ['sem1', '1° Semestre'],
+          ['sem2', '2° Semestre'],
+        ]) {
+          const cell = item[periodKey];
+          if (!cell?.start) continue;
+          const prefix = sec.id === 'feriados' ? '' : `${periodLabel}: `;
+          if (cell.singleDate || !cell.end) {
+            dynamicEvents.push({ date: cell.start, title: `${prefix}${desc}`, type: 'milestone' });
+          } else {
+            dynamicEvents.push({ date: cell.start, title: `Inicio — ${prefix}${desc}`, type: 'period' });
+            dynamicEvents.push({ date: cell.end, title: `Término — ${prefix}${desc}`, type: 'deadline' });
+          }
+        }
+      }
+    }
+  }
+  return dynamicEvents;
+}
+
 const MONTH_NAMES = [
   'Enero',
   'Febrero',
@@ -140,8 +169,8 @@ function pad2(n) {
  * Componente accesible de Calendario Académico 2026 (Norma UNE 153101:2018 y WCAG 2.2 AA).
  * Grilla estructurada lunes a domingo, alto contraste, fecha completa en cifras y panel de lectura fácil.
  */
-export const AcademicMonthCalendar = ({ className = '' }) => {
-  const { announce, getVoiceProps, highContrast } = useAccessibility();
+export const AcademicMonthCalendar = ({ className = '', onOpenFullCalendar = null }) => {
+  const { announce, getVoiceProps } = useAccessibility();
 
   // Fecha de referencia actual (entorno Nexo360 2026)
   const todayRef = useMemo(() => new Date(), []);
@@ -154,42 +183,51 @@ export const AcademicMonthCalendar = ({ className = '' }) => {
   const [viewMonth, setViewMonth] = useState(todayMonth);
   const [selectedYmd, setSelectedYmd] = useState(todayYmd);
   const [academicWeekInfo, setAcademicWeekInfo] = useState(null);
+  const [remoteEvents, setRemoteEvents] = useState([]);
 
-  // Cargar estado de semana académica en vivo desde /calendar/current
+  // Cargar estado de semana académica y eventos anuales estructurados desde la API
   useEffect(() => {
     let isMounted = true;
-    api
-      .getCurrentAcademicCalendar(todayYmd)
-      .then((res) => {
-        const info = res?.current || res?.academicWeek;
-        if (isMounted && info) {
-          setAcademicWeekInfo(info);
-        }
-      })
-      .catch(() => {
-        // Fallback silencioso a hitos canónicos locales
-      });
+    Promise.allSettled([
+      api.getCurrentAcademicCalendar(todayYmd),
+      api.getAcademicCalendars(),
+    ]).then(([currRes, listRes]) => {
+      if (!isMounted) return;
+      if (currRes.status === 'fulfilled') {
+        const info = currRes.value?.current || currRes.value?.academicWeek;
+        if (info) setAcademicWeekInfo(info);
+      }
+      if (listRes.status === 'fulfilled' && Array.isArray(listRes.value?.calendars)) {
+        const dynamic = extractEventsFromCalendarDocs(listRes.value.calendars);
+        if (dynamic.length > 0) setRemoteEvents(dynamic);
+      }
+    });
     return () => {
       isMounted = false;
     };
   }, [todayYmd]);
 
-  // Indexar eventos 2026-2027 por fecha YYYY-MM-DD
+  const allAcademicEvents = useMemo(
+    () => mergeDeduplicatedEvents([...ACADEMIC_EVENTS, ...remoteEvents]),
+    [remoteEvents]
+  );
+
+  // Indexar eventos por fecha YYYY-MM-DD
   const eventsByDate = useMemo(() => {
     const map = new Map();
-    ACADEMIC_EVENTS.forEach((ev) => {
+    allAcademicEvents.forEach((ev) => {
       if (!map.has(ev.date)) {
         map.set(ev.date, []);
       }
       map.get(ev.date).push(ev);
     });
     return map;
-  }, []);
+  }, [allAcademicEvents]);
 
   // Próximo evento a partir de la fecha seleccionada
   const nextUpcomingEvent = useMemo(() => {
-    return ACADEMIC_EVENTS.find((ev) => ev.date >= selectedYmd) || ACADEMIC_EVENTS[0] || null;
-  }, [selectedYmd]);
+    return allAcademicEvents.find((ev) => ev.date >= selectedYmd) || allAcademicEvents[0] || null;
+  }, [allAcademicEvents, selectedYmd]);
 
   // Días del mes y alineación lunes a domingo
   const calendarCells = useMemo(() => {
@@ -513,6 +551,20 @@ export const AcademicMonthCalendar = ({ className = '' }) => {
                 </p>
               </div>
             )}
+          </div>
+        )}
+
+        {typeof onOpenFullCalendar === 'function' && (
+          <div className="mt-3 pt-2.5 border-t border-neutral-100">
+            <button
+              type="button"
+              onClick={onOpenFullCalendar}
+              {...getVoiceProps('Abrir calendario académico anual completo')}
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EAF2FA] hover:bg-[#002B49] text-[#002B49] hover:text-white border border-[#94B3D1] font-semibold text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
+            >
+              <span>Ver calendario académico anual</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </button>
           </div>
         )}
       </div>

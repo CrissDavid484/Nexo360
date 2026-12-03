@@ -628,6 +628,20 @@ export const api = {
   },
 
   /**
+   * Consultar calendarios académicos públicos estructurados año a año
+   */
+  async getAcademicCalendars() {
+    return request('/calendar');
+  },
+
+  /**
+   * Consultar calendario académico estructurado de un año específico
+   */
+  async getAcademicCalendarByYear(year) {
+    return request(`/calendar/${encodeURIComponent(year)}`);
+  },
+
+  /**
    * Consultar semana y semestre académico Duoc UC vigente
    */
   async getCurrentAcademicCalendar(date) {

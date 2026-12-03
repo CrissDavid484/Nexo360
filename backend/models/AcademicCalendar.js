@@ -24,6 +24,36 @@ const SemesterCalendarSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const CalendarPeriodCellSchema = new mongoose.Schema(
+  {
+    start: { type: String, default: null },
+    end: { type: String, default: null },
+    displayStart: { type: String, default: null },
+    displayEnd: { type: String, default: null },
+    singleDate: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
+const CalendarSectionItemSchema = new mongoose.Schema(
+  {
+    description: { type: String, required: true, trim: true },
+    tav: { type: CalendarPeriodCellSchema, default: () => ({}) },
+    sem1: { type: CalendarPeriodCellSchema, default: () => ({}) },
+    sem2: { type: CalendarPeriodCellSchema, default: () => ({}) },
+  },
+  { _id: false }
+);
+
+const CalendarSectionSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, trim: true },
+    title: { type: String, required: true, trim: true },
+    items: { type: [CalendarSectionItemSchema], default: [] },
+  },
+  { _id: false }
+);
+
 const AcademicCalendarSchema = new mongoose.Schema(
   {
     year: {
@@ -53,6 +83,10 @@ const AcademicCalendarSchema = new mongoose.Schema(
     },
     semesters: {
       type: [SemesterCalendarSchema],
+      default: [],
+    },
+    sections: {
+      type: [CalendarSectionSchema],
       default: [],
     },
     updatedBy: {

@@ -2902,12 +2902,17 @@ exports.importAcademicCalendar = async (req, res) => {
     const calendars = await academicCalendarService.getAllCalendars();
     const current = academicCalendarService.resolveAcademicWeekStatus(new Date(), calendars);
 
+    const sections = Array.isArray(saved.sections) ? saved.sections : [];
+    const itemsCount = sections.reduce((acc, s) => acc + (Array.isArray(s.items) ? s.items.length : 0), 0);
+
     await logAdminAction(req.user, {
       action: 'IMPORT',
       details: `Calendario Académico ${saved.year} actualizado desde ${saved.sourceFileName || 'PDF'}.`,
       metadata: {
         year: saved.year,
         sourceFileName: saved.sourceFileName,
+        sectionsCount: sections.length,
+        itemsCount,
       },
     });
 
@@ -2919,7 +2924,12 @@ exports.importAcademicCalendar = async (req, res) => {
     });
   } catch (err) {
     console.error('[AdminController] Error al importar calendario académico:', err.message);
-    return res.status(500).json({
+    const isValidationErr =
+      typeof err.message === 'string' &&
+      (err.message.includes('año académico') ||
+        err.message.includes('al menos un semestre') ||
+        err.message.includes('YYYY-MM-DD'));
+    return res.status(isValidationErr ? 400 : 500).json({
       success: false,
       message: err.message || 'No se pudo procesar el PDF de programación académica.',
     });

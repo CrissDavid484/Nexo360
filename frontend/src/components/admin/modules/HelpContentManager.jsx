@@ -692,7 +692,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
                         v{proc.version || 1}
                       </td>
                       <td className="px-4 py-3.5 text-xs text-neutral-600 font-medium">
-                        {proc.estimatedDays !== undefined && proc.estimatedDays !== null ? (proc.estimatedDays > 0 ? `${proc.estimatedDays} días hábiles` : 'Inmediato') : 'Plazo por confirmar'}
+                        {proc.estimatedDays !== undefined && proc.estimatedDays !== null ? (proc.estimatedDays > 0 ? `${proc.estimatedDays} días hábiles` : 'Inmediato') : '—'}
                       </td>
                       <td className="px-4 py-3.5 text-right space-x-1 whitespace-nowrap">
                         {/* Editar */}
@@ -969,7 +969,7 @@ export const HelpContentManager = ({ isAdmin, isCoordinator, getVoiceProps = () 
                         min="0"
                         max="60"
                         value={formData.estimatedDays ?? ''}
-                        placeholder="Ej. 3 (dejar en blanco para 'Plazo por confirmar')"
+                        placeholder="Ej. 3 (opcional)"
                         onChange={(e) => setFormData({ ...formData, estimatedDays: e.target.value })}
                         className="w-full px-3 py-2 text-xs rounded-xl border border-neutral-300 font-normal focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
                       />
