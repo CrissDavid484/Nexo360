@@ -191,6 +191,12 @@ const COMPONENT_SPECS = [
       '[ESCENARIO SIMULADO ORIENTATIVO]',
       'Datos reales registrados',
       'Escenario hipotético',
+      '1. Situación actual',
+      '2. Simular acompañamiento',
+      '3. Resultado proyectado y acciones',
+      'sendEmail',
+      'notifyStudent',
+      'notifyCoordinator',
     ],
     mustExclude: [
       'return 3.7;',

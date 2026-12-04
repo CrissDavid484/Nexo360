@@ -544,3 +544,46 @@ test('SmtpAdapter parsea AUTH =LOGIN en formato con signo igual sin backtracking
     await mockSmtp.close();
   }
 });
+
+test('sendSatFollowupEmail envía o respalda en outbox para FOLLOWUP y OBSERVATION sin lanzar errores sin SMTP', async () => {
+  await withEnv(
+    {
+      APP_PUBLIC_URL: 'http://localhost:5173',
+      ENABLE_SMTP_IN_TESTS: 'false',
+    },
+    async () => {
+      emailService.clearOutbox();
+
+      const followupRes = await emailService.sendSatFollowupEmail({
+        to: 'estudiante.sat@duocuc.cl',
+        cc: 'tutor.sat@duoc.cl',
+        studentName: 'Martina Rojas',
+        actionType: 'FOLLOWUP',
+        statusLabel: 'En seguimiento activo',
+        assignedTo: 'Coordinación PAEDIS',
+        notes: 'Revisar plan de asistencia en Cálculo I.',
+        scheduledAt: '2026-12-12T14:30:00.000Z',
+        courseCode: 'MAT1101',
+        riskTierLabel: 'Nivel 2 · Intervención temprana',
+      });
+
+      assert.equal(followupRes.sent, true);
+      assert.equal(followupRes.deliveryMode, 'fallback');
+      assert.equal(followupRes.recipients.length, 2);
+      assert.ok(followupRes.subject.includes('Seguimiento académico agendado'));
+
+      const obsRes = await emailService.sendSatFollowupEmail({
+        to: 'estudiante.sat@duocuc.cl',
+        studentName: 'Martina Rojas',
+        actionType: 'OBSERVATION',
+        statusLabel: 'En seguimiento activo',
+        assignedTo: 'Coordinación PAEDIS',
+        notes: 'Se registra conversación breve post clase.',
+      });
+
+      assert.equal(obsRes.sent, true);
+      assert.ok(obsRes.subject.includes('Observación de acompañamiento registrada'));
+      assert.equal(emailService.getOutbox().length, 3);
+    }
+  );
+});

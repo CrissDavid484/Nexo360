@@ -603,10 +603,47 @@ const RESOLUTION_NOISE_RX =
 const TABLE_HEADER_NOISE_RX =
   /^(?:descripcion|tav|1[°ºo]?\s*semestre|primer\s*semestre|2[°ºo]?\s*semestre|segundo\s*semestre|inicio|termino|inicio\s+termino|tav\s+(?:1[°ºo]?|primer)\s+semestre\s+(?:segundo|2[°ºo]?)\s+semestre)$/;
 
+function trimTrailingPunctuation(value) {
+  let out = String(value || '');
+  while (
+    out.endsWith(':') ||
+    out.endsWith('-') ||
+    out.endsWith('–') ||
+    out.endsWith('—')
+  ) {
+    out = out.slice(0, -1);
+  }
+  return out;
+}
+
+function stripHtmlTagsLinear(value) {
+  const src = String(value || '');
+  let result = '';
+  let insideTag = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '<') {
+      insideTag = true;
+      continue;
+    }
+    if (ch === '>') {
+      if (insideTag) {
+        insideTag = false;
+        result += ' ';
+      } else {
+        result += ch;
+      }
+      continue;
+    }
+    if (!insideTag) result += ch;
+  }
+  return result;
+}
+
 function detectCanonicalSection(line) {
-  const clean = normalizeForMatch(line)
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '')
-    .replace(/[:\-–—]+$/, '')
+  const normalized = normalizeForMatch(line)
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '');
+  const clean = trimTrailingPunctuation(normalized)
     .replace(/\s+/g, ' ')
     .trim();
   if (!clean || extractDatePairsFromLine(clean).length > 0) return null;
@@ -638,11 +675,20 @@ function isMonthlyGridNoiseLine(lowLine) {
 function htmlTablesToLines(rawText) {
   const src = String(rawText || '');
   if (!/<tr\b/i.test(src)) return src;
-  return src
+  const withStructure = src
     .replace(/<\/tr>/gi, '\n')
     .replace(/<\/t[dh]>/gi, ' | ')
-    .replace(/<br\s*\/?>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ');
+    .replace(/<br\s*\/?>/gi, ' ');
+  return stripHtmlTagsLinear(withStructure);
+}
+
+function collapsePipeSpacing(line) {
+  return String(line || '')
+    .split('|')
+    .map((part) => part.replace(/[ \t]+/g, ' ').trim())
+    .join(' | ')
+    .replace(/^\s*\|\s*$/, '')
+    .trim();
 }
 
 function cleanAndFilterCalendarText(combinedText) {
@@ -652,21 +698,21 @@ function cleanAndFilterCalendarText(combinedText) {
 
   // Reunir fechas partidas en varias líneas o con espacios alrededor de guiones
   preCleaned = preCleaned
-    .replace(/\b(dom|lun|mar|mi[eé]|jue|vie|s[aá]b)\.?\s*\r?\n+\s*(\d{2}\s*[-/]\s*\d{2}\s*[-/]\s*20\d{2})/gi, '$1 $2')
-    .replace(/(\d{2}\s*[-/]\s*\d{2}\s*[-/])\s*\r?\n+\s*(20\d{2})/g, '$1$2')
-    .replace(/(\d{2})\s*\r?\n+\s*([- /]\d{2}[-/]20\d{2})/g, '$1$2')
-    .replace(/(\d{2})\s*[-/]\s*(\d{2})\s*[-/]\s*(20\d{2})/g, '$1-$2-$3');
+    .replace(/\b(dom|lun|mar|mi[eé]|jue|vie|s[aá]b)\.?\s{0,4}\r?\n+\s{0,4}(\d{2}[ \t]{0,3}[-/][ \t]{0,3}\d{2}[ \t]{0,3}[-/][ \t]{0,3}20\d{2})/gi, '$1 $2')
+    .replace(/(\d{2}[ \t]{0,3}[-/][ \t]{0,3}\d{2}[ \t]{0,3}[-/])\s{0,4}\r?\n+\s{0,4}(20\d{2})/g, '$1$2')
+    .replace(/(\d{2})\s{0,4}\r?\n+\s{0,4}([- /]\d{2}[-/]20\d{2})/g, '$1$2')
+    .replace(/(\d{2})[ \t]{0,3}[-/][ \t]{0,3}(\d{2})[ \t]{0,3}[-/][ \t]{0,3}(20\d{2})/g, '$1-$2-$3');
 
   const rawLines = preCleaned
     .split(/\r?\n/)
-    .map((l) => l.replace(/\s*\|\s*/g, ' | ').replace(/[ \t]+/g, ' ').trim())
+    .map((l) => collapsePipeSpacing(l))
     .filter(Boolean);
 
   const cleanedLines = [];
   const omittedCategories = { resolution: 0, repeatedHeaders: 0, monthlyGrid: 0 };
 
   for (const line of rawLines) {
-    const lineNoPipes = line.replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    const lineNoPipes = line.replaceAll('|', ' ').replace(/[ \t]+/g, ' ').trim();
     const low = normalizeForMatch(lineNoPipes);
     const hasDates = extractDatePairsFromLine(lineNoPipes).length > 0;
 
@@ -743,7 +789,7 @@ function splitDescriptionAndCellTokens(rowText) {
       break;
     }
   }
-  const description = prefixWords.join(' ').replace(/[:\-–—]+$/, '').trim();
+  const description = trimTrailingPunctuation(prefixWords.join(' ')).trim();
   if (!description) return null;
 
   const tailSlice = rowText.slice(matches[0].index).trim();

@@ -101,6 +101,17 @@ const StudentInterventionSchema = new mongoose.Schema(
       maxlength: 1000,
       default: '',
     },
+    scheduledAt: {
+      type: Date,
+      default: null,
+    },
+    notificationEmail: {
+      sent: { type: Boolean, default: false },
+      deliveryMode: { type: String, trim: true, maxlength: 40, default: 'skipped' },
+      recipients: { type: [String], default: [] },
+      subject: { type: String, trim: true, maxlength: 200, default: '' },
+      sentAt: { type: Date, default: null },
+    },
     externalDerivationPerformed: {
       type: Boolean,
       default: false,

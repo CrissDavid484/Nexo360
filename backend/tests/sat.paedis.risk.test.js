@@ -717,4 +717,109 @@ describe('SAT, PAEDIS, Riesgo Predictivo, Snapshots y Adaptadores — Suite Inte
       authService.removeUserFromMemory(testEmail);
     }
   });
+
+  test('SAT classifySupportTier: niveles escalonados (Estable, Preventivo, Intervención temprana, Atención prioritaria, Sin datos)', () => {
+    const noData = satAlertService.classifySupportTier({});
+    assert.equal(noData.tier, 'NO_DATA');
+    assert.equal(noData.label, 'Sin datos suficientes');
+
+    const priority = satAlertService.classifySupportTier({
+      attendancePct: 62,
+      consecutiveAbsences: 3,
+      averageGrade: 3.7,
+    });
+    assert.equal(priority.tier, 'LEVEL_3_PRIORITY');
+    assert.equal(priority.tierNumber, 3);
+    assert.ok(priority.drivers.length >= 2);
+
+    const early = satAlertService.classifySupportTier({
+      attendancePct: 72.5,
+      consecutiveAbsences: 2,
+    });
+    assert.equal(early.tier, 'LEVEL_2_EARLY_INTERVENTION');
+    assert.equal(early.tierNumber, 2);
+
+    const preventive = satAlertService.classifySupportTier({
+      attendancePct: 76,
+      consecutiveAbsences: 1,
+      paedisBacked: true,
+    });
+    assert.equal(preventive.tier, 'LEVEL_1_PREVENTIVE');
+    assert.equal(preventive.tierNumber, 1);
+
+    const stable = satAlertService.classifySupportTier({
+      attendancePct: 92,
+      averageGrade: 5.8,
+      inactivityDays: 0,
+    });
+    assert.equal(stable.tier, 'NONE');
+    assert.equal(stable.label, 'Estable');
+  });
+
+  test('updateSatIntervention registra seguimiento con fecha programada y devuelve emailNotification', async () => {
+    const adminController = require('../controllers/adminController');
+    const authService = require('../services/authService');
+    const emailService = require('../services/emailService');
+    const studentEmail = `sat.followup.${Date.now()}@duocuc.cl`;
+
+    await adminController.createStudent(
+      {
+        user: { role: 'admin', email: 'coord.sat@duoc.cl', fullName: 'Coordinación SAT' },
+        body: {
+          fullName: 'Estudiante Seguimiento SAT',
+          email: studentEmail,
+          rut: '21.555.666-7',
+          role: 'estudiante',
+          career: 'Ingeniería en Informática',
+        },
+      },
+      { status() { return this; }, json() {} }
+    );
+
+    emailService.clearOutbox();
+    let status = null;
+    let body = null;
+    try {
+      await adminController.updateSatIntervention(
+        {
+          params: { userId: studentEmail },
+          user: { role: 'admin', email: 'coord.sat@duoc.cl', fullName: 'Coordinación SAT' },
+          body: {
+            actionType: 'FOLLOWUP',
+            status: 'IN_PROGRESS',
+            assignedTo: 'Coordinación SAT',
+            notes: 'Entrevista inicial agendada para revisar asistencia.',
+            scheduledAt: '2026-12-10T10:00:00.000Z',
+            sendEmail: true,
+            notifyStudent: true,
+            notifyCoordinator: true,
+            courseCode: 'MAT2101',
+            riskTierLabel: 'Nivel 2 · Intervención temprana',
+          },
+        },
+        {
+          status(code) {
+            status = code;
+            return this;
+          },
+          json(payload) {
+            body = payload;
+            return this;
+          },
+        }
+      );
+
+      assert.equal(status, 200);
+      assert.equal(body?.success, true);
+      assert.equal(body?.emailNotification?.requested, true);
+      assert.equal(body?.emailNotification?.sent, true);
+      assert.equal(body?.emailNotification?.recipients?.length, 2);
+      assert.ok(body?.intervention?.scheduledAt);
+      assert.equal(body?.intervention?.actionCategory, 'SEGUIMIENTO_SAT');
+      assert.equal(emailService.getOutbox().length, 2);
+    } finally {
+      authService.removeUserFromMemory(studentEmail);
+      emailService.clearOutbox();
+    }
+  });
 });

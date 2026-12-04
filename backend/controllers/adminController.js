@@ -1962,6 +1962,106 @@ exports.simulateSatCourse = async (req, res) => {
 /**
  * PATCH /api/admin/sat-alerts/:userId/intervention
  */
+const SAT_STATUS_LABELS = Object.freeze({
+  PENDING: 'Pendiente de contacto',
+  IN_PROGRESS: 'En seguimiento activo',
+  AGREEMENT: 'Acuerdo o derivación',
+  RESOLVED: 'Caso resuelto',
+  REGISTRADA: 'Registrada',
+  EN_SEGUIMIENTO: 'En seguimiento',
+  COMPLETADA: 'Completada',
+  CANCELADA: 'Cancelada',
+});
+
+function mapSatLifecycleToInterventionStatus(satStatus = '') {
+  const norm = String(satStatus || '').trim().toUpperCase();
+  if (norm === 'RESOLVED') return 'COMPLETADA';
+  if (norm === 'PENDING') return 'REGISTRADA';
+  return 'EN_SEGUIMIENTO';
+}
+
+function buildEmailStatusMessage(result) {
+  if (!result || !result.requested) {
+    return 'Notificación por correo no solicitada.';
+  }
+  const recips = (result.recipients || []).join(', ');
+  if (result.sent && result.deliveryMode === 'smtp') {
+    return `Correo enviado vía SMTP a ${recips}.`;
+  }
+  if (result.sent && result.deliveryMode === 'fallback') {
+    return `Correo registrado en bandeja local (${recips}; sin SMTP externo activo en este entorno).`;
+  }
+  return `No se pudo enviar correo externo (${result.deliveryMode || 'SMTP no activo'}); la acción quedó guardada.`;
+}
+
+async function deliverSatNotificationEmail({
+  requested,
+  notifyStudent = true,
+  notifyCoordinator = false,
+  studentEmail,
+  coordinatorEmail,
+  studentName,
+  actionType = 'FOLLOWUP',
+  status,
+  assignedTo,
+  notes,
+  scheduledAt = null,
+  courseCode = '',
+  riskTierLabel = '',
+}) {
+  if (!requested) {
+    const skipped = {
+      requested: false,
+      sent: false,
+      deliveryMode: 'skipped',
+      recipients: [],
+      subject: '',
+      sentAt: null,
+    };
+    return { ...skipped, statusMessage: buildEmailStatusMessage(skipped) };
+  }
+
+  const primaryTo = notifyStudent ? studentEmail : (notifyCoordinator ? coordinatorEmail : '');
+  const ccAddr = notifyStudent && notifyCoordinator ? coordinatorEmail : '';
+  const statusLabel = SAT_STATUS_LABELS[status] || status || 'En seguimiento';
+
+  try {
+    const emailRes = await emailService.sendSatFollowupEmail({
+      to: primaryTo,
+      cc: ccAddr,
+      studentName,
+      actionType,
+      statusLabel,
+      assignedTo,
+      notes,
+      scheduledAt,
+      courseCode,
+      riskTierLabel,
+    });
+    const out = {
+      requested: true,
+      sent: Boolean(emailRes?.sent),
+      deliveryMode: emailRes?.deliveryMode || 'fallback',
+      recipients: Array.isArray(emailRes?.recipients) ? emailRes.recipients : [],
+      subject: emailRes?.subject || '',
+      sentAt: emailRes?.sent ? new Date() : null,
+      ...(emailRes?.devPreview ? { devPreview: emailRes.devPreview } : {}),
+    };
+    return { ...out, statusMessage: buildEmailStatusMessage(out) };
+  } catch (err) {
+    console.error('[AdminController] Error al enviar correo SAT:', err?.message || err);
+    const failed = {
+      requested: true,
+      sent: false,
+      deliveryMode: 'error',
+      recipients: [],
+      subject: '',
+      sentAt: null,
+    };
+    return { ...failed, statusMessage: buildEmailStatusMessage(failed) };
+  }
+}
+
 exports.updateSatIntervention = async (req, res) => {
   try {
     const rawUserId = String(req.params.userId || '').trim();
@@ -1997,12 +2097,29 @@ exports.updateSatIntervention = async (req, res) => {
     const cleanStatus = statusMap[rawStatus] || (allowedStatuses.includes(rawStatus) ? rawStatus : 'IN_PROGRESS');
 
     const cleanAssignedTo = sanitizeString(req.body.assignedTo, 120) || 'Coordinación PAEDIS';
-    const cleanNotes = sanitizeString(req.body.notes, 500) || '';
+    const cleanNotes = sanitizeString(req.body.notes, 1000) || '';
     const rawSla = req.body.slaDeadline ? new Date(req.body.slaDeadline) : null;
     const cleanSla =
       rawSla && !Number.isNaN(rawSla.getTime())
         ? rawSla
         : new Date(Date.now() + 48 * 3600 * 1000);
+
+    const parsedScheduledAt = parseValidDate(req.body.scheduledAt, null);
+    const actionType = String(req.body.actionType || '').trim().toUpperCase() === 'OBSERVATION'
+      ? 'OBSERVATION'
+      : 'FOLLOWUP';
+    const hasExplicitActionType = Boolean(req.body.actionType);
+    const sendEmailRequested =
+      req.body.sendEmail === false
+        ? false
+        : Boolean(req.body.sendEmail || hasExplicitActionType);
+    const notifyStudent = req.body.notifyStudent !== false;
+    const notifyCoordinator = Boolean(req.body.notifyCoordinator);
+    const coordinatorEmail =
+      sanitizeString(req.body.coordinatorEmail, 120)?.toLowerCase() ||
+      String(req.user?.email || '').toLowerCase();
+    const courseCode = sanitizeString(req.body.courseCode, 40) || '';
+    const riskTierLabel = sanitizeString(req.body.riskTierLabel, 80) || '';
 
     const cleanRiskLevel = String(req.body.riskLevel || '').trim().toUpperCase();
     const validRiskLevels = ['NONE', 'LEVEL_1_PREVENTIVE', 'LEVEL_2_CRITICAL', 'PAEDIS_JUSTIFIED'];
@@ -2030,20 +2147,95 @@ exports.updateSatIntervention = async (req, res) => {
       await user.save();
     }
 
+    const emailNotification = await deliverSatNotificationEmail({
+      requested: sendEmailRequested,
+      notifyStudent,
+      notifyCoordinator,
+      studentEmail: user.email,
+      coordinatorEmail,
+      studentName: user.fullName || user.nombre || user.email,
+      actionType,
+      status: cleanStatus,
+      assignedTo: cleanAssignedTo,
+      notes: cleanNotes,
+      scheduledAt: parsedScheduledAt || (actionType === 'FOLLOWUP' ? cleanSla : null),
+      courseCode,
+      riskTierLabel,
+    });
+
+    const interventionStatus = mapSatLifecycleToInterventionStatus(cleanStatus);
+    const actionTitle =
+      actionType === 'OBSERVATION'
+        ? `Observación SAT registrada${courseCode ? ` (${courseCode})` : ''}`
+        : `Seguimiento SAT agendado${courseCode ? ` (${courseCode})` : ''}`;
+    const cleanEmail = String(user.email || '').toLowerCase();
+    const rawDocId = user._id || user.id;
+    const validStudentId =
+      rawDocId && mongoose.Types.ObjectId.isValid(String(rawDocId))
+        ? new mongoose.Types.ObjectId(String(rawDocId))
+        : undefined;
+
+    const interventionPayload = {
+      ...(validStudentId ? { studentId: validStudentId } : {}),
+      studentEmail: cleanEmail,
+      studentName: user.fullName || user.nombre || cleanEmail,
+      actionTitle,
+      actionCategory: actionType === 'OBSERVATION' ? 'OBSERVACION_SAT' : 'SEGUIMIENTO_SAT',
+      responsibleEmail: coordinatorEmail,
+      responsibleName: cleanAssignedTo,
+      status: interventionStatus,
+      notes: cleanNotes,
+      scheduledAt: parsedScheduledAt || null,
+      notificationEmail: {
+        sent: emailNotification.sent,
+        deliveryMode: emailNotification.deliveryMode,
+        recipients: emailNotification.recipients,
+        subject: emailNotification.subject,
+        sentAt: emailNotification.sentAt,
+      },
+      externalDerivationPerformed: false,
+      history: [
+        {
+          status: interventionStatus,
+          note: `${cleanNotes || actionTitle} (${emailNotification.statusMessage})`.slice(0, 500),
+          actorEmail: String(req.user?.email || '').toLowerCase(),
+          at: new Date(),
+        },
+      ],
+    };
+
+    let savedIntervention = null;
+    if (mongoose.connection.readyState === 1) {
+      savedIntervention = await StudentIntervention.create(interventionPayload);
+    } else if (process.env.NODE_ENV !== 'production') {
+      savedIntervention = {
+        _id: `int_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
+        ...interventionPayload,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      const existingList = inMemoryInterventions.get(cleanEmail) || [];
+      existingList.unshift(savedIntervention);
+      inMemoryInterventions.set(cleanEmail, existingList);
+    }
+
     await authService.logActivity({
       userId: user.id || user._id,
       userEmail: user.email,
       userName: user.fullName || user.nombre,
       userRole: user.role,
       action: 'sat_intervention_updated',
-      details: `Ficha 360 de intervención SAT actualizada. Responsable: ${cleanAssignedTo}, Estado: ${cleanStatus}`,
+      details: `${actionTitle} (${cleanStatus}). Responsable: ${cleanAssignedTo}. Correo: ${emailNotification.deliveryMode}.`,
       metadata: {
         actorEmail: req.user?.email || '',
         actorRole: req.user?.role || 'admin',
         targetEmail: user.email,
         assignedTo: cleanAssignedTo,
         status: cleanStatus,
+        actionType,
         riskLevel: user.satIntervention.riskLevel,
+        emailSent: emailNotification.sent,
+        emailDeliveryMode: emailNotification.deliveryMode,
       },
     });
 
@@ -2057,6 +2249,8 @@ exports.updateSatIntervention = async (req, res) => {
         ...formatted,
         satEvaluation: satEval,
       },
+      intervention: savedIntervention,
+      emailNotification,
     });
   } catch {
     console.error('[AdminController] Error al registrar intervención SAT.');
@@ -2694,12 +2888,40 @@ exports.createStudentIntervention = async (req, res) => {
       String(req.user?.fullName || req.user?.nombre || 'Coordinación PAEDIS');
     const evidence = sanitizeString(body.evidence, 1000) || '';
     const notes = sanitizeString(body.notes, 1000) || '';
+    const scheduledAt = parseValidDate(body.scheduledAt, null);
+    const actionType = String(body.actionType || '').trim().toUpperCase() === 'OBSERVATION'
+      ? 'OBSERVATION'
+      : 'FOLLOWUP';
+    const sendEmailRequested = Boolean(body.sendEmail);
+    const notifyStudent = body.notifyStudent !== false;
+    const notifyCoordinator = Boolean(body.notifyCoordinator);
+    const coordinatorEmail =
+      sanitizeString(body.coordinatorEmail, 120)?.toLowerCase() || responsibleEmail;
+    const courseCode = sanitizeString(body.courseCode, 40) || '';
+    const riskTierLabel = sanitizeString(body.riskTierLabel, 80) || '';
+
     const cleanEmail = user.email.toLowerCase();
     const rawDocId = user._id || user.id;
     const validStudentId =
       rawDocId && mongoose.Types.ObjectId.isValid(String(rawDocId))
         ? new mongoose.Types.ObjectId(String(rawDocId))
         : undefined;
+
+    const emailNotification = await deliverSatNotificationEmail({
+      requested: sendEmailRequested,
+      notifyStudent,
+      notifyCoordinator,
+      studentEmail: cleanEmail,
+      coordinatorEmail,
+      studentName: user.fullName || user.nombre || cleanEmail,
+      actionType,
+      status,
+      assignedTo: responsibleName,
+      notes: notes || actionTitle,
+      scheduledAt,
+      courseCode,
+      riskTierLabel,
+    });
 
     const docPayload = {
       ...(validStudentId ? { studentId: validStudentId } : {}),
@@ -2712,11 +2934,19 @@ exports.createStudentIntervention = async (req, res) => {
       status,
       evidence,
       notes,
+      scheduledAt,
+      notificationEmail: {
+        sent: emailNotification.sent,
+        deliveryMode: emailNotification.deliveryMode,
+        recipients: emailNotification.recipients,
+        subject: emailNotification.subject,
+        sentAt: emailNotification.sentAt,
+      },
       externalDerivationPerformed: false,
       history: [
         {
           status,
-          note: notes || 'Intervención registrada en bitácora interna de seguimiento.',
+          note: `${notes || 'Intervención registrada en bitácora interna de seguimiento.'}${sendEmailRequested ? ` (${emailNotification.statusMessage})` : ''}`.slice(0, 500),
           actorEmail: String(req.user?.email || '').toLowerCase(),
           at: new Date(),
         },
@@ -2746,12 +2976,14 @@ exports.createStudentIntervention = async (req, res) => {
     await logAdminAction(req.user, {
       action: 'sat_intervention_updated',
       fallbackName: 'Coordinación PAEDIS',
-      details: `Intervención interna registrada para ${user.fullName || cleanEmail}: ${actionTitle} (${status}).`,
+      details: `Intervención interna registrada para ${user.fullName || cleanEmail}: ${actionTitle} (${status}). Correo: ${emailNotification.deliveryMode}.`,
       metadata: {
         targetEmail: cleanEmail,
         actionCategory,
         status,
         externalDerivationPerformed: false,
+        emailSent: emailNotification.sent,
+        emailDeliveryMode: emailNotification.deliveryMode,
       },
     });
 
@@ -2761,6 +2993,7 @@ exports.createStudentIntervention = async (req, res) => {
       message:
         'Intervención registrada en bitácora interna de seguimiento (requiere gestión manual del responsable asignado).',
       intervention: savedIntervention,
+      emailNotification,
     });
   } catch (err) {
     if (err?.name === 'ValidationError') {

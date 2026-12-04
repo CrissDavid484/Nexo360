@@ -237,7 +237,7 @@ export const AcademicMonthCalendar = ({
           });
         }
       }
-    });
+    }).catch(() => {});
     return () => {
       isMounted = false;
     };

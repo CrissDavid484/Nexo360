@@ -649,6 +649,148 @@ function applySimulatedCourseUpdate(courseAttendance = [], simulationOptions = {
   });
 }
 
+/**
+ * Clasifica el nivel de acompañamiento SAT (3 niveles + Estable/Sin datos)
+ * fundamentado en Tinto (integración académica/social), Bean (factores psicosociales)
+ * y sistema de alertas escalonadas (Centinela / Hanover). No inventa datos faltantes.
+ */
+function classifySupportTier({
+  attendancePct = null,
+  consecutiveAbsences = 0,
+  averageGrade = null,
+  inactivityDays = null,
+  paedisBacked = false,
+  minAttendanceRequired = DEFAULT_MIN_ATTENDANCE,
+} = {}) {
+  const minReq = resolveCourseMinAttendance({ minAttendanceRequired });
+  const hasAttendance = attendancePct !== null && attendancePct !== undefined && Number.isFinite(Number(attendancePct));
+  const pct = hasAttendance ? Math.round(Number(attendancePct) * 10) / 10 : null;
+  const streak = Math.max(0, Number.parseInt(consecutiveAbsences || 0, 10) || 0);
+  const hasGrade = averageGrade !== null && averageGrade !== undefined && Number.isFinite(Number(averageGrade)) && Number(averageGrade) > 0;
+  const grade = hasGrade ? Math.round(Number(averageGrade) * 10) / 10 : null;
+  const hasInactivity = inactivityDays !== null && inactivityDays !== undefined && Number.isFinite(Number(inactivityDays));
+  const inactiveDays = hasInactivity ? Math.max(0, Math.round(Number(inactivityDays))) : null;
+
+  if (!hasAttendance && streak === 0 && !hasGrade && !hasInactivity && !paedisBacked) {
+    return {
+      tier: 'NO_DATA',
+      tierNumber: 0,
+      label: 'Sin datos suficientes',
+      shortExplanation: 'Aún no hay registros académicos ni de asistencia para clasificar este caso.',
+      drivers: [],
+      protectiveFactors: [],
+    };
+  }
+
+  const drivers = [];
+  const protectiveFactors = [];
+
+  if (hasAttendance) {
+    if (pct < minReq) {
+      drivers.push(`Asistencia bajo el mínimo institucional (${pct}% < ${minReq}% RI)`);
+    } else if (pct < minReq + 5) {
+      drivers.push(`Asistencia en zona preventiva (${pct}%, muy cerca del límite ${minReq}%)`);
+    } else if (pct < minReq + 10) {
+      drivers.push(`Asistencia justa (${pct}%): conviene reforzar continuidad semanal`);
+    } else {
+      protectiveFactors.push(`Asistencia favorable (${pct}%, sobre el umbral institucional)`);
+    }
+  }
+
+  if (streak >= 3) {
+    drivers.push(`${streak} inasistencias consecutivas sin interrupción`);
+  } else if (streak === 2) {
+    drivers.push('2 inasistencias seguidas registradas');
+  } else if (streak === 1) {
+    drivers.push('1 inasistencia reciente registrada');
+  }
+
+  if (hasGrade) {
+    if (grade < 4.0) {
+      drivers.push(`Promedio bajo nota de aprobación (${grade.toFixed(1)})`);
+    } else if (grade < 4.7) {
+      drivers.push(`Promedio ajustado (${grade.toFixed(1)}): requiere refuerzo académico`);
+    } else {
+      protectiveFactors.push(`Rendimiento académico estable (promedio ${grade.toFixed(1)})`);
+    }
+  }
+
+  if (hasInactivity) {
+    if (inactiveDays >= 14) {
+      drivers.push(`${inactiveDays} días sin actividad académica registrada`);
+    } else if (inactiveDays >= 7) {
+      drivers.push(`${inactiveDays} días de baja participación reciente`);
+    } else if (inactiveDays >= 3) {
+      drivers.push(`${inactiveDays} días desde la última actividad`);
+    } else {
+      protectiveFactors.push('Participación reciente en plataforma y actividades');
+    }
+  }
+
+  if (paedisBacked) {
+    protectiveFactors.push('Respaldo activo de ajustes razonables PAEDIS');
+  }
+
+  const unbackedCriticalAttendance = !paedisBacked && ((hasAttendance && pct < minReq) || streak >= 3);
+  const combinedAcademicPsychosocialCritical =
+    (hasGrade && grade < 4.0 && (!hasAttendance || pct < minReq + 5)) ||
+    (hasInactivity && inactiveDays >= 14);
+
+  if (unbackedCriticalAttendance || combinedAcademicPsychosocialCritical) {
+    return {
+      tier: 'LEVEL_3_PRIORITY',
+      tierNumber: 3,
+      label: 'Atención prioritaria',
+      shortExplanation: drivers[0] || 'Múltiples señales académicas o de desconexión requieren contacto prioritario.',
+      drivers,
+      protectiveFactors,
+    };
+  }
+
+  const preventiveAttendanceBand = !paedisBacked && ((hasAttendance && pct >= minReq && pct < minReq + 5) || streak === 2);
+  const earlyWarningPsychosocial =
+    (hasGrade && grade < 4.2) || (hasInactivity && inactiveDays >= 7);
+
+  if (preventiveAttendanceBand || earlyWarningPsychosocial) {
+    return {
+      tier: 'LEVEL_2_EARLY_INTERVENTION',
+      tierNumber: 2,
+      label: 'Intervención temprana',
+      shortExplanation: drivers[0] || 'Señales tempranas sugieren contacto personalizado y plan de apoyo.',
+      drivers,
+      protectiveFactors,
+    };
+  }
+
+  const mildPreventiveSignal =
+    (hasAttendance && pct < minReq + 10) ||
+    streak === 1 ||
+    (hasGrade && grade < 4.7) ||
+    (hasInactivity && inactiveDays >= 3) ||
+    paedisBacked;
+
+  if (mildPreventiveSignal) {
+    return {
+      tier: 'LEVEL_1_PREVENTIVE',
+      tierNumber: 1,
+      label: 'Preventivo',
+      shortExplanation:
+        drivers[0] || 'Seguimiento preventivo activo para cuidar la continuidad durante el semestre.',
+      drivers,
+      protectiveFactors,
+    };
+  }
+
+  return {
+    tier: 'NONE',
+    tierNumber: 0,
+    label: 'Estable',
+    shortExplanation: protectiveFactors[0] || 'Trayectoria académica y participación dentro de rangos esperados.',
+    drivers,
+    protectiveFactors,
+  };
+}
+
 module.exports = {
   DEFAULT_MIN_ATTENDANCE,
   PREVENTIVE_UPPER_BOUND,
@@ -660,4 +802,5 @@ module.exports = {
   evaluateStudentSat,
   calculateGlobalMetrics,
   applySimulatedCourseUpdate,
+  classifySupportTier,
 };

@@ -612,9 +612,136 @@ function clearOutbox() {
   outbox.length = 0;
 }
 
+function formatChileanDateTime(rawDate) {
+  if (!rawDate) return '';
+  const parsed = rawDate instanceof Date ? rawDate : new Date(rawDate);
+  if (Number.isNaN(parsed.getTime())) return '';
+  try {
+    return new Intl.DateTimeFormat('es-CL', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+      timeZone: 'America/Santiago',
+    }).format(parsed);
+  } catch {
+    return parsed.toISOString();
+  }
+}
+
+/**
+ * Envía notificación institucional por correo al agendar seguimiento o registrar una observación SAT.
+ * Nunca lanza excepciones si SMTP externo no está disponible; reporta el estado real del envío.
+ */
+async function sendSatFollowupEmail({
+  to,
+  cc = '',
+  studentName = 'Estudiante Duoc UC',
+  actionType = 'FOLLOWUP',
+  statusLabel = 'En seguimiento',
+  assignedTo = 'Coordinación PAEDIS Duoc UC',
+  notes = '',
+  scheduledAt = null,
+  courseCode = '',
+  riskTierLabel = '',
+} = {}) {
+  const recipientsRaw = [stripHeaderNewlines(to).toLowerCase(), stripHeaderNewlines(cc).toLowerCase()]
+    .filter((addr, idx, arr) => addr && addr.includes('@') && arr.indexOf(addr) === idx);
+
+  const isFollowup = String(actionType || '').trim().toUpperCase() === 'FOLLOWUP';
+  const actionHeading = isFollowup
+    ? 'Seguimiento académico agendado'
+    : 'Observación de acompañamiento registrada';
+  const displayStudent = String(studentName || 'Estudiante Duoc UC').trim();
+  const subject = `[Nexo360 SAT] ${actionHeading} — ${displayStudent}`;
+
+  if (recipientsRaw.length === 0) {
+    return {
+      sent: false,
+      deliveryMode: 'no_recipients',
+      recipients: [],
+      subject,
+      devPreview: null,
+    };
+  }
+
+  const formattedDate = formatChileanDateTime(scheduledAt);
+  const cleanCourse = String(courseCode || '').trim();
+  const cleanTier = String(riskTierLabel || '').trim();
+  const cleanAssigned = String(assignedTo || 'Coordinación PAEDIS Duoc UC').trim();
+  const cleanNotes = String(notes || '').trim();
+  const portalUrl = `${getAppPublicUrl()}/centro-de-ayuda`;
+
+  const paragraphs = [
+    isFollowup
+      ? `Se ha agendado una instancia de seguimiento académico para ${displayStudent} en el Sistema de Alerta Temprana (SAT) de Nexo360.`
+      : `Se ha registrado una observación de acompañamiento para ${displayStudent} en el Sistema de Alerta Temprana (SAT) de Nexo360.`,
+    formattedDate ? `Fecha y hora programada: ${formattedDate}.` : null,
+    `Estado de seguimiento: ${statusLabel}. Responsable: ${cleanAssigned}.`,
+    cleanCourse || cleanTier
+      ? `Contexto académico: ${[cleanCourse && `Asignatura ${cleanCourse}`, cleanTier && `Nivel ${cleanTier}`].filter(Boolean).join(' · ')}.`
+      : null,
+    cleanNotes ? `Resumen registrado: ${cleanNotes}` : null,
+  ].filter(Boolean);
+
+  const deliveredModes = [];
+  const maskedRecipients = [];
+  let firstPreview = null;
+
+  for (let i = 0; i < recipientsRaw.length; i++) {
+    const recipientEmail = recipientsRaw[i];
+    const greetingName = i === 0 ? displayStudent : cleanAssigned;
+    const text = [
+      `Hola, ${greetingName}`,
+      '',
+      actionHeading,
+      '',
+      ...paragraphs,
+      '',
+      ...buildPlainTextFooter('Ingresar a Nexo360', portalUrl),
+    ].join('\n');
+
+    const html = renderInstitutionalEmailHtml({
+      title: actionHeading,
+      greetingName,
+      preheader: `${actionHeading} para ${displayStudent}${formattedDate ? ` (${formattedDate})` : ''}.`,
+      paragraphs,
+      ctaLabel: 'Ingresar a Nexo360',
+      ctaUrl: portalUrl,
+      codeLabel: formattedDate ? 'Cita / Plazo de seguimiento' : 'Estado de seguimiento',
+      codeValue: formattedDate || statusLabel,
+      codeNote: `Responsable asignado: ${cleanAssigned}.`,
+      codeBeforeCta: true,
+      pillars: [],
+    });
+
+    const result = await dispatchEmail({
+      to: recipientEmail,
+      subject,
+      text,
+      html,
+    });
+    deliveredModes.push(result.deliveryMode);
+    maskedRecipients.push(maskEmail(recipientEmail));
+    if (!firstPreview && result.devPreview) {
+      firstPreview = result.devPreview;
+    }
+  }
+
+  const anyDelivered = deliveredModes.some((mode) => mode === 'smtp' || mode === 'fallback');
+  const primaryMode = deliveredModes.includes('smtp') ? 'smtp' : deliveredModes[0] || 'fallback';
+
+  return {
+    sent: anyDelivered,
+    deliveryMode: primaryMode,
+    recipients: maskedRecipients,
+    subject,
+    devPreview: firstPreview,
+  };
+}
+
 module.exports = {
   sendWelcomeEmail,
   sendPasswordResetEmail,
+  sendSatFollowupEmail,
   getOutbox,
   clearOutbox,
   sendViaSmtp,

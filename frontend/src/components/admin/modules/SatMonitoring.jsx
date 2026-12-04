@@ -23,6 +23,7 @@ import {
   Shield,
   MessageSquare,
   BookOpen,
+  Mail,
 } from 'lucide-react';
 import { api } from '@services/api';
 import { useAccessibility } from '@context/AccessibilityContext';
@@ -232,6 +233,117 @@ function deriveAverageGrade(student) {
   return null;
 }
 
+function buildSignalDrivers({ pct, minRequired, streak, averageGrade, inactivityDays, paedisBacked }) {
+  const drivers = [];
+  if (pct !== null) {
+    if (pct < minRequired) {
+      drivers.push(`Asistencia bajo el mínimo (${pct}% de ${minRequired}% exigido para no reprobar por RI).`);
+    } else if (pct < minRequired + 5) {
+      drivers.push(`Asistencia justa (${pct}%): muy cerca del límite ${minRequired}%.`);
+    } else {
+      drivers.push(`Asistencia favorable (${pct}%, sobre el mínimo institucional).`);
+    }
+  }
+  if (streak >= 3) {
+    drivers.push(`Acumula ${streak} inasistencias seguidas sin pausa.`);
+  } else if (streak === 2) {
+    drivers.push('Registra 2 inasistencias seguidas recientemente.');
+  }
+  if (averageGrade !== null) {
+    if (averageGrade < 4.0) {
+      drivers.push(`Promedio bajo nota de aprobación (${averageGrade.toFixed(1)}).`);
+    } else if (averageGrade < 4.7) {
+      drivers.push(`Promedio ajustado (${averageGrade.toFixed(1)}): conviene reforzar contenidos.`);
+    } else {
+      drivers.push(`Rendimiento académico estable (promedio ${averageGrade.toFixed(1)}).`);
+    }
+  }
+  if (inactivityDays !== null) {
+    if (inactivityDays >= 14) {
+      drivers.push(`${inactivityDays} días sin actividad académica registrada.`);
+    } else if (inactivityDays >= 7) {
+      drivers.push(`${inactivityDays} días de baja participación reciente.`);
+    }
+  }
+  if (paedisBacked) {
+    drivers.push('Cuenta con respaldo activo PAEDIS / ajustes razonables.');
+  }
+  return drivers;
+}
+
+function resolveSupportTierMeta({
+  hasSignals,
+  riskScore,
+  pct,
+  minRequired,
+  streak,
+  averageGrade,
+  inactivityDays,
+  paedisBacked,
+}) {
+  if (!hasSignals || riskScore === null) {
+    return {
+      tier: 'NO_DATA',
+      tierNumber: 0,
+      badge: 'Sin datos suficientes',
+      headline: 'Aún faltan registros para evaluar',
+      badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
+      dotClass: 'bg-slate-500',
+      stroke: '#64748B',
+    };
+  }
+  const unbackedCritical = !paedisBacked && ((pct !== null && pct < minRequired) || streak >= 3);
+  const multiFactorCritical =
+    (averageGrade !== null && averageGrade < 4.0 && (pct === null || pct < minRequired + 5)) ||
+    (inactivityDays !== null && inactivityDays >= 14);
+  if (riskScore >= 60 || unbackedCritical || multiFactorCritical) {
+    return {
+      tier: 'LEVEL_3_PRIORITY',
+      tierNumber: 3,
+      badge: 'Nivel 3 · Atención prioritaria',
+      headline: 'Contacto directo y apoyo integral',
+      badgeClass: 'bg-rose-50 text-rose-900 border-rose-300',
+      dotClass: 'bg-rose-600',
+      stroke: '#DC2626',
+    };
+  }
+  const earlyWarning =
+    (!paedisBacked && ((pct !== null && pct < minRequired + 5) || streak === 2)) ||
+    (averageGrade !== null && averageGrade < 4.2) ||
+    (inactivityDays !== null && inactivityDays >= 7);
+  if (riskScore >= 35 || earlyWarning) {
+    return {
+      tier: 'LEVEL_2_EARLY_INTERVENTION',
+      tierNumber: 2,
+      badge: 'Nivel 2 · Intervención temprana',
+      headline: 'Conversación y plan de apoyo cercano',
+      badgeClass: 'bg-amber-50 text-amber-950 border-amber-300',
+      dotClass: 'bg-amber-600',
+      stroke: '#D97706',
+    };
+  }
+  if (riskScore >= 20 || streak === 1 || paedisBacked || (averageGrade !== null && averageGrade < 4.7)) {
+    return {
+      tier: 'LEVEL_1_PREVENTIVE',
+      tierNumber: 1,
+      badge: 'Nivel 1 · Preventivo',
+      headline: paedisBacked ? 'Acompañamiento PAEDIS preventivo' : 'Seguimiento preventivo oportuno',
+      badgeClass: 'bg-sky-50 text-[#002B49] border-sky-300',
+      dotClass: 'bg-sky-600',
+      stroke: '#0284C7',
+    };
+  }
+  return {
+    tier: 'NONE',
+    tierNumber: 0,
+    badge: 'Estable',
+    headline: 'Continuidad académica dentro de lo esperado',
+    badgeClass: 'bg-emerald-50 text-emerald-900 border-emerald-300',
+    dotClass: 'bg-emerald-600',
+    stroke: '#059669',
+  };
+}
+
 function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, interventions }) {
   const sat = student?.satEvaluation || {};
   const riskLevel = sat.riskLevel || 'NONE';
@@ -251,7 +363,7 @@ function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, 
   const hasSufficientSignals =
     hasVerifiedAttendance || averageGrade !== null || inactivityDays !== null || consecutiveAbsences > 0;
 
-  // Índice heurístico orientativo basado únicamente en señales reales registradas (alineado a umbrales canónicos SAT)
+  // Modelo fundamentado en Tinto (integración académica/social), Bean (factores psicosociales) y alertas en 3 niveles
   const scoreFromSignals = (pct, streak, days, grade, paedis) => {
     let score = 0;
     if (pct !== null) {
@@ -335,95 +447,114 @@ function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, 
 
   const deltaPts = baselineRisk !== null && projectedRisk !== null ? projectedRisk - baselineRisk : null;
 
-  const baselineMeta = !hasSufficientSignals
-    ? {
-        badge: 'Sin datos suficientes',
-        headline: 'Sin sesiones ni señales verificadas',
-        badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
-        dotClass: 'bg-slate-400',
-        stroke: '#94A3B8',
-      }
-    : riskLevel === 'PAEDIS_JUSTIFIED'
-      ? {
-          badge: 'Con acompañamiento PAEDIS',
-          headline: 'Respaldo institucional activo',
-          badgeClass: 'bg-purple-50 text-purple-900 border-purple-200',
-          dotClass: 'bg-purple-600',
-          stroke: '#7C3AED',
-        }
-      : baselineRisk >= 60 || riskLevel === 'LEVEL_2_CRITICAL'
-        ? {
-            badge: 'Crítico',
-            headline: 'Requiere contacto prioritario',
-            badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
-            dotClass: 'bg-rose-600',
-            stroke: '#DC2626',
-          }
-        : baselineRisk >= 35 || riskLevel === 'LEVEL_1_PREVENTIVE'
-          ? {
-              badge: 'Preventivo',
-              headline: 'Requiere seguimiento preventivo',
-              badgeClass: 'bg-amber-50 text-amber-900 border-amber-200',
-              dotClass: 'bg-amber-500',
-              stroke: '#D97706',
-            }
-          : {
-              badge: 'Bajo',
-              headline: 'Participación regular',
-              badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-              dotClass: 'bg-emerald-600',
-              stroke: '#059669',
-            };
+  const baselineMeta = resolveSupportTierMeta({
+    hasSignals: hasSufficientSignals,
+    riskScore: baselineRisk,
+    pct: basePct,
+    minRequired,
+    streak: consecutiveAbsences,
+    averageGrade,
+    inactivityDays,
+    paedisBacked: Boolean(course?.paedisJustified || riskLevel === 'PAEDIS_JUSTIFIED'),
+  });
+
+  const projectedMeta = resolveSupportTierMeta({
+    hasSignals: canComputeProjection,
+    riskScore: projectedRisk,
+    pct: projectedAttendancePct,
+    minRequired,
+    streak: projectedStreak,
+    averageGrade,
+    inactivityDays: projectedInactivity,
+    paedisBacked: Boolean(course?.paedisJustified || riskLevel === 'PAEDIS_JUSTIFIED' || interventions.paedisSupport),
+  });
+
+  const baselineDrivers = buildSignalDrivers({
+    pct: basePct,
+    minRequired,
+    streak: consecutiveAbsences,
+    averageGrade,
+    inactivityDays,
+    paedisBacked: Boolean(course?.paedisJustified || riskLevel === 'PAEDIS_JUSTIFIED'),
+  });
+
+  const projectedReasons = [];
+  if (extraAttended > 0 && projectedAttendancePct !== null) {
+    projectedReasons.push(
+      basePct !== null
+        ? `Asistir a +${extraAttended} clase(s) sube la asistencia proyectada de ${basePct}% a ${projectedAttendancePct}%.`
+        : `Simular +${extraAttended} asistencia(s) proyecta ${projectedAttendancePct}% de participación.`
+    );
+  }
+  if (extraMissed > 0 && projectedAttendancePct !== null) {
+    projectedReasons.push(
+      basePct !== null
+        ? `Sumar +${extraMissed} falta(s) baja la asistencia proyectada a ${projectedAttendancePct}% y alarga la racha de ausencias.`
+        : `Sumar +${extraMissed} falta(s) aumenta las ausencias consecutivas proyectadas.`
+    );
+  }
+  if (interventions.contact) {
+    projectedReasons.push('Contacto y entrevista: ayuda a detectar a tiempo motivos de desconexión.');
+  }
+  if (interventions.tutoring) {
+    projectedReasons.push('Tutoría académica: fortalece el rendimiento y la integración con la asignatura (Tinto).');
+  }
+  if (interventions.paedisSupport) {
+    projectedReasons.push('Apoyo PAEDIS y Bienestar: activa red psicosocial y ajustes razonables (Bean).');
+  }
+  if (projectedReasons.length === 0 && hasSufficientSignals) {
+    projectedReasons.push('Aún no has movido controles: prueba sumar clases o activar apoyos en el paso 2.');
+  }
 
   const projectedDiagnostic =
     projectedRisk === null
       ? {
           title: 'Sin datos base para proyectar',
-          body: 'Este estudiante aún no registra asistencia, promedio ni inactividad real. Registra clases futuras en el paso 2 para ensayar un escenario hipotético.',
-          boxClass: 'bg-slate-50 border-slate-200 text-slate-800',
-          iconClass: 'text-slate-600',
+          body: 'Este estudiante aún no registra asistencia, promedio ni inactividad real. Suma clases en el paso 2 para ensayar un escenario.',
+          boxClass: 'bg-slate-50 border-slate-300 text-slate-900',
+          iconClass: 'text-slate-700',
         }
       : isHypotheticalWithoutBaseline
         ? {
-            title: 'Escenario hipotético sin línea base real',
-            body: 'No hay asistencia real previa registrada; el resultado refleja únicamente las clases simuladas en el panel central.',
-            boxClass: 'bg-sky-50 border-sky-200 text-sky-950',
-            iconClass: 'text-sky-700',
+            title: 'Escenario de prueba sin línea base real',
+            body: 'No había asistencia previa registrada; este resultado refleja solo lo que simulaste en el paso 2.',
+            boxClass: 'bg-sky-50 border-sky-300 text-sky-950',
+            iconClass: 'text-sky-800',
           }
-        : projectedRisk >= 60
+        : projectedMeta.tierNumber >= 3
           ? {
-              title: 'El riesgo heurístico sigue siendo alto',
-              body: 'En este escenario las acciones seleccionadas aún no son suficientes. Se recomienda contacto prioritario y seguimiento cercano.',
-              boxClass: 'bg-rose-50 border-rose-200 text-rose-950',
-              iconClass: 'text-rose-700',
+              title: 'Se mantiene prioridad de atención',
+              body: 'Con este escenario el riesgo sigue alto. Conviene agendar contacto directo hoy y sumar apoyo especializado.',
+              boxClass: 'bg-rose-50 border-rose-300 text-rose-950',
+              iconClass: 'text-rose-800',
             }
-          : projectedRisk >= 35
+          : projectedMeta.tierNumber >= 2
             ? {
-                title: 'Riesgo moderado en transición',
+                title: 'Pasa a intervención temprana',
                 body:
                   projectedAttendancePct !== null && projectedAttendancePct < minRequired
-                    ? `Las medidas ayudan, pero la asistencia proyectada (${projectedAttendancePct}%) aún está bajo el ${minRequired}% RI.`
-                    : 'Las acciones reducen parte de las señales de riesgo. Conviene sostener la asistencia y confirmar acuerdos.',
-                boxClass: 'bg-amber-50 border-amber-200 text-amber-950',
-                iconClass: 'text-amber-700',
+                    ? `Las medidas ayudan, pero la asistencia proyectada (${projectedAttendancePct}%) aún está bajo el ${minRequired}% exigido.`
+                    : 'El riesgo baja a un nivel manejable. Conviene confirmar acuerdos con el estudiante esta semana.',
+                boxClass: 'bg-amber-50 border-amber-300 text-amber-950',
+                iconClass: 'text-amber-800',
               }
             : {
-                title: 'El riesgo heurístico disminuye a nivel menor',
-                body: 'El escenario fortalece la continuidad académica. Registra el acuerdo y monitorea la asistencia semanal.',
-                boxClass: 'bg-emerald-50 border-emerald-200 text-emerald-950',
-                iconClass: 'text-emerald-700',
+                title: 'El escenario fortalece la continuidad',
+                body: 'La combinación de asistencia y apoyos reduce las señales de alerta. Registra el acuerdo para dar seguimiento.',
+                boxClass: 'bg-emerald-50 border-emerald-300 text-emerald-950',
+                iconClass: 'text-emerald-800',
               };
 
   const firstName = String(student?.fullName || student?.nombre || 'el estudiante').trim().split(/\s+/)[0];
-  let suggestedNextStep = `Revisar registros de asistencia y actividad de ${firstName} antes de definir intervenciones.`;
-  if (projectedRisk !== null && projectedRisk >= 60 && !interventions.contact) {
-    suggestedNextStep = `Contactar hoy a ${firstName} para comprender las causas de desconexión y acordar un plan de apoyo.`;
-  } else if (projectedRisk !== null && projectedRisk >= 60 && interventions.contact) {
-    suggestedNextStep = `Registrar el contacto con ${firstName}, sumar tutoría o apoyo especializado y hacer seguimiento en 48 horas.`;
-  } else if (projectedRisk !== null && projectedRisk >= 35) {
-    suggestedNextStep = `Formalizar el compromiso de asistencia sobre ${minRequired}% con ${firstName} y revisar su avance esta semana.`;
+  let suggestedNextStep = `Revisar registros de ${firstName} antes de definir acciones.`;
+  if (projectedMeta.tierNumber >= 3 && !interventions.contact) {
+    suggestedNextStep = `Contactar prioritariamente a ${firstName} y agendar entrevista para acordar un plan de apoyo.`;
+  } else if (projectedMeta.tierNumber >= 3 && interventions.contact) {
+    suggestedNextStep = `Agendar seguimiento en 24-48 h con ${firstName} y activar tutoría o apoyo PAEDIS/Bienestar.`;
+  } else if (projectedMeta.tierNumber === 2) {
+    suggestedNextStep = `Acordar meta de asistencia sobre ${minRequired}% con ${firstName} y notificar seguimiento.`;
   } else if (projectedRisk !== null) {
-    suggestedNextStep = `Guardar las acciones acordadas con ${firstName} en la Ficha 360 y mantener monitoreo semanal.`;
+    suggestedNextStep = `Guardar observación con los acuerdos de ${firstName} y mantener monitoreo preventivo.`;
   }
 
   return {
@@ -446,6 +577,9 @@ function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, 
     projTotal,
     activeInterventionCount,
     baselineMeta,
+    projectedMeta,
+    baselineDrivers,
+    projectedReasons,
     projectedDiagnostic,
     suggestedNextStep,
   };
@@ -526,21 +660,20 @@ function SatDropoutRiskSimulator({
 
   const scenarioSummaryNote = [
     `[ESCENARIO SIMULADO ORIENTATIVO] Seguimiento SAT (${course?.courseCode || 'SAT'}):`,
-    `Índice heurístico base ${baseLabel} -> Proyectado simulado ${projLabel} (${deltaLabel}).`,
+    `Nivel actual ${model.baselineMeta.badge} (${baseLabel}) -> Proyectado ${model.projectedMeta.badge} (${projLabel}, ${deltaLabel}).`,
     `Participación simulada: +${extraAttended} asistencias, +${extraMissed} faltas.`,
-    `Intervenciones: ${
+    `Apoyos considerados: ${
       [
         interventions.contact && 'Contacto y entrevista',
         interventions.tutoring && 'Tutoría académica',
-        interventions.paedisSupport && 'Apoyo PAEDIS o bienestar',
+        interventions.paedisSupport && 'Apoyo PAEDIS y Bienestar',
       ]
         .filter(Boolean)
-        .join(', ') || 'Ninguna seleccionada'
+        .join(', ') || 'Ninguno seleccionado'
     }.`,
   ].join(' ');
 
-  // Geometría del anillo circular SVG
-  const radius = 50;
+  const radius = 46;
   const circumference = 2 * Math.PI * radius;
   const dashOffset =
     model.baselineRisk !== null ? circumference * (1 - model.baselineRisk / 100) : circumference;
@@ -549,79 +682,97 @@ function SatDropoutRiskSimulator({
     {
       key: 'contact',
       title: 'Contacto y entrevista',
-      desc: 'El equipo logra conversar con el estudiante.',
+      desc: 'Conversar con el estudiante para conocer barreras y reactivar su participación.',
       Icon: MessageSquare,
     },
     {
       key: 'tutoring',
       title: 'Tutoría académica',
-      desc: 'Se activa apoyo en asignaturas críticas.',
+      desc: 'Reforzar contenidos y hábitos en las asignaturas con mayor dificultad.',
       Icon: BookOpen,
     },
     {
       key: 'paedisSupport',
-      title: 'Apoyo PAEDIS o bienestar',
-      desc: 'Se deriva a un acompañamiento especializado.',
+      title: 'Apoyo PAEDIS y Bienestar',
+      desc: 'Acompañamiento psicosocial, orientación o ajustes razonables.',
       Icon: HeartHandshake,
     },
   ];
+
+  const projectedProgressPct =
+    model.projectedAttendancePct !== null
+      ? Math.min(100, Math.max(0, model.projectedAttendancePct))
+      : 0;
+  const projectedBarColor =
+    model.projectedAttendancePct === null
+      ? 'bg-slate-400'
+      : model.projectedAttendancePct < model.minRequired
+        ? 'bg-rose-600'
+        : model.projectedAttendancePct < model.minRequired + 5
+          ? 'bg-amber-500'
+          : 'bg-emerald-600';
 
   return (
     <section
       id="sat-simulator-section"
       aria-labelledby="sat-simulator-title"
-      className="bg-white rounded-xl border border-slate-200 overflow-hidden"
+      className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden"
     >
       {/* 1. Encabezado superior del simulador */}
-      <div className="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <div className="space-y-1 min-w-0">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            <TrendingUp className="w-3.5 h-3.5 text-[#002B49] shrink-0" aria-hidden="true" />
-            <span>Sistema de Alerta Temprana</span>
+      <div className="p-5 sm:p-6 bg-gradient-to-r from-[#F8FBFF] via-white to-[#F8FBFF] border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#002B49]">
+              <TrendingUp className="w-4 h-4 text-[#002B49] shrink-0" aria-hidden="true" />
+              <span>Sistema de Alerta Temprana (SAT)</span>
+            </span>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700">
+              Basado en modelos de permanencia y 3 niveles
+            </span>
           </div>
           <h3 id="sat-simulator-title" className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#001B2E]">
-            Simulador de acompañamiento y riesgo académico SAT
+            Planificador de acompañamiento estudiantil
           </h3>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Ensaya escenarios hipotéticos sobre señales reales registradas para planificar acciones de acompañamiento, sin alterar los datos oficiales.
+          <p className="text-xs sm:text-sm text-slate-700 max-w-3xl leading-relaxed">
+            Revisa la situación real del estudiante, prueba apoyos en 3 pasos claros y agenda un seguimiento con aviso por correo sin modificar sus notas ni asistencias oficiales.
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-sky-200 bg-sky-50/80 text-[#002B49] text-[11px] font-bold uppercase tracking-wider shrink-0 self-start">
-          <span className="w-2 h-2 rounded-full bg-sky-600 shrink-0" aria-hidden="true" />
-          <span>Modo simulación</span>
+        <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-300 bg-sky-50 text-[#002B49] text-xs font-bold shrink-0 self-start">
+          <span className="w-2.5 h-2.5 rounded-full bg-sky-700 shrink-0" aria-hidden="true" />
+          <span>Escenario hipotético · Simulación</span>
         </span>
       </div>
 
-      {/* 2. Franja de contexto del estudiante */}
-      <div className="px-5 sm:px-6 py-4 bg-slate-50/70 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-7 min-w-0">
+      {/* 2. Selector limpio de estudiante y asignatura */}
+      <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 min-w-0">
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className="w-11 h-11 rounded-full bg-amber-100 border border-amber-200 text-amber-900 font-bold text-sm flex items-center justify-center shrink-0"
+              className="w-11 h-11 rounded-full bg-[#002B49] text-[#FFB800] font-extrabold text-sm flex items-center justify-center shrink-0"
               aria-hidden="true"
             >
               {getStudentInitials(studentName)}
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
                 Estudiante seleccionado
               </span>
-              <span className="font-bold text-sm text-[#001B2E] block truncate">{studentName}</span>
-              <span className="text-xs text-slate-600 block truncate">{studentCareer}</span>
+              <span className="font-bold text-sm sm:text-base text-[#001B2E] block truncate">{studentName}</span>
+              <span className="text-xs text-slate-700 block truncate">{studentCareer}</span>
             </div>
           </div>
 
-          <div className="sm:border-l sm:border-slate-200 sm:pl-6 min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-              Señal principal
+          <div className="sm:border-l sm:border-slate-300 sm:pl-6 min-w-0">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
+              Asignatura analizada
             </span>
             <span className="font-bold text-sm text-[#001B2E] block truncate">
               {course?.courseName || 'Asistencia general'}
             </span>
-            <span className="text-xs text-slate-600 block truncate">
+            <span className="text-xs text-slate-700 block truncate">
               {course
-                ? `${course.courseCode}${course.section ? `, Sec. ${course.section}` : ''}, ${
+                ? `${course.courseCode}${course.section ? ` · Sec. ${course.section}` : ''} · ${
                     model.basePct !== null ? `${model.basePct}% asistencia` : 'sin registros'
                   }`
                 : 'Sin asignaturas inscritas'}
@@ -629,118 +780,80 @@ function SatDropoutRiskSimulator({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <div
-            className={`px-3.5 py-2 rounded-xl border text-xs flex items-start gap-2 max-w-xs ${
-              model.baselineRisk === null
-                ? 'bg-slate-100 border-slate-200 text-slate-800'
-                : model.baselineRisk >= 60
-                  ? 'bg-amber-50/90 border-amber-200 text-amber-950'
-                  : 'bg-slate-100 border-slate-200 text-slate-800'
-            }`}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <label htmlFor="sat-dropout-student-select" className="sr-only">
+            Cambiar estudiante en simulación
+          </label>
+          <select
+            id="sat-dropout-student-select"
+            value={selectedUserId || ''}
+            onChange={(e) => onSelectStudent && onSelectStudent(e.target.value)}
+            {...getVoiceProps('Cambiar estudiante en el simulador de riesgo')}
+            className="min-h-[44px] px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-[#001B2E] cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
           >
-            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="min-w-0">
-              <span className="font-bold block">
-                {model.baselineRisk === null
-                  ? 'Sin datos suficientes'
-                  : model.baselineRisk >= 60
-                    ? 'Riesgo alto'
-                    : model.baselineRisk >= 35
-                      ? 'Alerta preventiva'
-                      : 'Señal estable'}
-              </span>
-              <span className="text-[11px] block">
-                {model.consecutiveAbsences} faltas seguidas,{' '}
-                {model.inactivityDays !== null
-                  ? `${model.inactivityDays} días sin actividad`
-                  : 'sin dato de inactividad'}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor="sat-dropout-student-select" className="sr-only">
-              Cambiar estudiante en simulación
-            </label>
-            <select
-              id="sat-dropout-student-select"
-              value={selectedUserId || ''}
-              onChange={(e) => onSelectStudent && onSelectStudent(e.target.value)}
-              {...getVoiceProps('Cambiar estudiante en el simulador de riesgo')}
-              className="min-h-[42px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-[#001B2E] cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
-            >
-              <option value="" disabled>
-                Cambiar estudiante
+            <option value="" disabled>
+              Elegir estudiante
+            </option>
+            {students.map((stu) => (
+              <option key={stu.id || stu._id} value={stu.id || stu._id}>
+                {stu.fullName || stu.nombre}
               </option>
-              {students.map((stu) => (
-                <option key={stu.id || stu._id} value={stu.id || stu._id}>
-                  {stu.fullName || stu.nombre}
-                </option>
-              ))}
-            </select>
+            ))}
+          </select>
 
-            {studentCourses.length > 1 && (
-              <>
-                <label htmlFor="sat-dropout-course-select" className="sr-only">
-                  Cambiar asignatura del estudiante
-                </label>
-                <select
-                  id="sat-dropout-course-select"
-                  value={selectedCourseCode || ''}
-                  onChange={(e) => onSelectCourse && onSelectCourse(e.target.value)}
-                  {...getVoiceProps('Cambiar asignatura analizada en el simulador')}
-                  className="min-h-[42px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer max-w-[200px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
-                >
-                  {studentCourses.map((c) => {
-                    const rate = extractCourseAttendanceRate(c);
-                    return (
-                      <option key={c.courseCode} value={c.courseCode}>
-                        {c.courseCode} ({rate !== null ? `${rate}%` : 'Sin datos'})
-                      </option>
-                    );
-                  })}
-                </select>
-              </>
-            )}
-          </div>
+          {studentCourses.length > 1 && (
+            <>
+              <label htmlFor="sat-dropout-course-select" className="sr-only">
+                Cambiar asignatura del estudiante
+              </label>
+              <select
+                id="sat-dropout-course-select"
+                value={selectedCourseCode || ''}
+                onChange={(e) => onSelectCourse && onSelectCourse(e.target.value)}
+                {...getVoiceProps('Cambiar asignatura analizada en el simulador')}
+                className="min-h-[44px] px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-[#001B2E] cursor-pointer max-w-[220px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+              >
+                {studentCourses.map((c) => {
+                  const rate = extractCourseAttendanceRate(c);
+                  return (
+                    <option key={c.courseCode} value={c.courseCode}>
+                      {c.courseCode} ({rate !== null ? `${rate}%` : 'Sin datos'})
+                    </option>
+                  );
+                })}
+              </select>
+            </>
+          )}
         </div>
       </div>
 
-      {/* 3. Flujo guiado en 3 columnas (1 -> 2 -> 3) */}
+      {/* 3. Flujo guiado en 3 pasos claros */}
       <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-        {/* COLUMNA 1: Señales actuales (solo lectura) */}
+        {/* PASO 1: Situación actual (solo lectura) */}
         <div className="lg:col-span-4 p-5 sm:p-6 flex flex-col justify-between gap-5 min-w-0">
-          <div className="space-y-5">
-            <div className="flex items-start gap-2.5">
+          <div className="space-y-4">
+            <div className="flex items-start gap-3">
               <span
-                className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-[#002B49] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
+                className="w-7 h-7 rounded-full bg-[#002B49] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5"
                 aria-hidden="true"
               >
                 1
               </span>
               <div className="min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                  <Shield className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-                  <span>Datos reales registrados — solo lectura</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                  <Shield className="w-3.5 h-3.5 text-[#002B49] shrink-0" aria-hidden="true" />
+                  <span>Datos reales registrados</span>
                 </span>
-                <h4 className="text-base sm:text-lg font-bold text-[#001B2E] mt-0.5">
-                  Índice heurístico actual
+                <h4 className="text-base sm:text-lg font-extrabold text-[#001B2E] mt-0.5">
+                  1. Situación actual
                 </h4>
               </div>
             </div>
 
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-4">
-              <div className="relative w-28 h-28 shrink-0">
+            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-wrap sm:flex-nowrap items-center gap-4">
+              <div className="relative w-24 h-24 shrink-0">
                 <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90" aria-hidden="true">
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r={radius}
-                    fill="none"
-                    stroke="#E2E8F0"
-                    strokeWidth="10"
-                  />
+                  <circle cx="60" cy="60" r={radius} fill="none" stroke="#CBD5E1" strokeWidth="10" />
                   <circle
                     cx="60"
                     cy="60"
@@ -755,18 +868,18 @@ function SatDropoutRiskSimulator({
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-2xl font-extrabold text-[#001B2E] tabular-nums leading-none">
+                  <span className="text-xl font-extrabold text-[#001B2E] tabular-nums leading-none">
                     {model.baselineRisk !== null ? model.baselineRisk : 'S/D'}
                   </span>
-                  <span className="text-[11px] text-slate-500 mt-1">
-                    {model.baselineRisk !== null ? 'pts / 100' : 'sin datos'}
+                  <span className="text-[11px] font-semibold text-slate-600 mt-1">
+                    {model.baselineRisk !== null ? 'de 100' : 'sin datos'}
                   </span>
                 </div>
               </div>
 
-              <div className="space-y-1.5 min-w-0">
+              <div className="space-y-1.5 min-w-0 flex-1">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${model.baselineMeta.badgeClass}`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${model.baselineMeta.badgeClass}`}
                 >
                   <span className={`w-2 h-2 rounded-full shrink-0 ${model.baselineMeta.dotClass}`} aria-hidden="true" />
                   <span>{model.baselineMeta.badge}</span>
@@ -774,147 +887,166 @@ function SatDropoutRiskSimulator({
                 <p className="text-sm font-bold text-[#001B2E] leading-snug">
                   {model.baselineMeta.headline}
                 </p>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Índice descriptivo calculado con señales reales disponibles, sin rellenos sintéticos.
-                </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-1 min-w-0">
-                <span className="text-[11px] font-medium text-slate-500 block">Asistencia</span>
+            {/* Señales clave en lenguaje simple */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-0.5 min-w-0">
+                <span className="text-xs font-semibold text-slate-600 block">Asistencia</span>
                 <span className="text-base sm:text-lg font-extrabold text-[#001B2E] tabular-nums block">
                   {model.basePct !== null ? `${model.basePct}%` : 'Sin datos'}
                 </span>
-                <span className="text-[11px] text-slate-500 block truncate">
+                <span className="text-xs text-slate-600 block truncate">
                   {model.baseTotal > 0 ? `${model.baseAttended} de ${model.baseTotal} clases` : 'Sin clases registradas'}
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-1 min-w-0">
-                <span className="text-[11px] font-medium text-slate-500 block">Promedio</span>
+              <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-0.5 min-w-0">
+                <span className="text-xs font-semibold text-slate-600 block">Faltas seguidas</span>
                 <span className="text-base sm:text-lg font-extrabold text-[#001B2E] tabular-nums block">
-                  {model.averageGrade !== null ? model.averageGrade.toFixed(1) : 'Sin registro'}
+                  {model.consecutiveAbsences}
                 </span>
-                <span className="text-[11px] text-slate-500 block truncate">
-                  {model.averageGrade !== null ? 'Rendimiento informado' : 'No informado'}
+                <span className="text-xs text-slate-600 block truncate">
+                  {model.consecutiveAbsences >= 3 ? 'Racha crítica' : model.consecutiveAbsences === 2 ? 'Alerta temprana' : 'Sin racha crítica'}
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-1 min-w-0">
-                <span className="text-[11px] font-medium text-slate-500 block">Desconexión</span>
+              <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-0.5 min-w-0">
+                <span className="text-xs font-semibold text-slate-600 block">Promedio</span>
                 <span className="text-base sm:text-lg font-extrabold text-[#001B2E] tabular-nums block">
-                  {model.inactivityDays !== null ? `${model.inactivityDays} días` : 'Sin registro'}
+                  {model.averageGrade !== null ? model.averageGrade.toFixed(1) : 'No informado'}
                 </span>
-                <span className="text-[11px] text-slate-500 block truncate">
-                  {model.inactivityDays !== null ? 'Sin actividad académica' : 'No informado'}
+                <span className="text-xs text-slate-600 block truncate">
+                  {model.averageGrade !== null ? 'Rendimiento actual' : 'Sin nota registrada'}
+                </span>
+              </div>
+
+              <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-0.5 min-w-0">
+                <span className="text-xs font-semibold text-slate-600 block">Desconexión / PAEDIS</span>
+                <span className="text-base sm:text-lg font-extrabold text-[#001B2E] tabular-nums block truncate">
+                  {model.inactivityDays !== null ? `${model.inactivityDays} días` : model.isPaedisBacked ? 'PAEDIS activo' : 'Sin aviso'}
+                </span>
+                <span className="text-xs text-slate-600 block truncate">
+                  {model.isPaedisBacked ? 'Con respaldo PAEDIS' : model.inactivityDays !== null ? 'Sin actividad' : 'Participación normal'}
                 </span>
               </div>
             </div>
+
+            {model.baselineDrivers.length > 0 && (
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <span className="text-xs font-bold text-[#001B2E] block">Por qué está en este nivel</span>
+                <ul className="space-y-1 text-xs text-slate-700 list-disc pl-4">
+                  {model.baselineDrivers.slice(0, 3).map((driver) => (
+                    <li key={driver}>{driver}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
-          <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2 text-xs text-slate-600">
-            <Shield className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="px-3.5 py-2.5 rounded-xl bg-[#F5F9FF] border border-[#C9DAEC] flex items-start gap-2 text-xs text-[#001B2E]">
+            <Shield className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              <strong className="text-slate-800">Estos registros reales no cambian.</strong> La simulación es hipotética y no modifica antecedentes académicos.
+              <strong>Solo consulta:</strong> las pruebas en el simulador no alteran los antecedentes reales del estudiante.
             </span>
           </div>
         </div>
 
-        {/* COLUMNA 2: Prueba una intervención */}
+        {/* PASO 2: Simular acompañamiento */}
         <div className="lg:col-span-4 p-5 sm:p-6 flex flex-col justify-between gap-5 min-w-0">
           <div className="space-y-4">
-            <div className="flex items-start gap-2.5">
+            <div className="flex items-start gap-3">
               <span
-                className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-[#002B49] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
+                className="w-7 h-7 rounded-full bg-[#002B49] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5"
                 aria-hidden="true"
               >
                 2
               </span>
               <div className="min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                  <Sliders className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-                  <span>Prueba una intervención</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                  <Sliders className="w-3.5 h-3.5 text-[#002B49] shrink-0" aria-hidden="true" />
+                  <span>Ensaya acciones reales</span>
                 </span>
-                <h4 className="text-base sm:text-lg font-bold text-[#001B2E] mt-0.5">
-                  ¿Qué apoyo podría recibir?
+                <h4 className="text-base sm:text-lg font-extrabold text-[#001B2E] mt-0.5">
+                  2. Simular acompañamiento
                 </h4>
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div>
-                <span className="text-xs font-bold text-[#001B2E] block">
-                  Participación las próximas semanas
+                <span className="text-xs sm:text-sm font-bold text-[#001B2E] block">
+                  ¿Cómo evolucionaría su asistencia?
                 </span>
-                <span className="text-xs text-slate-500 block">
-                  Simula si retoma o sigue perdiendo clases durante el acompañamiento.
+                <span className="text-xs text-slate-700 block">
+                  Ajusta cuántas clases futuras asiste o falta para ver si supera el {model.minRequired}% exigido.
                 </span>
               </div>
 
-              {/* Contador 1: Clases a las que asiste */}
-              <div className="flex items-center justify-between gap-2 p-1.5 rounded-xl border border-slate-200 bg-white">
+              <div className="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-200 bg-white">
                 <button
                   type="button"
                   onClick={() => setExtraAttended((prev) => Math.max(0, prev - 1))}
                   disabled={extraAttended <= 0}
                   aria-label="Disminuir clases a las que asiste"
-                  className="w-10 h-10 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                  className="min-w-[44px] min-h-[44px] rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[#001B2E] inline-flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
                 >
                   <Minus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </button>
                 <div className="flex-1 min-w-0 px-2 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 min-w-0 truncate">
-                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                  <span className="text-xs sm:text-sm font-semibold text-[#001B2E] inline-flex items-center gap-1.5 min-w-0 truncate">
+                    <Check className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
                     <span className="truncate">Clases a las que asiste</span>
                   </span>
-                  <span className="font-mono font-bold text-sm text-[#001B2E] tabular-nums shrink-0">
-                    {extraAttended}
+                  <span className="font-mono font-extrabold text-base text-[#001B2E] tabular-nums shrink-0">
+                    +{extraAttended}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setExtraAttended((prev) => Math.min(20, prev + 1))}
                   aria-label="Aumentar clases a las que asiste"
-                  className="w-10 h-10 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                  className="min-w-[44px] min-h-[44px] rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[#001B2E] inline-flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
                 >
                   <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </button>
               </div>
 
-              {/* Contador 2: Clases a las que falta */}
-              <div className="flex items-center justify-between gap-2 p-1.5 rounded-xl border border-slate-200 bg-white">
+              <div className="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-200 bg-white">
                 <button
                   type="button"
                   onClick={() => setExtraMissed((prev) => Math.max(0, prev - 1))}
                   disabled={extraMissed <= 0}
                   aria-label="Disminuir clases a las que falta"
-                  className="w-10 h-10 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                  className="min-w-[44px] min-h-[44px] rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[#001B2E] inline-flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
                 >
                   <Minus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </button>
                 <div className="flex-1 min-w-0 px-2 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 min-w-0 truncate">
-                    <X className="w-3.5 h-3.5 text-rose-600 shrink-0" aria-hidden="true" />
+                  <span className="text-xs sm:text-sm font-semibold text-[#001B2E] inline-flex items-center gap-1.5 min-w-0 truncate">
+                    <X className="w-4 h-4 text-rose-700 shrink-0" aria-hidden="true" />
                     <span className="truncate">Clases a las que falta</span>
                   </span>
-                  <span className="font-mono font-bold text-sm text-[#001B2E] tabular-nums shrink-0">
-                    {extraMissed}
+                  <span className="font-mono font-extrabold text-base text-[#001B2E] tabular-nums shrink-0">
+                    +{extraMissed}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setExtraMissed((prev) => Math.min(20, prev + 1))}
                   aria-label="Aumentar clases a las que falta"
-                  className="w-10 h-10 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 inline-flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                  className="min-w-[44px] min-h-[44px] rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[#001B2E] inline-flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
                 >
                   <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            {/* 3 intervenciones seleccionables */}
-            <div className="space-y-2 pt-1">
+            <div className="space-y-2.5 pt-1">
+              <span className="text-xs sm:text-sm font-bold text-[#001B2E] block">
+                ¿Qué apoyos institucionales activaremos?
+              </span>
               {interventionOptions.map(({ key, title, desc, Icon }) => {
                 const isActive = interventions[key];
                 return (
@@ -924,37 +1056,37 @@ function SatDropoutRiskSimulator({
                     aria-pressed={isActive}
                     onClick={() => toggleIntervention(key, title)}
                     {...getVoiceProps(`${title}. ${desc}`)}
-                    className={`w-full min-h-[54px] px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold ${
+                    className={`w-full min-h-[56px] px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold ${
                       isActive
-                        ? 'bg-[#001B2E]/5 border-[#002B49] ring-1 ring-[#002B49]'
-                        : 'bg-white border-slate-200 hover:bg-slate-50'
+                        ? 'bg-[#EAF2FA] border-[#002B49] ring-1 ring-[#002B49]'
+                        : 'bg-white border-slate-300 hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                           isActive
-                            ? 'bg-[#001B2E] text-[#FFB800]'
-                            : 'bg-slate-100 text-slate-600'
+                            ? 'bg-[#002B49] text-[#FFB800]'
+                            : 'bg-slate-100 text-[#002B49]'
                         }`}
                         aria-hidden="true"
                       >
                         <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-xs font-bold text-[#001B2E] block truncate">{title}</span>
-                        <span className="text-[11px] text-slate-500 block leading-snug">{desc}</span>
+                        <span className="text-xs sm:text-sm font-bold text-[#001B2E] block truncate">{title}</span>
+                        <span className="text-xs text-slate-700 block leading-snug">{desc}</span>
                       </div>
                     </div>
                     <span
-                      className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                      className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${
                         isActive
-                          ? 'bg-[#001B2E] border-[#001B2E] text-white'
-                          : 'bg-white border-slate-300 text-transparent'
+                          ? 'bg-[#002B49] border-[#002B49] text-white'
+                          : 'bg-white border-slate-400 text-transparent'
                       }`}
                       aria-hidden="true"
                     >
-                      <Check className="w-3 h-3 shrink-0" />
+                      <Check className="w-3.5 h-3.5 shrink-0" />
                     </span>
                   </button>
                 );
@@ -967,62 +1099,95 @@ function SatDropoutRiskSimulator({
             onClick={handleResetScenario}
             disabled={!hasScenarioChanges}
             {...getVoiceProps('Restablecer escenario de simulación')}
-            className="w-full min-h-[38px] py-2 text-xs font-semibold text-slate-600 hover:text-[#001B2E] inline-flex items-center justify-center gap-1.5 rounded-lg cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+            className="w-full min-h-[44px] px-3 py-2 text-xs sm:text-sm font-bold text-[#002B49] border border-slate-300 bg-slate-50 hover:bg-slate-100 inline-flex items-center justify-center gap-1.5 rounded-xl cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
           >
-            <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Restablecer escenario</span>
           </button>
         </div>
 
-        {/* COLUMNA 3: Proyección (no oficial) */}
+        {/* PASO 3: Resultado proyectado y acciones */}
         <div className="lg:col-span-4 p-5 sm:p-6 flex flex-col justify-between gap-5 min-w-0">
           <div className="space-y-4">
-            <div className="flex items-start gap-2.5">
+            <div className="flex items-start gap-3">
               <span
-                className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-[#002B49] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
+                className="w-7 h-7 rounded-full bg-[#002B49] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5"
                 aria-hidden="true"
               >
                 3
               </span>
               <div className="min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-sky-800 flex items-center gap-1">
-                  <TrendingUp className="w-3.5 h-3.5 text-sky-700 shrink-0" aria-hidden="true" />
-                  <span>Escenario hipotético, Simulación</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-sky-900 flex items-center gap-1.5">
+                  <TrendingUp className="w-3.5 h-3.5 text-sky-800 shrink-0" aria-hidden="true" />
+                  <span>Escenario hipotético</span>
                 </span>
-                <h4 className="text-base sm:text-lg font-bold text-[#001B2E] mt-0.5">
-                  Índice proyectado (simulado)
+                <h4 className="text-base sm:text-lg font-extrabold text-[#001B2E] mt-0.5">
+                  3. Resultado proyectado y acciones
                 </h4>
               </div>
             </div>
 
-            <div>
-              <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-4xl font-extrabold text-[#001B2E] tabular-nums leading-none">
-                  {model.projectedRisk !== null ? `${model.projectedRisk}` : 'S/D'}
+            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${model.projectedMeta.badgeClass}`}
+                >
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${model.projectedMeta.dotClass}`} aria-hidden="true" />
+                  <span>{model.projectedMeta.badge}</span>
                 </span>
-                {model.projectedRisk !== null && (
-                  <span className="text-sm font-bold text-slate-500">/ 100</span>
-                )}
                 {model.deltaPts !== null && (
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border ${
                       model.deltaPts < 0
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
                         : model.deltaPts > 0
-                          ? 'bg-rose-50 text-rose-800 border-rose-200'
-                          : 'bg-slate-100 text-slate-700 border-slate-200'
+                          ? 'bg-rose-50 text-rose-900 border-rose-300'
+                          : 'bg-slate-100 text-slate-800 border-slate-300'
                     }`}
                   >
-                    {model.deltaPts > 0 ? `+${model.deltaPts} pts` : `${model.deltaPts} pts`}
+                    {model.deltaPts < 0
+                      ? `${Math.abs(model.deltaPts)} pts menos de riesgo`
+                      : model.deltaPts > 0
+                        ? `+${model.deltaPts} pts de riesgo`
+                        : 'Sin cambio'}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 mt-1.5">
-                Indicador heurístico orientativo de seguimiento (no equivale a probabilidad estadística de deserción)
-              </p>
+
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl sm:text-4xl font-extrabold text-[#001B2E] tabular-nums leading-none">
+                  {model.projectedRisk !== null ? model.projectedRisk : 'S/D'}
+                </span>
+                {model.projectedRisk !== null && (
+                  <span className="text-xs sm:text-sm font-bold text-slate-600">
+                    de 100 · indicador orientativo
+                  </span>
+                )}
+              </div>
+
+              {/* Barra de asistencia proyectada vs mínimo RI */}
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                  <span>Asistencia proyectada</span>
+                  <span className="font-mono font-bold text-[#001B2E]">
+                    {model.projectedAttendancePct !== null ? `${model.projectedAttendancePct}%` : 'Sin datos'} (mín. {model.minRequired}%)
+                  </span>
+                </div>
+                <div className="relative w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ${projectedBarColor}`}
+                    style={{ width: `${projectedProgressPct}%` }}
+                  />
+                  <div
+                    className="absolute top-0 bottom-0 w-0.5 bg-[#001B2E]"
+                    style={{ left: `${model.minRequired}%` }}
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className={`p-4 rounded-xl border flex items-start gap-3 ${model.projectedDiagnostic.boxClass}`}>
+            <div className={`p-3.5 rounded-xl border flex items-start gap-2.5 ${model.projectedDiagnostic.boxClass}`}>
               <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${model.projectedDiagnostic.iconClass}`} aria-hidden="true" />
               <div className="space-y-1 min-w-0">
                 <span className="text-xs sm:text-sm font-bold block">
@@ -1034,48 +1199,39 @@ function SatDropoutRiskSimulator({
               </div>
             </div>
 
-            <div className="divide-y divide-slate-200 border-t border-slate-200 text-xs">
-              <div className="py-2.5 flex items-center justify-between gap-2">
-                <span className="text-slate-600 font-medium">Participación</span>
-                <span className="font-semibold tabular-nums">
-                  <span className="text-emerald-700">{extraAttended} asistencias</span>
-                  <span className="text-slate-400 mx-1.5">/</span>
-                  <span className="text-rose-700">{extraMissed} faltas</span>
-                  {model.projectedAttendancePct !== null && (
-                    <span className="text-slate-500 font-mono ml-1.5">({model.projectedAttendancePct}%)</span>
-                  )}
-                </span>
-              </div>
-              <div className="py-2.5 flex items-center justify-between gap-2">
-                <span className="text-slate-600 font-medium">Intervenciones activas</span>
-                <span className="font-bold text-[#001B2E] tabular-nums">
-                  {model.activeInterventionCount} de 3
-                </span>
-              </div>
+            <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <span className="text-xs font-bold text-[#001B2E] block">
+                Por qué sube o baja el riesgo
+              </span>
+              <ul className="space-y-1 text-xs text-slate-700 list-disc pl-4">
+                {model.projectedReasons.map((reason) => (
+                  <li key={reason}>{reason}</li>
+                ))}
+              </ul>
             </div>
           </div>
 
-          <div className="flex items-start gap-2 text-[11px] text-slate-500 pt-2 border-t border-slate-100">
-            <Info className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="flex items-start gap-2 text-xs text-slate-700 pt-2 border-t border-slate-200">
+            <Info className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              <strong className="text-slate-700">Es una estimación orientativa.</strong> No determina por sí sola una decisión sobre el estudiante.
+              <strong>Apoyo para decidir:</strong> los resultados orientan al equipo, pero cada acción requiere criterio humano.
             </span>
           </div>
         </div>
       </div>
 
-      {/* 4. Barra inferior de acción sugerida y conexión operativa */}
-      <div className="px-5 sm:px-6 py-4 bg-slate-50/70 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      {/* 4. Barra inferior de siguiente paso y acciones con envío de correo */}
+      <div className="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3 min-w-0">
           <div
-            className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0"
+            className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 flex items-center justify-center shrink-0"
             aria-hidden="true"
           >
-            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs font-bold text-[#001B2E] block">Siguiente paso sugerido</span>
-            <p className="text-xs text-slate-600 leading-relaxed">{model.suggestedNextStep}</p>
+            <span className="text-xs sm:text-sm font-bold text-[#001B2E] block">Siguiente paso sugerido</span>
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{model.suggestedNextStep}</p>
           </div>
         </div>
 
@@ -1087,13 +1243,16 @@ function SatDropoutRiskSimulator({
             onClick={() =>
               onRegisterObservation &&
               onRegisterObservation(student, {
+                actionType: 'OBSERVATION',
                 status: 'IN_PROGRESS',
                 slaDays: '2',
+                courseCode: course?.courseCode || '',
+                riskTierLabel: model.projectedMeta.badge,
                 notes: scenarioSummaryNote,
               })
             }
             {...getVoiceProps('Registrar observación en la Ficha 360 del estudiante')}
-            className="min-h-[42px] px-4 py-2 text-xs font-semibold rounded-xl bg-white border-slate-300 text-[#001B2E] hover:bg-slate-50"
+            className="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white border-slate-300 text-[#001B2E] hover:bg-slate-100"
           >
             <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Registrar observación</span>
@@ -1102,16 +1261,19 @@ function SatDropoutRiskSimulator({
             variant="primary"
             size="sm"
             disabled={!student}
-              onClick={() =>
-                onScheduleFollowup &&
-                onScheduleFollowup(student, {
-                  status: model.activeInterventionCount >= 2 ? 'AGREEMENT' : 'IN_PROGRESS',
-                  slaDays: model.projectedRisk !== null && model.projectedRisk >= 60 ? '1' : '2',
-                  notes: `${model.suggestedNextStep} ${scenarioSummaryNote}`,
-                })
-              }
-            {...getVoiceProps('Agendar seguimiento en la Ficha 360 del estudiante')}
-            className="min-h-[42px] px-4 py-2 text-xs font-bold rounded-xl bg-[#001B2E] hover:bg-[#002B49] text-white"
+            onClick={() =>
+              onScheduleFollowup &&
+              onScheduleFollowup(student, {
+                actionType: 'FOLLOWUP',
+                status: model.activeInterventionCount >= 2 ? 'AGREEMENT' : 'IN_PROGRESS',
+                slaDays: model.projectedMeta.tierNumber >= 3 ? '1' : '2',
+                courseCode: course?.courseCode || '',
+                riskTierLabel: model.projectedMeta.badge,
+                notes: `${model.suggestedNextStep} ${scenarioSummaryNote}`,
+              })
+            }
+            {...getVoiceProps('Agendar seguimiento y notificar por correo')}
+            className="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-[#001B2E] hover:bg-[#002B49] text-white"
           >
             <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Agendar seguimiento</span>
@@ -1130,6 +1292,13 @@ const FILTER_LEVEL_TABS = [
   { id: 'NONE', label: 'Sin riesgo' },
 ];
 
+function getDefaultFollowupLocalDatetime() {
+  const next = new Date(Date.now() + 24 * 3600 * 1000);
+  next.setHours(10, 0, 0, 0);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T${pad(next.getHours())}:${pad(next.getMinutes())}`;
+}
+
 export function SatMonitoring({ announce: announceProp, isCoordinator: propCoordinator, isAdmin: propAdmin } = {}) {
   const { announce: contextAnnounce, getVoiceProps } = useAccessibility();
   const announce = announceProp || contextAnnounce;
@@ -1145,12 +1314,20 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
   const [selectedStudentForDetail, setSelectedStudentForDetail] = useState(null);
   const [selectedStudentForIntervention, setSelectedStudentForIntervention] = useState(null);
   const [statusFeedback, setStatusFeedback] = useState(null);
+  const [isSavingIntervention, setIsSavingIntervention] = useState(false);
 
   const [interventionForm, setInterventionForm] = useState({
+    actionType: 'FOLLOWUP',
     assignedTo: 'Coordinación PAEDIS Duoc UC',
     status: 'IN_PROGRESS',
     notes: '',
     slaDays: '2',
+    scheduledAt: '',
+    sendEmail: true,
+    notifyStudent: true,
+    notifyCoordinator: false,
+    courseCode: '',
+    riskTierLabel: '',
   });
   const [simulationTarget, setSimulationTarget] = useState({ userId: '', courseCode: '' });
 
@@ -1265,33 +1442,70 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
     setSelectedStudentForIntervention(student);
     const existing = student.satIntervention || {};
     const existingNotes = existing.notes ? `${existing.notes}\n` : '';
+    const actionType = prefill?.actionType === 'OBSERVATION' ? 'OBSERVATION' : 'FOLLOWUP';
     setInterventionForm({
-      assignedTo: existing.assignedTo || 'Coordinación PAEDIS Duoc UC',
+      actionType,
+      assignedTo: existing.assignedTo || user?.fullName || 'Coordinación PAEDIS Duoc UC',
       status: prefill?.status || existing.status || 'IN_PROGRESS',
       notes: prefill?.notes ? `${existingNotes}${prefill.notes}`.trim() : existing.notes || '',
       slaDays: prefill?.slaDays || '2',
+      scheduledAt: actionType === 'FOLLOWUP' ? prefill?.scheduledAt || getDefaultFollowupLocalDatetime() : '',
+      sendEmail: true,
+      notifyStudent: true,
+      notifyCoordinator: false,
+      courseCode: prefill?.courseCode || '',
+      riskTierLabel: prefill?.riskTierLabel || '',
     });
   };
 
   const handleSaveIntervention = useCallback(async (e) => {
     e.preventDefault();
-    if (!selectedStudentForIntervention) return;
+    if (!selectedStudentForIntervention || isSavingIntervention) return;
+    setIsSavingIntervention(true);
     try {
       const days = Number.parseInt(interventionForm.slaDays || 2, 10);
       const slaDeadline = new Date(Date.now() + days * 24 * 3600 * 1000);
-      const res = await api.saveSatIntervention(selectedStudentForIntervention.id || selectedStudentForIntervention._id, {
-        assignedTo: interventionForm.assignedTo,
-        status: interventionForm.status,
-        notes: interventionForm.notes,
-        slaDeadline,
-      });
+      const scheduledIso =
+        interventionForm.actionType === 'FOLLOWUP' && interventionForm.scheduledAt
+          ? new Date(interventionForm.scheduledAt).toISOString()
+          : null;
+      const shouldSendEmail =
+        Boolean(interventionForm.sendEmail) &&
+        (Boolean(interventionForm.notifyStudent) || Boolean(interventionForm.notifyCoordinator));
+
+      const res = await api.saveSatIntervention(
+        selectedStudentForIntervention.id || selectedStudentForIntervention._id,
+        {
+          actionType: interventionForm.actionType,
+          assignedTo: interventionForm.assignedTo,
+          status: interventionForm.status,
+          notes: interventionForm.notes,
+          slaDeadline,
+          scheduledAt: scheduledIso,
+          sendEmail: shouldSendEmail,
+          notifyStudent: Boolean(interventionForm.notifyStudent),
+          notifyCoordinator: Boolean(interventionForm.notifyCoordinator),
+          coordinatorEmail: user?.email || '',
+          courseCode: interventionForm.courseCode || '',
+          riskTierLabel: interventionForm.riskTierLabel || '',
+        }
+      );
       if (!isMountedRef.current) return;
       if (res?.success) {
+        const studentLabel = selectedStudentForIntervention.fullName || 'el estudiante';
+        const lifecycleLabel = getSatLifecycleMeta(interventionForm.status).label;
+        const emailMsg = res.emailNotification?.statusMessage
+          ? ` ${res.emailNotification.statusMessage}`
+          : '';
         setStatusFeedback({
           type: 'success',
-          text: 'Ficha 360 registrada para ' + (selectedStudentForIntervention.fullName || 'el estudiante') + '. Estado: ' + getSatLifecycleMeta(interventionForm.status).label + '.',
+          text: `${
+            interventionForm.actionType === 'FOLLOWUP'
+              ? 'Seguimiento agendado'
+              : 'Observación registrada'
+          } para ${studentLabel} (${lifecycleLabel}).${emailMsg}`,
         });
-        announce('Intervención guardada exitosamente.', 'polite');
+        announce('Seguimiento y notificación procesados exitosamente.', 'polite');
         setSelectedStudentForIntervention(null);
         await loadSatAlerts();
       } else {
@@ -1300,8 +1514,10 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
     } catch (err) {
       console.error('[EarlyWarningSAT] Error guardando intervención:', err);
       if (isMountedRef.current) setStatusFeedback({ type: 'error', text: 'Error de comunicación al actualizar la Ficha 360.' });
+    } finally {
+      if (isMountedRef.current) setIsSavingIntervention(false);
     }
-  }, [selectedStudentForIntervention, interventionForm, announce, loadSatAlerts]);
+  }, [selectedStudentForIntervention, isSavingIntervention, interventionForm, user?.email, announce, loadSatAlerts]);
 
   const filterCounts = useMemo(() => {
     const counts = {
@@ -1393,7 +1609,7 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
             }}
             disabled={loading}
             {...getVoiceProps('Actualizar datos del Sistema de Alerta Temprana')}
-            className="min-h-[42px] px-4 py-2 font-semibold text-xs rounded-lg bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+            className="min-h-[44px] px-4 py-2 font-semibold text-xs rounded-lg bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
             <span>Actualizar</span>
@@ -1405,11 +1621,11 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
               const simEl = document.getElementById('sat-simulator-title');
               if (simEl) simEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
-            {...getVoiceProps('Ir al simulador de asistencia SAT')}
-            className="min-h-[42px] px-4 py-2 font-bold text-xs rounded-lg bg-[#001B2E] hover:bg-[#002B49] text-white"
+            {...getVoiceProps('Ir al planificador de acompañamiento SAT')}
+            className="min-h-[44px] px-4 py-2 font-bold text-xs rounded-lg bg-[#001B2E] hover:bg-[#002B49] text-white"
           >
             <Sliders className="w-4 h-4" aria-hidden="true" />
-            <span>Simulador 70%</span>
+            <span>Planificador SAT</span>
           </Button>
         </div>
       </section>
@@ -1516,7 +1732,7 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
                     onClick={() => setFilterLevel(tab.id)}
                     aria-pressed={isActive}
                     {...getVoiceProps('Filtrar alertas SAT por ' + tab.label)}
-                    className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold ${
+                    className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors motion-reduce:transition-none cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold ${
                       isActive
                         ? 'bg-[#001B2E] text-white border-[#001B2E]'
                         : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
@@ -1735,7 +1951,7 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
                           type="button"
                           onClick={() => setSelectedStudentForDetail(student)}
                           {...getVoiceProps('Ver ficha integral de ' + studentName)}
-                          className="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#001B2E] font-semibold text-xs inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+                          className="min-h-[44px] px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#001B2E] font-semibold text-xs inline-flex items-center gap-1 transition-colors motion-reduce:transition-none cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
                         >
                           <span>Ver ficha</span>
                           <ChevronRight className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
@@ -1771,33 +1987,37 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
         announce={announce}
       />
 
-      {/* Modal Ficha 360 de Intervención */}
+      {/* Modal Ficha 360 de Seguimiento / Observación */}
       <Modal
         isOpen={Boolean(selectedStudentForIntervention)}
         onClose={() => setSelectedStudentForIntervention(null)}
         title={
           selectedStudentForIntervention
-            ? `Ficha 360 de Intervención: ${selectedStudentForIntervention.fullName || selectedStudentForIntervention.nombre}`
+            ? `${
+                interventionForm.actionType === 'OBSERVATION'
+                  ? 'Registrar observación'
+                  : 'Agendar seguimiento'
+              }: ${selectedStudentForIntervention.fullName || selectedStudentForIntervention.nombre}`
             : 'Ficha 360 de Intervención'
         }
         size="lg"
       >
         {selectedStudentForIntervention && (
           <form onSubmit={handleSaveIntervention} className="space-y-4 text-xs sm:text-sm">
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-slate-700 font-medium">
               {selectedStudentForIntervention.email} — {selectedStudentForIntervention.career}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label htmlFor="sat-int-status" className="text-xs font-bold text-neutral-700">
-                  Etapa del Ciclo Cerrado SAT
+                <label htmlFor="sat-int-status" className="text-xs font-bold text-[#001B2E]">
+                  Estado de seguimiento
                 </label>
                 <select
                   id="sat-int-status"
                   value={interventionForm.status}
                   onChange={(e) => setInterventionForm((prev) => ({ ...prev, status: e.target.value }))}
-                  className="w-full min-h-[42px] px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-xl font-semibold text-neutral-900"
+                  className="w-full min-h-[44px] px-3 py-2 bg-neutral-50 border border-slate-300 rounded-xl font-semibold text-[#001B2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
                 >
                   {SAT_LIFECYCLE_STATES.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -1807,57 +2027,147 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
                 </select>
               </div>
 
-              <div className="space-y-1">
-                <label htmlFor="sat-int-sla" className="text-xs font-bold text-neutral-700">
-                  Plazo SLA (días)
-                </label>
-                <select
-                  id="sat-int-sla"
-                  value={interventionForm.slaDays}
-                  onChange={(e) => setInterventionForm((prev) => ({ ...prev, slaDays: e.target.value }))}
-                  className="w-full min-h-[42px] px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-xl font-semibold text-neutral-900"
-                >
-                  <option value="1">1 día (Urgente)</option>
-                  <option value="2">2 días (Estándar SAT)</option>
-                  <option value="5">5 días (Seguimiento)</option>
-                </select>
-              </div>
+              {interventionForm.actionType === 'FOLLOWUP' ? (
+                <div className="space-y-1">
+                  <label htmlFor="sat-int-scheduled-at" className="text-xs font-bold text-[#001B2E]">
+                    Fecha y hora del seguimiento
+                  </label>
+                  <input
+                    id="sat-int-scheduled-at"
+                    type="datetime-local"
+                    value={interventionForm.scheduledAt}
+                    onChange={(e) =>
+                      setInterventionForm((prev) => ({ ...prev, scheduledAt: e.target.value }))
+                    }
+                    className="w-full min-h-[44px] px-3 py-2 bg-neutral-50 border border-slate-300 rounded-xl font-semibold text-[#001B2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                  />
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <label htmlFor="sat-int-sla" className="text-xs font-bold text-[#001B2E]">
+                    Plazo de revisión (días)
+                  </label>
+                  <select
+                    id="sat-int-sla"
+                    value={interventionForm.slaDays}
+                    onChange={(e) => setInterventionForm((prev) => ({ ...prev, slaDays: e.target.value }))}
+                    className="w-full min-h-[44px] px-3 py-2 bg-neutral-50 border border-slate-300 rounded-xl font-semibold text-[#001B2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+                  >
+                    <option value="1">1 día (Urgente)</option>
+                    <option value="2">2 días (Estándar SAT)</option>
+                    <option value="5">5 días (Seguimiento)</option>
+                  </select>
+                </div>
+              )}
 
               <div className="space-y-1 sm:col-span-2">
-                <label htmlFor="sat-int-assigned" className="text-xs font-bold text-neutral-700">
-                  Responsable de Gestión
+                <label htmlFor="sat-int-assigned" className="text-xs font-bold text-[#001B2E]">
+                  Responsable asignado
                 </label>
                 <input
                   id="sat-int-assigned"
                   type="text"
                   value={interventionForm.assignedTo}
                   onChange={(e) => setInterventionForm((prev) => ({ ...prev, assignedTo: e.target.value }))}
-                  className="w-full min-h-[42px] px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-xl font-semibold text-neutral-900"
+                  className="w-full min-h-[44px] px-3 py-2 bg-neutral-50 border border-slate-300 rounded-xl font-semibold text-[#001B2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="sat-int-notes" className="text-xs font-bold text-neutral-700">
-                Bitácora de Acuerdos y Derivación
+              <label htmlFor="sat-int-notes" className="text-xs font-bold text-[#001B2E]">
+                Observación o acuerdos
               </label>
               <textarea
                 id="sat-int-notes"
                 rows={3}
                 value={interventionForm.notes}
                 onChange={(e) => setInterventionForm((prev) => ({ ...prev, notes: e.target.value }))}
-                placeholder="Registra contacto, compromisos académicos o derivación..."
-                className="w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl font-medium text-neutral-900"
+                placeholder="Registra el resumen del contacto, acuerdos académicos o derivación..."
+                className="w-full px-3.5 py-2.5 bg-neutral-50 border border-slate-300 rounded-xl font-medium text-[#001B2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
               />
             </div>
 
+            <fieldset className="p-3.5 rounded-xl bg-[#F5F9FF] border border-[#C9DAEC] space-y-2.5">
+              <legend className="px-1 text-xs font-bold text-[#002B49] inline-flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-[#002B49]" aria-hidden="true" />
+                <span>Notificación por correo institucional</span>
+              </legend>
+
+              <label className="min-h-[44px] flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={interventionForm.sendEmail}
+                  onChange={(e) =>
+                    setInterventionForm((prev) => ({ ...prev, sendEmail: e.target.checked }))
+                  }
+                  className="w-4 h-4 accent-[#002B49]"
+                />
+                <span className="text-xs font-semibold text-[#001B2E]">
+                  Enviar aviso por correo al guardar este registro
+                </span>
+              </label>
+
+              {interventionForm.sendEmail && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <label className="min-h-[44px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={interventionForm.notifyStudent}
+                      onChange={(e) =>
+                        setInterventionForm((prev) => ({ ...prev, notifyStudent: e.target.checked }))
+                      }
+                      className="w-4 h-4 accent-[#002B49]"
+                    />
+                    <span className="text-xs text-slate-800 truncate">
+                      Al estudiante ({selectedStudentForIntervention.email})
+                    </span>
+                  </label>
+
+                  <label className="min-h-[44px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={interventionForm.notifyCoordinator}
+                      onChange={(e) =>
+                        setInterventionForm((prev) => ({
+                          ...prev,
+                          notifyCoordinator: e.target.checked,
+                        }))
+                      }
+                      className="w-4 h-4 accent-[#002B49]"
+                    />
+                    <span className="text-xs text-slate-800 truncate">
+                      Copia a coordinación ({user?.email || 'responsable'})
+                    </span>
+                  </label>
+                </div>
+              )}
+            </fieldset>
+
             <div className="flex justify-end gap-2 pt-3 border-t border-neutral-100">
-              <Button variant="secondary" size="sm" onClick={() => setSelectedStudentForIntervention(null)}>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="min-h-[44px]"
+                onClick={() => setSelectedStudentForIntervention(null)}
+              >
                 Cancelar
               </Button>
-              <Button type="submit" variant="primary" size="sm">
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                disabled={isSavingIntervention}
+                className="min-h-[44px]"
+              >
                 <FileSignature className="w-4 h-4" aria-hidden="true" />
-                <span>Guardar Ficha 360</span>
+                <span>
+                  {isSavingIntervention
+                    ? 'Guardando...'
+                    : interventionForm.actionType === 'OBSERVATION'
+                      ? 'Guardar observación'
+                      : 'Agendar y guardar'}
+                </span>
               </Button>
             </div>
           </form>

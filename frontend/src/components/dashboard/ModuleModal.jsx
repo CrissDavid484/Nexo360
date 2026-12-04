@@ -64,7 +64,13 @@ function normalizeEmbeddedYouTubeHtml(html) {
 function formatInlineRequirements(requirements) {
   if (!Array.isArray(requirements) || requirements.length === 0) return '';
   const cleaned = requirements
-    .map((req) => String(req || '').trim().replace(/[.;]+$/, ''))
+    .map((req) => {
+      let text = String(req || '').trim();
+      while (text.endsWith('.') || text.endsWith(';')) {
+        text = text.slice(0, -1);
+      }
+      return text;
+    })
     .filter(Boolean);
   if (cleaned.length === 0) return '';
   if (cleaned.length === 1) return cleaned[0];
@@ -585,9 +591,8 @@ export const ModuleModal = ({
                 </div>
 
                 <div
-                  tabIndex={0}
                   aria-label="Pasos para realizar este trámite"
-                  className="min-h-0 overflow-y-auto nexo-modal-scroll pr-1 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
+                  className="min-h-0 overflow-y-auto nexo-modal-scroll pr-1 rounded-xl"
                 >
                   {(() => {
                     const steps = displayedInstructions
