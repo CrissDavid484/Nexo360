@@ -171,22 +171,14 @@ export const LoginPage = ({ initialMode = 'login' }) => {
           <nav aria-label="Enlaces institucionales y legales">
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-700">
               <a
-                href="https://www.duoc.cl/terminos"
+                href="https://www.duoc.cl/politica-privacidad/"
                 target="_blank"
                 rel="noopener noreferrer"
-                {...getVoiceProps('Términos de uso de Duoc UC')}
+                {...getVoiceProps('Términos y Política de Privacidad de Duoc UC')}
                 className="min-h-[44px] inline-flex items-center hover:underline hover:text-[#002B49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800] rounded px-2 py-1"
               >
-                Términos de uso
-              </a>
-              <a
-                href="https://www.duoc.cl/privacidad"
-                target="_blank"
-                rel="noopener noreferrer"
-                {...getVoiceProps('Privacidad Duoc UC')}
-                className="min-h-[44px] inline-flex items-center hover:underline hover:text-[#002B49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800] rounded px-2 py-1"
-              >
-                Privacidad
+                Términos y Política de Privacidad
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
               <span className="min-h-[44px] inline-flex items-center text-slate-700 px-1">
                 © 2026 Duoc UC • Sede Alameda

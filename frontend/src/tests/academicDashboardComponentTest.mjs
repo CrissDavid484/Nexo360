@@ -185,6 +185,18 @@ const COMPONENT_SPECS = [
     ],
   },
   {
+    relPath: '../pages/LoginPage.jsx',
+    mustInclude: [
+      'https://www.duoc.cl/politica-privacidad/',
+      'Términos y Política de Privacidad',
+      '© 2026 Duoc UC • Sede Alameda',
+    ],
+    mustExclude: [
+      'https://www.duoc.cl/terminos',
+      'https://www.duoc.cl/privacidad',
+    ],
+  },
+  {
     relPath: '../components/auth/LoginForm.jsx',
     mustInclude: [
       '#002B49',
@@ -209,6 +221,11 @@ const COMPONENT_SPECS = [
       '1. Situación actual',
       '2. Simular acompañamiento',
       '3. Resultado proyectado y acciones',
+      '1. Actual',
+      '2. Simular',
+      '3. Resultado',
+      'Continuar a 2. Simular',
+      'role="tablist"',
       'sendEmail',
       'notifyStudent',
       'notifyCoordinator',
@@ -217,6 +234,7 @@ const COMPONENT_SPECS = [
       'return 3.7;',
       'return 5.4;',
       'Probabilidad estimada de desvinculación académica',
+      'Sede {DEFAULT_CAMPUS}',
     ],
   },
   {
@@ -227,6 +245,17 @@ const COMPONENT_SPECS = [
       'highlightCalendar={isSearchActive}',
       'isHeroCalendarVisible',
       'interactive={canOpenMiniCalendar}',
+      'isMobileViewport',
+      'interactive={isMobileViewport || canOpenMiniCalendar}',
+      'Menú admin',
+      'aria-controls="admin-mobile-sidebar"',
+      'iconOnlyOnMobile',
+      'md:hidden',
+      'Nexo360 — Duoc UC',
+      'flex-1 min-h-0 overflow-y-auto',
+    ],
+    mustExclude: [
+      'Nexo360 — {displayCampus}',
     ],
   },
   {
@@ -238,6 +267,20 @@ const COMPONENT_SPECS = [
       'motion-reduce:transition-none',
       'min-h-[44px]',
       'if (!interactive && isOpen)',
+      'iconOnlyOnMobile',
+      'max-h-[calc(100dvh-96px)]',
+      'w-[min(calc(100vw-2rem),360px)]',
+    ],
+    mustExclude: [
+      'collapsibleMonthOnMobile',
+      'max-h-[min(72dvh,520px)]',
+    ],
+  },
+  {
+    relPath: '../components/admin/modules/AdminLayout.jsx',
+    mustInclude: [
+      'createPortal',
+      'z-[70]',
     ],
   },
   {
@@ -261,6 +304,12 @@ const COMPONENT_SPECS = [
       'buildVisibleAcademicEvents',
       'Calendario Académico {viewYear}',
       'compact = false',
+      'Ver calendario académico anual',
+    ],
+    mustExclude: [
+      'collapsibleMonthOnMobile',
+      'Ver mes completo',
+      'Ocultar mes completo',
     ],
   },
   {
@@ -272,6 +321,9 @@ const COMPONENT_SPECS = [
       'isHeroSearchMode',
       'QuickTopicsDock',
       'isSearchActive={isHeroSearchMode}',
+      "hasSearchText ? 'hidden md:flex' : 'flex'",
+      'onToggleAdminMenu',
+      'hidden md:flex lg:col-span-5',
     ],
     mustExclude: [
       'AcademicDashboardSection',

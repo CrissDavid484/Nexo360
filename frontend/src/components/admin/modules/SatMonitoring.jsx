@@ -598,6 +598,7 @@ function SatDropoutRiskSimulator({
   getVoiceProps,
   announce,
 }) {
+  const [mobileStep, setMobileStep] = useState(1);
   const [extraAttended, setExtraAttended] = useState(0);
   const [extraMissed, setExtraMissed] = useState(0);
   const [interventions, setInterventions] = useState({
@@ -607,6 +608,7 @@ function SatDropoutRiskSimulator({
   });
 
   useEffect(() => {
+    setMobileStep(1);
     setExtraAttended(0);
     setExtraMissed(0);
     setInterventions({ contact: false, tutoring: false, paedisSupport: false });
@@ -716,17 +718,17 @@ function SatDropoutRiskSimulator({
     <section
       id="sat-simulator-section"
       aria-labelledby="sat-simulator-title"
-      className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden"
+      className="bg-white rounded-2xl border-2 border-[#BFD5EA] shadow-sm overflow-hidden"
     >
       {/* 1. Encabezado superior del simulador */}
-      <div className="p-5 sm:p-6 bg-gradient-to-r from-[#F8FBFF] via-white to-[#F8FBFF] border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 bg-gradient-to-r from-[#F8FBFF] via-white to-[#F8FBFF] border-b border-slate-300 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#002B49]">
               <TrendingUp className="w-4 h-4 text-[#002B49] shrink-0" aria-hidden="true" />
               <span>Sistema de Alerta Temprana (SAT)</span>
             </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-800">
               Basado en modelos de permanencia y 3 niveles
             </span>
           </div>
@@ -745,7 +747,7 @@ function SatDropoutRiskSimulator({
       </div>
 
       {/* 2. Selector limpio de estudiante y asignatura */}
-      <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <div className="px-4 sm:px-6 py-4 bg-[#F4F8FC] border-b-2 border-slate-300 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 min-w-0">
           <div className="flex items-center gap-3 min-w-0">
             <div
@@ -755,7 +757,7 @@ function SatDropoutRiskSimulator({
               {getStudentInitials(studentName)}
             </div>
             <div className="min-w-0">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
                 Estudiante seleccionado
               </span>
               <span className="font-bold text-sm sm:text-base text-[#001B2E] block truncate">{studentName}</span>
@@ -764,7 +766,7 @@ function SatDropoutRiskSimulator({
           </div>
 
           <div className="sm:border-l sm:border-slate-300 sm:pl-6 min-w-0">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
               Asignatura analizada
             </span>
             <span className="font-bold text-sm text-[#001B2E] block truncate">
@@ -780,7 +782,7 @@ function SatDropoutRiskSimulator({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 shrink-0 w-full xl:w-auto">
           <label htmlFor="sat-dropout-student-select" className="sr-only">
             Cambiar estudiante en simulación
           </label>
@@ -789,7 +791,7 @@ function SatDropoutRiskSimulator({
             value={selectedUserId || ''}
             onChange={(e) => onSelectStudent && onSelectStudent(e.target.value)}
             {...getVoiceProps('Cambiar estudiante en el simulador de riesgo')}
-            className="min-h-[44px] px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-[#001B2E] cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+            className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 bg-white border border-slate-400 rounded-xl text-xs sm:text-sm font-semibold text-[#001B2E] cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
           >
             <option value="" disabled>
               Elegir estudiante
@@ -811,7 +813,7 @@ function SatDropoutRiskSimulator({
                 value={selectedCourseCode || ''}
                 onChange={(e) => onSelectCourse && onSelectCourse(e.target.value)}
                 {...getVoiceProps('Cambiar asignatura analizada en el simulador')}
-                className="min-h-[44px] px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-[#001B2E] cursor-pointer max-w-[220px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+                className="w-full sm:w-auto sm:max-w-[220px] min-h-[44px] px-3.5 py-2 bg-white border border-slate-400 rounded-xl text-xs sm:text-sm font-semibold text-[#001B2E] cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
               >
                 {studentCourses.map((c) => {
                   const rate = extractCourseAttendanceRate(c);
@@ -827,10 +829,57 @@ function SatDropoutRiskSimulator({
         </div>
       </div>
 
+      {/* Navegación por pasos desplegables solo en móvil (< lg) */}
+      <div className="lg:hidden px-4 py-3 bg-white border-b-2 border-slate-300">
+        <div role="tablist" aria-label="Pasos del planificador SAT" className="grid grid-cols-3 gap-2">
+          {[
+            { step: 1, label: '1. Actual', voice: 'Ver paso 1: situación actual' },
+            { step: 2, label: '2. Simular', voice: 'Ver paso 2: simular acompañamiento' },
+            { step: 3, label: '3. Resultado', voice: 'Ver paso 3: resultado proyectado y acciones' },
+          ].map(({ step, label, voice }) => {
+            const isActiveStep = mobileStep === step;
+            return (
+              <button
+                key={step}
+                id={`sat-step-tab-${step}`}
+                type="button"
+                role="tab"
+                aria-selected={isActiveStep}
+                aria-controls={`sat-step-panel-${step}`}
+                onClick={() => {
+                  setMobileStep(step);
+                  announce(`Paso ${label} seleccionado.`, 'polite');
+                }}
+                {...getVoiceProps(voice)}
+                className={`min-h-[44px] px-2.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold ${
+                  isActiveStep
+                    ? 'bg-[#002B49] text-white border-[#002B49] shadow-xs'
+                    : 'bg-slate-50 text-[#001B2E] border-slate-300 hover:bg-slate-100'
+                }`}
+              >
+                <span className="truncate">{label}</span>
+                {step === 2 && hasScenarioChanges && (
+                  <span
+                    className={`w-2 h-2 rounded-full shrink-0 ${isActiveStep ? 'bg-[#FFB800]' : 'bg-[#002B49]'}`}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* 3. Flujo guiado en 3 pasos claros */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+      <div className="p-4 sm:p-5 bg-[#EEF3F8] grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* PASO 1: Situación actual (solo lectura) */}
-        <div className="lg:col-span-4 p-5 sm:p-6 flex flex-col justify-between gap-5 min-w-0">
+        <div
+          id="sat-step-panel-1"
+          aria-labelledby="sat-step-tab-1"
+          className={`lg:col-span-4 bg-white rounded-2xl border-2 border-slate-300 shadow-xs p-5 sm:p-6 flex-col justify-between gap-5 min-w-0 ${
+            mobileStep === 1 ? 'flex' : 'hidden lg:flex'
+          }`}
+        >
           <div className="space-y-4">
             <div className="flex items-start gap-3">
               <span
@@ -840,7 +889,7 @@ function SatDropoutRiskSimulator({
                 1
               </span>
               <div className="min-w-0">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                   <Shield className="w-3.5 h-3.5 text-[#002B49] shrink-0" aria-hidden="true" />
                   <span>Datos reales registrados</span>
                 </span>
@@ -850,7 +899,7 @@ function SatDropoutRiskSimulator({
               </div>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-wrap sm:flex-nowrap items-center gap-4">
+            <div className="p-4 rounded-xl border border-slate-300 bg-slate-50 flex flex-wrap sm:flex-nowrap items-center gap-4">
               <div className="relative w-24 h-24 shrink-0">
                 <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90" aria-hidden="true">
                   <circle cx="60" cy="60" r={radius} fill="none" stroke="#CBD5E1" strokeWidth="10" />
@@ -871,7 +920,7 @@ function SatDropoutRiskSimulator({
                   <span className="text-xl font-extrabold text-[#001B2E] tabular-nums leading-none">
                     {model.baselineRisk !== null ? model.baselineRisk : 'S/D'}
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-600 mt-1">
+                  <span className="text-[11px] font-semibold text-slate-700 mt-1">
                     {model.baselineRisk !== null ? 'de 100' : 'sin datos'}
                   </span>
                 </div>
@@ -892,51 +941,51 @@ function SatDropoutRiskSimulator({
 
             {/* Señales clave en lenguaje simple */}
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-0.5 min-w-0">
-                <span className="text-xs font-semibold text-slate-600 block">Asistencia</span>
+              <div className="p-3 rounded-xl border border-slate-300 bg-white space-y-0.5 min-w-0">
+                <span className="text-xs font-semibold text-slate-700 block">Asistencia</span>
                 <span className="text-base sm:text-lg font-extrabold text-[#001B2E] tabular-nums block">
                   {model.basePct !== null ? `${model.basePct}%` : 'Sin datos'}
                 </span>
-                <span className="text-xs text-slate-600 block truncate">
+                <span className="text-xs text-slate-700 block truncate">
                   {model.baseTotal > 0 ? `${model.baseAttended} de ${model.baseTotal} clases` : 'Sin clases registradas'}
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-0.5 min-w-0">
-                <span className="text-xs font-semibold text-slate-600 block">Faltas seguidas</span>
+              <div className="p-3 rounded-xl border border-slate-300 bg-white space-y-0.5 min-w-0">
+                <span className="text-xs font-semibold text-slate-700 block">Faltas seguidas</span>
                 <span className="text-base sm:text-lg font-extrabold text-[#001B2E] tabular-nums block">
                   {model.consecutiveAbsences}
                 </span>
-                <span className="text-xs text-slate-600 block truncate">
+                <span className="text-xs text-slate-700 block truncate">
                   {model.consecutiveAbsences >= 3 ? 'Racha crítica' : model.consecutiveAbsences === 2 ? 'Alerta temprana' : 'Sin racha crítica'}
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-0.5 min-w-0">
-                <span className="text-xs font-semibold text-slate-600 block">Promedio</span>
+              <div className="p-3 rounded-xl border border-slate-300 bg-white space-y-0.5 min-w-0">
+                <span className="text-xs font-semibold text-slate-700 block">Promedio</span>
                 <span className="text-base sm:text-lg font-extrabold text-[#001B2E] tabular-nums block">
                   {model.averageGrade !== null ? model.averageGrade.toFixed(1) : 'No informado'}
                 </span>
-                <span className="text-xs text-slate-600 block truncate">
+                <span className="text-xs text-slate-700 block truncate">
                   {model.averageGrade !== null ? 'Rendimiento actual' : 'Sin nota registrada'}
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-0.5 min-w-0">
-                <span className="text-xs font-semibold text-slate-600 block">Desconexión / PAEDIS</span>
+              <div className="p-3 rounded-xl border border-slate-300 bg-white space-y-0.5 min-w-0">
+                <span className="text-xs font-semibold text-slate-700 block">Desconexión / PAEDIS</span>
                 <span className="text-base sm:text-lg font-extrabold text-[#001B2E] tabular-nums block truncate">
                   {model.inactivityDays !== null ? `${model.inactivityDays} días` : model.isPaedisBacked ? 'PAEDIS activo' : 'Sin aviso'}
                 </span>
-                <span className="text-xs text-slate-600 block truncate">
+                <span className="text-xs text-slate-700 block truncate">
                   {model.isPaedisBacked ? 'Con respaldo PAEDIS' : model.inactivityDays !== null ? 'Sin actividad' : 'Participación normal'}
                 </span>
               </div>
             </div>
 
             {model.baselineDrivers.length > 0 && (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-300 space-y-1.5">
                 <span className="text-xs font-bold text-[#001B2E] block">Por qué está en este nivel</span>
-                <ul className="space-y-1 text-xs text-slate-700 list-disc pl-4">
+                <ul className="space-y-1 text-xs text-slate-800 list-disc pl-4">
                   {model.baselineDrivers.slice(0, 3).map((driver) => (
                     <li key={driver}>{driver}</li>
                   ))}
@@ -945,16 +994,37 @@ function SatDropoutRiskSimulator({
             )}
           </div>
 
-          <div className="px-3.5 py-2.5 rounded-xl bg-[#F5F9FF] border border-[#C9DAEC] flex items-start gap-2 text-xs text-[#001B2E]">
-            <Shield className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
-            <span>
-              <strong>Solo consulta:</strong> las pruebas en el simulador no alteran los antecedentes reales del estudiante.
-            </span>
+          <div className="space-y-3">
+            <div className="px-3.5 py-2.5 rounded-xl bg-[#F5F9FF] border border-[#94B3D1] flex items-start gap-2 text-xs text-[#001B2E]">
+              <Shield className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                <strong>Solo consulta:</strong> las pruebas en el simulador no alteran los antecedentes reales del estudiante.
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileStep(2);
+                announce('Paso 2: Simular acompañamiento.', 'polite');
+              }}
+              {...getVoiceProps('Continuar al paso 2 para simular acompañamiento')}
+              className="lg:hidden w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#002B49] hover:bg-[#001B2E] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+            >
+              <span>Continuar a 2. Simular</span>
+              <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </button>
           </div>
         </div>
 
         {/* PASO 2: Simular acompañamiento */}
-        <div className="lg:col-span-4 p-5 sm:p-6 flex flex-col justify-between gap-5 min-w-0">
+        <div
+          id="sat-step-panel-2"
+          aria-labelledby="sat-step-tab-2"
+          className={`lg:col-span-4 bg-white rounded-2xl border-2 border-slate-300 shadow-xs p-5 sm:p-6 flex-col justify-between gap-5 min-w-0 ${
+            mobileStep === 2 ? 'flex' : 'hidden lg:flex'
+          }`}
+        >
           <div className="space-y-4">
             <div className="flex items-start gap-3">
               <span
@@ -964,7 +1034,7 @@ function SatDropoutRiskSimulator({
                 2
               </span>
               <div className="min-w-0">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                   <Sliders className="w-3.5 h-3.5 text-[#002B49] shrink-0" aria-hidden="true" />
                   <span>Ensaya acciones reales</span>
                 </span>
@@ -984,7 +1054,7 @@ function SatDropoutRiskSimulator({
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-200 bg-white">
+              <div className="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-300 bg-white">
                 <button
                   type="button"
                   onClick={() => setExtraAttended((prev) => Math.max(0, prev - 1))}
@@ -1013,7 +1083,7 @@ function SatDropoutRiskSimulator({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-200 bg-white">
+              <div className="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-300 bg-white">
                 <button
                   type="button"
                   onClick={() => setExtraMissed((prev) => Math.max(0, prev - 1))}
@@ -1094,20 +1164,54 @@ function SatDropoutRiskSimulator({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleResetScenario}
-            disabled={!hasScenarioChanges}
-            {...getVoiceProps('Restablecer escenario de simulación')}
-            className="w-full min-h-[44px] px-3 py-2 text-xs sm:text-sm font-bold text-[#002B49] border border-slate-300 bg-slate-50 hover:bg-slate-100 inline-flex items-center justify-center gap-1.5 rounded-xl cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
-          >
-            <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Restablecer escenario</span>
-          </button>
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={handleResetScenario}
+              disabled={!hasScenarioChanges}
+              {...getVoiceProps('Restablecer escenario de simulación')}
+              className="w-full min-h-[44px] px-3 py-2 text-xs sm:text-sm font-bold text-[#002B49] border border-slate-300 bg-slate-50 hover:bg-slate-100 inline-flex items-center justify-center gap-1.5 rounded-xl cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+            >
+              <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Restablecer escenario</span>
+            </button>
+
+            <div className="lg:hidden grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileStep(1);
+                  announce('Volviendo al paso 1: situación actual.', 'polite');
+                }}
+                {...getVoiceProps('Volver al paso 1: situación actual')}
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-[#001B2E] font-bold text-xs inline-flex items-center justify-center transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+              >
+                <span>1. Actual</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileStep(3);
+                  announce('Paso 3: Resultado proyectado y acciones.', 'polite');
+                }}
+                {...getVoiceProps('Continuar al paso 3: resultado proyectado y acciones')}
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-[#002B49] hover:bg-[#001B2E] text-white font-bold text-xs inline-flex items-center justify-center gap-1 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+              >
+                <span>3. Resultado</span>
+                <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* PASO 3: Resultado proyectado y acciones */}
-        <div className="lg:col-span-4 p-5 sm:p-6 flex flex-col justify-between gap-5 min-w-0">
+        <div
+          id="sat-step-panel-3"
+          aria-labelledby="sat-step-tab-3"
+          className={`lg:col-span-4 bg-white rounded-2xl border-2 border-[#94B3D1] shadow-xs p-5 sm:p-6 flex-col justify-between gap-5 min-w-0 ${
+            mobileStep === 3 ? 'flex' : 'hidden lg:flex'
+          }`}
+        >
           <div className="space-y-4">
             <div className="flex items-start gap-3">
               <span
@@ -1127,7 +1231,7 @@ function SatDropoutRiskSimulator({
               </div>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-3">
+            <div className="p-4 rounded-xl border border-slate-300 bg-slate-50 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${model.projectedMeta.badgeClass}`}
@@ -1159,7 +1263,7 @@ function SatDropoutRiskSimulator({
                   {model.projectedRisk !== null ? model.projectedRisk : 'S/D'}
                 </span>
                 {model.projectedRisk !== null && (
-                  <span className="text-xs sm:text-sm font-bold text-slate-600">
+                  <span className="text-xs sm:text-sm font-bold text-slate-700">
                     de 100 · indicador orientativo
                   </span>
                 )}
@@ -1199,11 +1303,11 @@ function SatDropoutRiskSimulator({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-white border border-slate-300 space-y-1.5">
               <span className="text-xs font-bold text-[#001B2E] block">
                 Por qué sube o baja el riesgo
               </span>
-              <ul className="space-y-1 text-xs text-slate-700 list-disc pl-4">
+              <ul className="space-y-1 text-xs text-slate-800 list-disc pl-4">
                 {model.projectedReasons.map((reason) => (
                   <li key={reason}>{reason}</li>
                 ))}
@@ -1211,17 +1315,31 @@ function SatDropoutRiskSimulator({
             </div>
           </div>
 
-          <div className="flex items-start gap-2 text-xs text-slate-700 pt-2 border-t border-slate-200">
-            <Info className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
-            <span>
-              <strong>Apoyo para decidir:</strong> los resultados orientan al equipo, pero cada acción requiere criterio humano.
-            </span>
+          <div className="space-y-3">
+            <div className="flex items-start gap-2 text-xs text-slate-700 pt-2 border-t border-slate-300">
+              <Info className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                <strong>Apoyo para decidir:</strong> los resultados orientan al equipo, pero cada acción requiere criterio humano.
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileStep(2);
+                announce('Volviendo al paso 2: simular acompañamiento.', 'polite');
+              }}
+              {...getVoiceProps('Volver al paso 2 para ajustar la simulación')}
+              className="lg:hidden w-full min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[#001B2E] font-bold text-xs inline-flex items-center justify-center transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+            >
+              <span>Volver a 2. Simular</span>
+            </button>
           </div>
         </div>
       </div>
 
       {/* 4. Barra inferior de siguiente paso y acciones con envío de correo */}
-      <div className="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="px-4 sm:px-6 py-4 bg-white border-t-2 border-[#BFD5EA] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3 min-w-0">
           <div
             className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 flex items-center justify-center shrink-0"
@@ -1235,7 +1353,7 @@ function SatDropoutRiskSimulator({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full lg:w-auto">
           <Button
             variant="outline"
             size="sm"
@@ -1252,7 +1370,7 @@ function SatDropoutRiskSimulator({
               })
             }
             {...getVoiceProps('Registrar observación en la Ficha 360 del estudiante')}
-            className="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white border-slate-300 text-[#001B2E] hover:bg-slate-100"
+            className="w-full sm:w-auto justify-center min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white border-slate-400 text-[#001B2E] hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
           >
             <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Registrar observación</span>
@@ -1273,7 +1391,7 @@ function SatDropoutRiskSimulator({
               })
             }
             {...getVoiceProps('Agendar seguimiento y notificar por correo')}
-            className="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-[#001B2E] hover:bg-[#002B49] text-white"
+            className="w-full sm:w-auto justify-center min-h-[44px] px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-[#001B2E] hover:bg-[#002B49] text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
           >
             <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Agendar seguimiento</span>
@@ -1588,7 +1706,7 @@ export function SatMonitoring({ announce: announceProp, isCoordinator: propCoord
       <section aria-labelledby="sat-header-title" className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
           <span className={ADMIN_THEME.pageKicker}>
-            Sistema de Alerta Temprana — Sede {DEFAULT_CAMPUS}
+            Sistema de Alerta Temprana — {DEFAULT_CAMPUS}
           </span>
           <h2 id="sat-header-title" className={ADMIN_THEME.moduleTitle}>
             Seguimiento SAT

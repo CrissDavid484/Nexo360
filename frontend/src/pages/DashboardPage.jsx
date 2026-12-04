@@ -246,8 +246,13 @@ export const DashboardPage = () => {
     loadCategories();
   }, [loadCategories, location.pathname]);
 
+  const [isAdminMenuOpen, setIsAdminMenuOpen] = useState(false);
+
   // Registrar uso del simulador para las métricas del panel de administración y restablecer scroll
   useEffect(() => {
+    if (activeTab !== 'admin-panel') {
+      setIsAdminMenuOpen(false);
+    }
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
@@ -353,9 +358,10 @@ export const DashboardPage = () => {
   const userName = user?.fullName || user?.nombre || getStudentDisplayName(user);
   const userCampus = DEFAULT_CAMPUS;
 
+  const hasSearchText = searchTerm.trim().length > 0;
   const isHeroSearchMode =
     activeTab === 'centro-ayuda' &&
-    (searchTerm.trim().length > 0 || purposeFilter !== 'all');
+    (hasSearchText || purposeFilter !== 'all');
   const activePurposeGroup = PURPOSE_GROUPS.find((g) => g.id === purposeFilter);
 
   const handleClearSearchAndFilter = useCallback(() => {
@@ -431,6 +437,8 @@ export const DashboardPage = () => {
         onTabChange={handleTabChange}
         isSearchActive={isHeroSearchMode}
         onOpenFullCalendar={handleOpenFullCalendar}
+        isAdminMenuOpen={isAdminMenuOpen}
+        onToggleAdminMenu={() => setIsAdminMenuOpen((prev) => !prev)}
       />
 
       {/* 3. Contenido Principal */}
@@ -512,7 +520,11 @@ export const DashboardPage = () => {
 
                 {/* Columna derecha: Calendario Académico en reposo, o Temas Frecuentes + Accesos durante búsqueda */}
                 {isHeroSearchMode ? (
-                  <div className="lg:col-span-6 min-w-0 flex flex-col justify-start transition-all duration-200 ease-out motion-reduce:transition-none">
+                  <div
+                    className={`lg:col-span-6 min-w-0 flex-col justify-start transition-all duration-200 ease-out motion-reduce:transition-none ${
+                      hasSearchText ? 'hidden md:flex' : 'flex'
+                    }`}
+                  >
                     <div className="nexo-glass-on-dark rounded-2xl p-4 sm:p-5 border border-white/20 space-y-4">
                       <QuickTopicsDock
                         searchTerm={searchTerm}
@@ -525,7 +537,7 @@ export const DashboardPage = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="lg:col-span-5 min-w-0 flex flex-col justify-start transition-all duration-200 ease-out motion-reduce:transition-none">
+                  <div className="hidden md:flex lg:col-span-5 min-w-0 flex-col justify-start transition-all duration-200 ease-out motion-reduce:transition-none">
                     <div className="rounded-2xl bg-white text-slate-900 p-1.5 border border-[#BFD3E6]/40 shadow-[0_20px_40px_-16px_rgba(0,27,46,0.38)]">
                       <AcademicMonthCalendar onOpenFullCalendar={handleOpenFullCalendar} />
                     </div>
@@ -1350,7 +1362,11 @@ export const DashboardPage = () => {
           {activeTab === 'admin-panel' && (
             isAdminOrCoordinator ? (
               <div className="w-full">
-                <AdminLayout onExit={() => handleTabChange('centro-ayuda')} />
+                <AdminLayout
+                  onExit={() => handleTabChange('centro-ayuda')}
+                  isMenuOpen={isAdminMenuOpen}
+                  onMenuOpenChange={setIsAdminMenuOpen}
+                />
               </div>
             ) : (
               <Navigate to="/centro-de-ayuda" replace />

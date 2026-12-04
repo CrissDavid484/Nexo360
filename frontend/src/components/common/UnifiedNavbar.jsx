@@ -72,6 +72,8 @@ export const UnifiedNavbar = ({
   onTabChange,
   isSearchActive = false,
   onOpenFullCalendar = null,
+  isAdminMenuOpen = false,
+  onToggleAdminMenu = null,
 }) => {
   const { user, logout } = useAuth();
   const { getVoiceProps, reducedMotion } = useAccessibility();
@@ -170,6 +172,19 @@ export const UnifiedNavbar = ({
   const isHeroCalendarVisible = activeTab === 'centro-ayuda' && !isSearchActive;
   const canOpenMiniCalendar = !isHeroCalendarVisible;
 
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
   const activeSimItem = simulationItems.find((item) => item.id === activeTab);
 
   const handleMobileNavigation = (tabId) => {
@@ -197,6 +212,28 @@ export const UnifiedNavbar = ({
   const adminPanelLabel = isCoordinator
     ? 'Panel PAEDIS'
     : 'Panel Admin';
+
+  const showAdminMenuButton =
+    activeTab === 'admin-panel' &&
+    isAdminOrCoordinator &&
+    typeof onToggleAdminMenu === 'function';
+
+  const renderAdminMenuButton = (extraClass = '') => {
+    if (!showAdminMenuButton) return null;
+    return (
+      <button
+        type="button"
+        onClick={onToggleAdminMenu}
+        aria-expanded={isAdminMenuOpen}
+        aria-controls="admin-mobile-sidebar"
+        {...getVoiceProps('Abrir menú de secciones del Panel de Administración')}
+        className={`min-h-[44px] px-3 py-2 rounded-xl border border-[#C9DAEC] bg-white hover:bg-[#EAF2FA] text-[#001B2E] text-xs font-bold inline-flex items-center gap-2 transition-colors motion-reduce:transition-none cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800] ${extraClass}`}
+      >
+        <Menu className="w-4 h-4 text-[#002B49] shrink-0" aria-hidden="true" />
+        <span>Menú admin</span>
+      </button>
+    );
+  };
 
   const getSectionLabel = (tab) => {
     switch (tab) {
@@ -613,7 +650,7 @@ export const UnifiedNavbar = ({
           </div>
         </div>
 
-        {/* Franja de Semana Académica en anchos < xl (móvil, tablet y laptop 1024-1279px) */}
+        {/* Franja de Semana Académica en anchos < xl (tablet/laptop 1024-1279px) */}
         <div className="hidden lg:flex xl:hidden py-1.5 border-t border-slate-200/80 items-center justify-center">
           <AcademicWeekBadge
             compact
@@ -638,7 +675,7 @@ export const UnifiedNavbar = ({
                 setIsMobileMenuOpen(false);
               }}
               {...getVoiceProps(`Ir al inicio de Nexo360 Duoc UC ${DEFAULT_CAMPUS}`)}
-              className="h-10 sm:h-12 flex items-center group text-left rounded-xl px-1 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] cursor-pointer"
+              className="h-10 sm:h-12 flex items-center group text-left rounded-xl px-1 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] cursor-pointer shrink-0"
               aria-label={`Ir al inicio de Nexo360 Centro de Ayuda ${DEFAULT_CAMPUS}`}
             >
               <img
@@ -646,11 +683,22 @@ export const UnifiedNavbar = ({
                 alt={`Nexo360 Duoc UC - ${DEFAULT_CAMPUS}`}
                 className="w-auto object-contain select-none transition-all group-hover:opacity-95"
                 style={{
-                  height: 'clamp(28px, 4.5vw, 36px)',
+                  height: 'clamp(26px, 4vw, 34px)',
                   aspectRatio: '1024 / 307',
                 }}
               />
             </button>
+
+            {/* Botón compacto de Calendario entre el logo y Menú */}
+            <AcademicWeekBadge
+              compact
+              iconOnlyOnMobile
+              interactive={isMobileViewport || canOpenMiniCalendar}
+              highlightCalendar={isSearchActive}
+              popoverAlign="center"
+              onOpenFullCalendar={onOpenFullCalendar}
+              className="shrink-0"
+            />
 
             {/* Botón Disparador del Menú Desplegable */}
             <button
@@ -671,7 +719,7 @@ export const UnifiedNavbar = ({
                   ? 'Cerrar menú de navegación'
                   : `Menú de navegación Nexo360. Sección actual: ${activeSectionLabel}`
               )}
-              className={`min-h-[44px] flex items-center gap-2 px-3.5 py-1.5 rounded-full border transition-all duration-150 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
+              className={`min-h-[44px] flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full border transition-all duration-150 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] shrink-0 ${
                 isMobileMenuOpen
                   ? 'bg-[#002B49] text-white border-[#002B49] shadow-xs'
                   : 'bg-slate-100/90 hover:bg-slate-200/80 text-slate-800 border-slate-200/90 shadow-2xs'
@@ -704,17 +752,12 @@ export const UnifiedNavbar = ({
             </button>
           </div>
 
-          {/* Franja superior compacta con Semana Académica fuera del menú móvil */}
-          <div className="py-2 px-2 border-t border-[#D5E2EE] flex items-center justify-center">
-            <AcademicWeekBadge
-              compact
-              interactive={canOpenMiniCalendar}
-              highlightCalendar={isSearchActive}
-              popoverAlign="center"
-              onOpenFullCalendar={onOpenFullCalendar}
-              className="max-w-full"
-            />
-          </div>
+          {/* Botón Menú admin visible únicamente dentro del Panel Admin en móvil (< md) */}
+          {showAdminMenuButton && (
+            <div className="md:hidden py-2 px-2 border-t border-[#D5E2EE] flex items-center justify-start">
+              {renderAdminMenuButton()}
+            </div>
+          )}
 
           {/* Menú Desplegable hacia Abajo (Dropdown animado con grid-rows + translateY + opacity) */}
           <div
@@ -732,7 +775,7 @@ export const UnifiedNavbar = ({
                 ref={mobileDropdownRef}
                 role="menu"
                 aria-label="Menú principal de navegación"
-                className={`nexo-mobile-drawer-panel nexo-glass-panel rounded-2xl border border-[#CBE0F2] max-h-[calc(100vh-116px)] overflow-hidden flex flex-col ${
+                className={`nexo-mobile-drawer-panel nexo-glass-panel rounded-2xl border border-[#CBE0F2] max-h-[calc(100dvh-96px)] overflow-hidden flex flex-col ${
                   isMobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
                 } ${reducedMotion ? '!transition-none !transform-none' : ''}`}
               >
@@ -761,7 +804,7 @@ export const UnifiedNavbar = ({
                         <span className="text-[10px] font-semibold text-[#002B49]">
                           {roleLabel}
                         </span>
-                        <span className="text-[10px] text-slate-400">· {DEFAULT_CAMPUS}</span>
+                        <span className="text-[10px] text-slate-600">· {DEFAULT_CAMPUS}</span>
                       </div>
                     </div>
                     {(activeTab === 'admin-panel' || activeTab === 'perfil') && (
@@ -775,10 +818,10 @@ export const UnifiedNavbar = ({
                 </div>
 
               {/* Cuerpo Desplazable de Enlaces y Opciones */}
-              <div className="flex-1 overflow-y-auto p-2.5 sm:p-3 space-y-2.5">
+              <div className="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3 space-y-2.5">
                 {/* Sección: Navegación General */}
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1 block">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 px-1 block">
                     Navegación
                   </span>
 
@@ -789,7 +832,7 @@ export const UnifiedNavbar = ({
                     onClick={() => handleMobileNavigation('centro-ayuda')}
                     aria-current={activeTab === 'centro-ayuda' ? 'page' : undefined}
                     {...getVoiceProps('Ir al Centro de Ayuda')}
-                    className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                    className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
                       activeTab === 'centro-ayuda'
                         ? 'bg-[#002B49] text-white shadow-xs font-bold'
                         : 'hover:bg-neutral-50 text-neutral-800'
@@ -809,7 +852,7 @@ export const UnifiedNavbar = ({
                         <span className="text-xs font-bold block truncate">Centro de Ayuda</span>
                         <span
                           className={`text-[10px] block truncate ${
-                            activeTab === 'centro-ayuda' ? 'text-slate-200' : 'text-slate-500'
+                            activeTab === 'centro-ayuda' ? 'text-slate-200' : 'text-slate-600'
                           }`}
                         >
                           Buscador y consultas frecuentes
@@ -822,7 +865,7 @@ export const UnifiedNavbar = ({
                   </button>
                 </div>
 
-                {/* Acordeón de Simulaciones e Instrucciones */}
+                {/* Acordeón de Simulaciones e Instrucciones (desplegado por defecto) */}
                 <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-1.5 space-y-1">
                   <button
                     type="button"
@@ -833,14 +876,14 @@ export const UnifiedNavbar = ({
                         ? 'Contraer sección de simulaciones'
                         : 'Expandir sección de simulaciones'
                     )}
-                    className="w-full min-h-[38px] flex items-center justify-between px-2.5 py-1 text-left rounded-lg hover:bg-white transition-colors cursor-pointer"
+                    className="w-full min-h-[44px] flex items-center justify-between px-2.5 py-1.5 text-left rounded-lg hover:bg-white transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
                   >
-                    <span className="text-[11px] font-bold text-slate-700 flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-slate-800 flex items-center gap-2">
                       <Layers className="w-4 h-4 text-[#002B49]" aria-hidden="true" />
                       <span>Simulaciones e instrucciones</span>
                     </span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                      className={`w-4 h-4 text-slate-600 transition-transform motion-reduce:transition-none duration-200 ${
                         isSimulationsOpen ? 'rotate-180' : ''
                       }`}
                       aria-hidden="true"
@@ -861,7 +904,7 @@ export const UnifiedNavbar = ({
                             onClick={() => handleMobileNavigation(item.id)}
                             aria-current={isCurrent ? 'page' : undefined}
                             {...getVoiceProps(`${item.label}. ${item.subtitle}`)}
-                            className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 p-2 rounded-lg text-left transition-colors cursor-pointer ${
+                            className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 p-2 rounded-lg text-left transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
                               isCurrent
                                 ? 'bg-[#002B49] text-white shadow-2xs font-bold'
                                 : 'hover:bg-neutral-50 text-neutral-800'
@@ -881,7 +924,7 @@ export const UnifiedNavbar = ({
                                 <span className="text-xs font-bold block truncate">{item.label}</span>
                                 <span
                                   className={`text-[10px] block truncate ${
-                                    isCurrent ? 'text-slate-200' : 'text-slate-500'
+                                    isCurrent ? 'text-slate-200' : 'text-slate-600'
                                   }`}
                                 >
                                   {item.subtitle}
@@ -892,7 +935,7 @@ export const UnifiedNavbar = ({
                               className={`text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
                                 isCurrent
                                   ? 'bg-[#FFB81C] text-slate-950'
-                                  : 'bg-white text-slate-600 border border-slate-200'
+                                  : 'bg-white text-slate-700 border border-slate-200'
                               }`}
                             >
                               {item.badge}
@@ -904,9 +947,9 @@ export const UnifiedNavbar = ({
                   )}
                 </div>
 
-                {/* Sección: Servicios y Cuenta */}
+                {/* Sección: Servicios y Perfil */}
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1 block">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 px-1 block">
                     Servicios y Perfil
                   </span>
 
@@ -917,7 +960,7 @@ export const UnifiedNavbar = ({
                     onClick={() => handleMobileNavigation('tickets')}
                     aria-current={activeTab === 'tickets' ? 'page' : undefined}
                     {...getVoiceProps('Ir a Servicios Digitales')}
-                    className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                    className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
                       activeTab === 'tickets'
                         ? 'bg-[#002B49] text-white shadow-xs font-bold'
                         : 'hover:bg-neutral-50 text-neutral-800'
@@ -937,7 +980,7 @@ export const UnifiedNavbar = ({
                         <span className="text-xs font-bold block truncate">Servicios Digitales</span>
                         <span
                           className={`text-[10px] block truncate ${
-                            activeTab === 'tickets' ? 'text-slate-200' : 'text-slate-500'
+                            activeTab === 'tickets' ? 'text-slate-200' : 'text-slate-600'
                           }`}
                         >
                           Centro de Ayuda de Servicios Digitales
@@ -956,7 +999,7 @@ export const UnifiedNavbar = ({
                     onClick={() => handleMobileNavigation('perfil')}
                     aria-current={activeTab === 'perfil' ? 'page' : undefined}
                     {...getVoiceProps('Ir a Mi Perfil Institucional')}
-                    className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                    className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] ${
                       activeTab === 'perfil'
                         ? 'bg-[#002B49] text-white shadow-xs font-bold'
                         : 'hover:bg-neutral-50 text-neutral-800'
@@ -976,7 +1019,7 @@ export const UnifiedNavbar = ({
                         <span className="text-xs font-bold block truncate">Mi Perfil Institucional</span>
                         <span
                           className={`text-[10px] block truncate ${
-                            activeTab === 'perfil' ? 'text-slate-200' : 'text-slate-500'
+                            activeTab === 'perfil' ? 'text-slate-200' : 'text-slate-600'
                           }`}
                         >
                           Datos y ajustes de accesibilidad
@@ -988,58 +1031,55 @@ export const UnifiedNavbar = ({
                     )}
                   </button>
                 </div>
-
-                {/* Panel de Administración / PAEDIS (Si aplica al rol) */}
-                {isAdminOrCoordinator && (
-                  <div className="pt-1 border-t border-slate-100">
-                    {activeTab === 'admin-panel' ? (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => handleMobileNavigation('centro-ayuda')}
-                        {...getVoiceProps('Volver al Portal Estudiantil')}
-                        className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-left bg-amber-50 hover:bg-amber-100/90 text-amber-950 border border-amber-300 transition-colors cursor-pointer"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shrink-0">
-                          <HelpCircle className="w-4 h-4" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <span className="text-xs font-bold block truncate">
-                            Volver al Portal Estudiantil
-                          </span>
-                          <span className="text-[10px] text-amber-800 block truncate">
-                            Ir al Centro de Ayuda
-                          </span>
-                        </div>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => handleMobileNavigation('admin-panel')}
-                        {...getVoiceProps(`Abrir ${adminPanelLabel}`)}
-                        className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-left bg-[#002B49] hover:bg-[#003B66] text-white transition-colors shadow-2xs cursor-pointer"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-white/15 text-[#FFB81C] flex items-center justify-center shrink-0">
-                          <ShieldAlert className="w-4 h-4" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <span className="text-xs font-bold block truncate text-white">
-                            {adminPanelLabel}
-                          </span>
-                          <span className="text-[10px] text-slate-200 block truncate">
-                            Métricas SAT y gestión institucional
-                          </span>
-                        </div>
-                        <ArrowRight className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-                )}
               </div>
 
-              {/* Pie Compacto: Cerrar Sesión + Respaldo */}
-              <div className="px-2.5 pt-2.5 pb-20 bg-slate-50/90 border-t border-slate-100 shrink-0 space-y-1.5">
+              {/* Pie fijo: Panel Admin (solo administradores/coordinación), Cerrar Sesión y Nexo360 — Duoc UC */}
+              <div className="px-2.5 pt-2.5 pb-3.5 bg-slate-50/95 border-t border-slate-200 shrink-0 space-y-2">
+                {isAdminOrCoordinator && (
+                  activeTab === 'admin-panel' ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handleMobileNavigation('centro-ayuda')}
+                      {...getVoiceProps('Volver al Portal Estudiantil')}
+                      className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-left bg-amber-50 hover:bg-amber-100/90 text-amber-950 border border-amber-300 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49]"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shrink-0">
+                        <HelpCircle className="w-4 h-4" aria-hidden="true" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <span className="text-xs font-bold block truncate">
+                          Volver al Portal Estudiantil
+                        </span>
+                        <span className="text-[10px] text-amber-900 block truncate">
+                          Ir al Centro de Ayuda
+                        </span>
+                      </div>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handleMobileNavigation('admin-panel')}
+                      {...getVoiceProps(`Abrir ${adminPanelLabel}`)}
+                      className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-left bg-[#002B49] hover:bg-[#003B66] text-white transition-colors motion-reduce:transition-none shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800]"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-white/15 text-[#FFB81C] flex items-center justify-center shrink-0">
+                        <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <span className="text-xs font-bold block truncate text-white">
+                          {adminPanelLabel}
+                        </span>
+                        <span className="text-[10px] text-slate-200 block truncate">
+                          Métricas SAT y gestión institucional
+                        </span>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+                    </button>
+                  )
+                )}
+
                 <button
                   type="button"
                   role="menuitem"
@@ -1048,13 +1088,13 @@ export const UnifiedNavbar = ({
                     logout();
                   }}
                   {...getVoiceProps('Cerrar sesión')}
-                  className="nexo-logout-btn w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-900 border border-rose-200/90 font-bold text-xs transition-colors cursor-pointer"
+                  className="nexo-logout-btn w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 hover:text-rose-950 border border-rose-200 font-bold text-xs transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700"
                 >
-                  <LogOut className="w-4 h-4 shrink-0 text-rose-700" aria-hidden="true" />
+                  <LogOut className="w-4 h-4 shrink-0 text-rose-800" aria-hidden="true" />
                   <span>Cerrar sesión</span>
                 </button>
-                <p className="text-[10px] text-slate-400 text-center font-medium">
-                  Nexo360 — {displayCampus}
+                <p className="text-[11px] text-slate-600 text-center font-medium">
+                  Nexo360 — Duoc UC
                 </p>
               </div>
               </div>

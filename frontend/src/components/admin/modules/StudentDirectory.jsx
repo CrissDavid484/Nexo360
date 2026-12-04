@@ -520,7 +520,7 @@ export const StudentDirectory = ({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-1">
             <span className={ADMIN_THEME.pageKicker}>
-              Directorio de usuarios — Sede {DEFAULT_CAMPUS}
+              Directorio de usuarios — {DEFAULT_CAMPUS}
             </span>
             <h2 id="students-directory-title" className={ADMIN_THEME.moduleTitle}>
               Estudiantes y usuarios ({filteredStudents.length})

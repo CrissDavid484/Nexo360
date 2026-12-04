@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   LayoutGrid,
@@ -130,7 +131,7 @@ const ADMIN_SUB_TABS = [
   },
 ];
 
-export const AdminLayout = ({ onExit }) => {
+export const AdminLayout = ({ onExit, isMenuOpen, onMenuOpenChange }) => {
   const { announce, getVoiceProps } = useAccessibility();
   const { user, logout } = useAuth();
   const { subTab } = useParams();
@@ -144,7 +145,9 @@ export const AdminLayout = ({ onExit }) => {
   const defaultSubTab = isCoordinator ? 'paedis' : 'dashboard';
   const isValidSubTab = subTab && ADMIN_SUB_TABS.some((tab) => tab.id === subTab);
   const [adminSubTab, setAdminSubTab] = useState(() => (isValidSubTab ? subTab : defaultSubTab));
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [internalNavOpen, setInternalNavOpen] = useState(false);
+  const isMobileNavOpen = isMenuOpen !== undefined ? isMenuOpen : internalNavOpen;
+  const setIsMobileNavOpen = onMenuOpenChange || setInternalNavOpen;
 
   useEffect(() => {
     if (subTab && ADMIN_SUB_TABS.some((tab) => tab.id === subTab)) {
@@ -161,7 +164,7 @@ export const AdminLayout = ({ onExit }) => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isMobileNavOpen]);
+  }, [isMobileNavOpen, setIsMobileNavOpen]);
 
   const [metrics, setMetrics] = useState(null);
   const [students, setStudents] = useState([]);
@@ -529,57 +532,48 @@ export const AdminLayout = ({ onExit }) => {
         </div>
       </section>
 
-      <div className="flex-1 flex flex-col lg:flex-row border-t border-[#D5E2EE] min-w-0">
-      {/* Barra móvil del panel admin (< lg) */}
-      <div className="lg:hidden nexo-glass-bar border-b border-[#D5E2EE] px-4 py-3 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => setIsMobileNavOpen(true)}
-          aria-expanded={isMobileNavOpen}
-          aria-controls="admin-mobile-sidebar"
-          {...getVoiceProps('Abrir menú de secciones del Panel de Administración')}
-          className="min-h-[42px] px-3 py-2 rounded-lg border border-[#C9DAEC] bg-white text-[#001B2E] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-        >
-          <Menu className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>Menú admin</span>
-        </button>
-        <span className="text-xs font-bold text-[#001B2E] truncate min-w-0">{activeTabMeta.label}</span>
-      </div>
-
-      {/* Drawer móvil (< lg) */}
-      {isMobileNavOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Navegación del Panel de Administración">
+      <div className="flex-1 flex flex-col md:flex-row border-t border-[#D5E2EE] min-w-0">
+      {/* Drawer de navegación admin (solo móvil < md) renderizado en portal sobre UnifiedNavbar (z-[70]) */}
+      {isMobileNavOpen && typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="nexo-glass-backdrop fixed inset-0"
-            onClick={() => setIsMobileNavOpen(false)}
-            aria-hidden="true"
-          />
-          <aside
-            id="admin-mobile-sidebar"
-            className="nexo-glass-sidebar relative z-10 w-72 max-w-[85vw] h-full border-r border-[#CBDCEB] shadow-xl overflow-y-auto"
+            className="fixed inset-0 top-0 z-[70] md:hidden flex"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navegación del Panel de Administración"
           >
-            <div className="nexo-glass-header flex items-center justify-between px-4 py-3.5 border-b border-[#D5E2EE]">
-              <span className="text-sm font-bold text-[#001B2E]">
-                {isAdmin ? 'Panel Administración' : 'Panel PAEDIS'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsMobileNavOpen(false)}
-                className="min-h-[40px] min-w-[40px] rounded-lg text-slate-500 hover:bg-[#EAF2FA] hover:text-[#001B2E] inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-                aria-label="Cerrar menú de administración"
-              >
-                <X className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </button>
-            </div>
-            {renderSidebarNav()}
-          </aside>
-        </div>
-      )}
+            <div
+              className="fixed inset-0 bg-slate-950/55 backdrop-blur-[2px]"
+              onClick={() => setIsMobileNavOpen(false)}
+              aria-hidden="true"
+            />
+            <aside
+              id="admin-mobile-sidebar"
+              className="relative z-10 w-72 max-w-[85vw] h-full bg-white border-r border-[#CBDCEB] shadow-2xl overflow-y-auto"
+            >
+              <div className="sticky top-0 z-10 bg-[#F5F9FF] flex items-center justify-between px-4 py-3.5 border-b border-[#D5E2EE]">
+                <span className="text-sm font-bold text-[#001B2E]">
+                  {isAdmin ? 'Panel Administración' : 'Panel PAEDIS'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileNavOpen(false)}
+                  className="min-h-[44px] min-w-[44px] rounded-lg text-slate-700 hover:bg-[#EAF2FA] hover:text-[#001B2E] inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800]"
+                  aria-label="Cerrar menú de administración"
+                >
+                  <X className="w-5 h-5 shrink-0" aria-hidden="true" />
+                </button>
+              </div>
+              {renderSidebarNav()}
+            </aside>
+          </div>,
+          document.body
+        )}
 
-      {/* Sidebar fijo en escritorio (>= lg), ancho ajustado desde 12 pulgadas */}
+      {/* Sidebar fijo en tablet y escritorio (>= md) */}
       <aside
         aria-label="Secciones del Panel de Administración"
-        className="hidden lg:block w-56 xl:w-64 shrink-0 nexo-glass-sidebar border-r"
+        className="hidden md:block w-56 xl:w-64 shrink-0 nexo-glass-sidebar border-r"
       >
         <div className="sticky top-[76px] max-h-[calc(100vh-76px)] overflow-y-auto">
           {renderSidebarNav()}

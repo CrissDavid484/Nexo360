@@ -445,7 +445,7 @@ export const AcademicMonthCalendar = ({
           </button>
         </div>
 
-        {/* Barra de navegación de mes */}
+        {/* Barra de navegación y grilla de mes */}
         <div className="flex items-center justify-between mb-2">
           <button
             type="button"
@@ -486,12 +486,12 @@ export const AcademicMonthCalendar = ({
             <div
               key={wh.short}
               role="columnheader"
-              className="py-1 text-[11px] font-semibold text-neutral-500 normal-case"
+              className="py-1 text-[11px] font-semibold text-neutral-600 normal-case"
             >
               <abbr
                 title={wh.full}
                 aria-label={wh.full}
-                className="no-underline text-neutral-600 font-semibold cursor-help"
+                className="no-underline text-neutral-700 font-semibold cursor-help"
               >
                 {wh.short}
               </abbr>
@@ -514,7 +514,7 @@ export const AcademicMonthCalendar = ({
               'min-w-[32px] min-h-[32px] w-8 h-8 sm:w-8.5 sm:h-8.5 mx-auto flex flex-col items-center justify-center rounded-lg text-xs font-semibold relative transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-1';
 
             if (!cell.isCurrentMonth) {
-              buttonClasses += ' text-neutral-300 opacity-60 hover:opacity-100';
+              buttonClasses += ' text-neutral-400 opacity-70 hover:opacity-100';
             } else if (isSelected) {
               buttonClasses +=
                 ' bg-[#002B49] text-white shadow-xs font-bold ring-2 ring-[#002B49] ring-offset-1';
@@ -581,22 +581,22 @@ export const AcademicMonthCalendar = ({
           </ul>
         ) : (
           <div className="space-y-2">
-            <p className="text-xs text-neutral-500 leading-relaxed font-normal">
+            <p className="text-xs text-neutral-700 leading-relaxed font-normal">
               {isSelectedToday
                 ? 'Hoy no hay fechas límite registradas.'
                 : 'En este día no hay fechas límite registradas.'}
             </p>
 
             {nextUpcomingEvent && (
-              <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200/70 text-[11px] leading-relaxed">
+              <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200/80 text-[11px] leading-relaxed">
                 <div className="flex items-center gap-1.5 font-bold text-[#002B49] mb-0.5">
-                  <CalendarDays className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                  <CalendarDays className="w-3.5 h-3.5 text-amber-700 shrink-0" aria-hidden="true" />
                   <span>Próximo evento académico {nextUpcomingEvent.date.slice(0, 4)}:</span>
                 </div>
-                <p className="text-neutral-800 font-medium">
+                <p className="text-neutral-900 font-semibold">
                   {nextUpcomingEvent.title}
                 </p>
-                <p className="text-neutral-500 text-[10px] mt-0.5 font-normal">
+                <p className="text-neutral-700 text-[11px] mt-0.5 font-normal">
                   {(() => {
                     const [y, m, d] = nextUpcomingEvent.date.split('-').map(Number);
                     return formatFullDateSpanish(y, m - 1, d);
@@ -606,6 +606,7 @@ export const AcademicMonthCalendar = ({
             )}
           </div>
         )}
+
 
         {typeof onOpenFullCalendar === 'function' && (
           <div className="mt-3 pt-2.5 border-t border-neutral-100">

@@ -39,6 +39,7 @@ async function fetchAcademicWeekOnce(force = false) {
 
 export const AcademicWeekBadge = ({
   compact = false,
+  iconOnlyOnMobile = false,
   className = '',
   interactive = false,
   highlightCalendar = false,
@@ -154,14 +155,21 @@ export const AcademicWeekBadge = ({
 
   const content = (
     <>
-      <CalendarDays className={`w-3.5 h-3.5 shrink-0 ${iconClass}`} aria-hidden="true" />
+      <CalendarDays
+        className={`${
+          iconOnlyOnMobile ? 'w-5 h-5 md:w-3.5 md:h-3.5' : 'w-3.5 h-3.5'
+        } shrink-0 ${iconClass}`}
+        aria-hidden="true"
+      />
       {hasLeadingWeek ? (
-        <span>
+        <span className={iconOnlyOnMobile ? 'hidden md:inline' : undefined}>
           <span className="font-bold whitespace-nowrap">{primaryPart}</span>
           <span className={`font-medium ${secondaryToneClass}`}>{secondaryPart}</span>
         </span>
       ) : (
-        <span className="font-semibold">{status.label}</span>
+        <span className={`font-semibold ${iconOnlyOnMobile ? 'hidden md:inline' : ''}`}>
+          {status.label}
+        </span>
       )}
       {!compact && status.upperYearNote && (
         <span className="hidden 2xl:inline text-xs text-amber-900 font-normal whitespace-nowrap">
@@ -178,7 +186,11 @@ export const AcademicWeekBadge = ({
         aria-label={titleText}
         title={titleText}
         {...getVoiceProps(titleText)}
-        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium leading-snug select-none transition-colors whitespace-nowrap shrink-0 ${toneClass} ${className}`}
+        className={`inline-flex items-center justify-center gap-1.5 rounded-full ${
+          iconOnlyOnMobile
+            ? 'min-h-[44px] min-w-[44px] px-0 md:px-2.5 md:py-1'
+            : 'px-2.5 py-1'
+        } text-xs font-medium leading-snug select-none transition-colors whitespace-nowrap shrink-0 ${toneClass} ${className}`}
       >
         {content}
       </div>
@@ -201,15 +213,17 @@ export const AcademicWeekBadge = ({
         aria-haspopup="dialog"
         aria-controls={popoverId}
         aria-label={`${titleText}. Abrir mini calendario académico`}
-        title="Abrir mini calendario académico"
+        title={titleText}
         {...getVoiceProps(`${cleanLabel}. Haz clic para abrir el mini calendario académico`)}
-        className={`min-h-[44px] min-w-[44px] inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium leading-snug transition-colors duration-200 ease-out motion-reduce:transition-none whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2 ${toneClass}`}
+        className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 rounded-full ${
+          iconOnlyOnMobile ? 'px-0 md:px-3 md:py-1.5' : 'px-3 py-1.5'
+        } text-xs font-medium leading-snug transition-colors duration-200 ease-out motion-reduce:transition-none whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002B49] focus-visible:ring-offset-2 ${toneClass}`}
       >
         {content}
         <ChevronDown
           className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none ${
-            isOpen ? 'rotate-180' : ''
-          }`}
+            iconOnlyOnMobile ? 'hidden md:inline-block' : ''
+          } ${isOpen ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -220,11 +234,11 @@ export const AcademicWeekBadge = ({
           role="dialog"
           aria-modal="false"
           aria-label="Mini calendario académico Duoc UC"
-          className={`nexo-mini-calendar-popover absolute top-full ${alignClass} mt-2 w-[min(92vw,340px)] z-50 rounded-2xl bg-white border-2 border-[#BFD5EA] shadow-[0_20px_48px_-14px_rgba(0,27,46,0.38)] overflow-hidden transition-all duration-200 ease-out ${
+          className={`nexo-mini-calendar-popover absolute top-full ${alignClass} mt-2 w-[min(calc(100vw-2rem),360px)] max-h-[calc(100dvh-96px)] overflow-y-auto z-50 rounded-2xl bg-white border-2 border-[#BFD5EA] shadow-[0_20px_48px_-14px_rgba(0,27,46,0.38)] transition-all duration-200 ease-out ${
             reducedMotion ? '!transition-none' : 'motion-reduce:transition-none'
           }`}
         >
-          <div className="px-3.5 py-2 bg-[#F4F8FC] border-b border-slate-200 flex items-center justify-between gap-2">
+          <div className="sticky top-0 z-10 px-3.5 py-2 bg-[#F4F8FC] border-b border-slate-200 flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[#002B49]">Mini calendario académico</span>
             <button
               type="button"
