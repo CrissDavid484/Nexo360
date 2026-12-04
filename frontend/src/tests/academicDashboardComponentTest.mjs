@@ -216,8 +216,6 @@ const COMPONENT_SPECS = [
     mustInclude: [
       'extractCourseAttendanceRate',
       '[ESCENARIO SIMULADO ORIENTATIVO]',
-      'Datos reales registrados',
-      'Escenario hipotético',
       '1. Situación actual',
       '2. Simular acompañamiento',
       '3. Resultado proyectado y acciones',
@@ -235,6 +233,8 @@ const COMPONENT_SPECS = [
       'return 5.4;',
       'Probabilidad estimada de desvinculación académica',
       'Sede {DEFAULT_CAMPUS}',
+      'Basado en modelos de permanencia y 3 niveles',
+      'Escenario hipotético · Simulación',
     ],
   },
   {

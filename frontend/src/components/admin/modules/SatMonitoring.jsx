@@ -20,7 +20,6 @@ import {
   TrendingUp,
   Check,
   Info,
-  Shield,
   MessageSquare,
   BookOpen,
   Mail,
@@ -237,36 +236,36 @@ function buildSignalDrivers({ pct, minRequired, streak, averageGrade, inactivity
   const drivers = [];
   if (pct !== null) {
     if (pct < minRequired) {
-      drivers.push(`Asistencia bajo el mínimo (${pct}% de ${minRequired}% exigido para no reprobar por RI).`);
+      drivers.push(`Tiene ${pct}% de asistencia, por debajo del ${minRequired}% mínimo para no reprobar por RI.`);
     } else if (pct < minRequired + 5) {
-      drivers.push(`Asistencia justa (${pct}%): muy cerca del límite ${minRequired}%.`);
+      drivers.push(`Tiene ${pct}% de asistencia, muy cerca del mínimo de ${minRequired}%.`);
     } else {
-      drivers.push(`Asistencia favorable (${pct}%, sobre el mínimo institucional).`);
+      drivers.push(`Tiene ${pct}% de asistencia, sobre el mínimo exigido.`);
     }
   }
   if (streak >= 3) {
-    drivers.push(`Acumula ${streak} inasistencias seguidas sin pausa.`);
+    drivers.push(`Lleva ${streak} faltas seguidas.`);
   } else if (streak === 2) {
-    drivers.push('Registra 2 inasistencias seguidas recientemente.');
+    drivers.push('Lleva 2 faltas seguidas.');
   }
   if (averageGrade !== null) {
     if (averageGrade < 4.0) {
-      drivers.push(`Promedio bajo nota de aprobación (${averageGrade.toFixed(1)}).`);
+      drivers.push(`Su promedio actual es ${averageGrade.toFixed(1)}, bajo la nota de aprobación.`);
     } else if (averageGrade < 4.7) {
-      drivers.push(`Promedio ajustado (${averageGrade.toFixed(1)}): conviene reforzar contenidos.`);
+      drivers.push(`Su promedio actual es ${averageGrade.toFixed(1)}; conviene reforzar contenidos.`);
     } else {
-      drivers.push(`Rendimiento académico estable (promedio ${averageGrade.toFixed(1)}).`);
+      drivers.push(`Mantiene un promedio estable (${averageGrade.toFixed(1)}).`);
     }
   }
   if (inactivityDays !== null) {
     if (inactivityDays >= 14) {
-      drivers.push(`${inactivityDays} días sin actividad académica registrada.`);
+      drivers.push(`Lleva ${inactivityDays} días sin actividad registrada.`);
     } else if (inactivityDays >= 7) {
-      drivers.push(`${inactivityDays} días de baja participación reciente.`);
+      drivers.push(`Lleva ${inactivityDays} días con baja actividad.`);
     }
   }
   if (paedisBacked) {
-    drivers.push('Cuenta con respaldo activo PAEDIS / ajustes razonables.');
+    drivers.push('Cuenta con respaldo PAEDIS vigente.');
   }
   return drivers;
 }
@@ -300,8 +299,8 @@ function resolveSupportTierMeta({
     return {
       tier: 'LEVEL_3_PRIORITY',
       tierNumber: 3,
-      badge: 'Nivel 3 · Atención prioritaria',
-      headline: 'Contacto directo y apoyo integral',
+      badge: 'Nivel 3 · Prioritario',
+      headline: 'Conviene contactar pronto al estudiante',
       badgeClass: 'bg-rose-50 text-rose-900 border-rose-300',
       dotClass: 'bg-rose-600',
       stroke: '#DC2626',
@@ -315,8 +314,8 @@ function resolveSupportTierMeta({
     return {
       tier: 'LEVEL_2_EARLY_INTERVENTION',
       tierNumber: 2,
-      badge: 'Nivel 2 · Intervención temprana',
-      headline: 'Conversación y plan de apoyo cercano',
+      badge: 'Nivel 2 · Seguimiento cercano',
+      headline: 'Conviene conversar y definir un plan de apoyo',
       badgeClass: 'bg-amber-50 text-amber-950 border-amber-300',
       dotClass: 'bg-amber-600',
       stroke: '#D97706',
@@ -327,7 +326,7 @@ function resolveSupportTierMeta({
       tier: 'LEVEL_1_PREVENTIVE',
       tierNumber: 1,
       badge: 'Nivel 1 · Preventivo',
-      headline: paedisBacked ? 'Acompañamiento PAEDIS preventivo' : 'Seguimiento preventivo oportuno',
+      headline: paedisBacked ? 'Mantener acompañamiento PAEDIS' : 'Conviene hacer un seguimiento preventivo',
       badgeClass: 'bg-sky-50 text-[#002B49] border-sky-300',
       dotClass: 'bg-sky-600',
       stroke: '#0284C7',
@@ -337,7 +336,7 @@ function resolveSupportTierMeta({
     tier: 'NONE',
     tierNumber: 0,
     badge: 'Estable',
-    headline: 'Continuidad académica dentro de lo esperado',
+    headline: 'Asistencia y actividad dentro de lo esperado',
     badgeClass: 'bg-emerald-50 text-emerald-900 border-emerald-300',
     dotClass: 'bg-emerald-600',
     stroke: '#059669',
@@ -350,9 +349,19 @@ function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, 
   const minRequired = Number(course?.minAttendanceRequired ?? 70);
   const rawTotal = course?.completedSessions ?? course?.totalSessions ?? 0;
   const baseTotal = Math.max(0, Number(rawTotal) || 0);
-  const baseAttended = baseTotal === 0 ? 0 : Math.max(0, Math.min(baseTotal, Number(course?.attendedSessions ?? 0)));
   const rawPct = course ? extractCourseAttendanceRate(course) : null;
   const basePct = rawPct !== null ? Math.round(rawPct * 10) / 10 : null;
+  const hasExplicitAttended =
+    course?.attendedSessions !== undefined &&
+    course?.attendedSessions !== null &&
+    course?.attendedSessions !== '' &&
+    Number.isFinite(Number(course.attendedSessions));
+  const baseAttended =
+    baseTotal > 0 && hasExplicitAttended
+      ? Math.max(0, Math.min(baseTotal, Number(course.attendedSessions)))
+      : baseTotal > 0 && basePct !== null
+        ? Math.round((basePct / 100) * baseTotal)
+        : null;
   const consecutiveAbsences = Math.max(0, Number(course?.consecutiveAbsences ?? 0));
   const inactivityDays = deriveInactivityDays(student);
   const averageGrade = deriveAverageGrade(student);
@@ -404,20 +413,36 @@ function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, 
     : null;
 
   // Proyección hipotética con participación futura simulada e intervenciones institucionales
-  const projTotal = baseTotal + extraAttended + extraMissed;
-  const projAttended = baseAttended + extraAttended;
   const hasProjectedActivity = extraAttended > 0 || extraMissed > 0;
-  const projectedAttendancePct =
-    projTotal > 0 ? Math.round((projAttended / projTotal) * 1000) / 10 : basePct;
+  const hasBaseSessionCounts = baseTotal > 0 && baseAttended !== null;
+  const projTotal = hasBaseSessionCounts
+    ? baseTotal + extraAttended + extraMissed
+    : hasProjectedActivity
+      ? extraAttended + extraMissed
+      : 0;
+  const projAttended = hasBaseSessionCounts
+    ? baseAttended + extraAttended
+    : hasProjectedActivity
+      ? extraAttended
+      : 0;
+  const projectedAttendancePct = !hasProjectedActivity
+    ? basePct
+    : projTotal > 0 && (hasBaseSessionCounts || !hasVerifiedAttendance)
+      ? Math.round((projAttended / projTotal) * 1000) / 10
+      : basePct;
 
   const projectedStreak =
     extraMissed > 0
       ? consecutiveAbsences + extraMissed
       : Math.max(0, consecutiveAbsences - extraAttended);
 
+  const hasInactivityAdjustment =
+    extraAttended > 0 || extraMissed > 0 || Boolean(interventions.contact);
   const projectedInactivity =
     inactivityDays !== null
-      ? Math.max(1, inactivityDays - (interventions.contact ? 7 : 0) - extraAttended * 2 + extraMissed * 2)
+      ? hasInactivityAdjustment
+        ? Math.max(0, inactivityDays - (interventions.contact ? 7 : 0) - extraAttended * 2 + extraMissed * 2)
+        : inactivityDays
       : null;
 
   const activeInterventionCount =
@@ -482,79 +507,79 @@ function computeDropoutRiskModel({ student, course, extraAttended, extraMissed, 
   if (extraAttended > 0 && projectedAttendancePct !== null) {
     projectedReasons.push(
       basePct !== null
-        ? `Asistir a +${extraAttended} clase(s) sube la asistencia proyectada de ${basePct}% a ${projectedAttendancePct}%.`
-        : `Simular +${extraAttended} asistencia(s) proyecta ${projectedAttendancePct}% de participación.`
+        ? `Sumar ${extraAttended} ${extraAttended === 1 ? 'clase asistida' : 'clases asistidas'} sube la asistencia de ${basePct}% a ${projectedAttendancePct}%.`
+        : `Con ${extraAttended} ${extraAttended === 1 ? 'clase simulada' : 'clases simuladas'}, la asistencia proyectada llega a ${projectedAttendancePct}%.`
     );
   }
   if (extraMissed > 0 && projectedAttendancePct !== null) {
     projectedReasons.push(
       basePct !== null
-        ? `Sumar +${extraMissed} falta(s) baja la asistencia proyectada a ${projectedAttendancePct}% y alarga la racha de ausencias.`
-        : `Sumar +${extraMissed} falta(s) aumenta las ausencias consecutivas proyectadas.`
+        ? `Sumar ${extraMissed} ${extraMissed === 1 ? 'falta' : 'faltas'} baja la asistencia a ${projectedAttendancePct}% y alarga las ausencias seguidas.`
+        : `Sumar ${extraMissed} ${extraMissed === 1 ? 'falta' : 'faltas'} aumenta las ausencias seguidas.`
     );
   }
   if (interventions.contact) {
-    projectedReasons.push('Contacto y entrevista: ayuda a detectar a tiempo motivos de desconexión.');
+    projectedReasons.push('Conversar con el estudiante ayuda a detectar a tiempo qué le está dificultando asistir.');
   }
   if (interventions.tutoring) {
-    projectedReasons.push('Tutoría académica: fortalece el rendimiento y la integración con la asignatura (Tinto).');
+    projectedReasons.push('La tutoría ayuda a reforzar contenidos y retomar el ritmo en la asignatura.');
   }
   if (interventions.paedisSupport) {
-    projectedReasons.push('Apoyo PAEDIS y Bienestar: activa red psicosocial y ajustes razonables (Bean).');
+    projectedReasons.push('PAEDIS y Bienestar permiten activar orientación o ajustes razonables.');
   }
   if (projectedReasons.length === 0 && hasSufficientSignals) {
-    projectedReasons.push('Aún no has movido controles: prueba sumar clases o activar apoyos en el paso 2.');
+    projectedReasons.push('Todavía no hay cambios aplicados. Suma clases o activa un apoyo en el paso 2 para ver cómo cambia el resultado.');
   }
 
   const projectedDiagnostic =
     projectedRisk === null
       ? {
-          title: 'Sin datos base para proyectar',
-          body: 'Este estudiante aún no registra asistencia, promedio ni inactividad real. Suma clases en el paso 2 para ensayar un escenario.',
+          title: 'Faltan datos para proyectar',
+          body: 'Este estudiante aún no tiene registros de asistencia, promedio ni actividad. Suma clases en el paso 2 para simular un escenario.',
           boxClass: 'bg-slate-50 border-slate-300 text-slate-900',
           iconClass: 'text-slate-700',
         }
       : isHypotheticalWithoutBaseline
         ? {
-            title: 'Escenario de prueba sin línea base real',
-            body: 'No había asistencia previa registrada; este resultado refleja solo lo que simulaste en el paso 2.',
+            title: 'Prueba sin registros previos',
+            body: 'No había asistencia registrada antes; este cálculo refleja solo los valores ingresados en el paso 2.',
             boxClass: 'bg-sky-50 border-sky-300 text-sky-950',
             iconClass: 'text-sky-800',
           }
         : projectedMeta.tierNumber >= 3
           ? {
-              title: 'Se mantiene prioridad de atención',
-              body: 'Con este escenario el riesgo sigue alto. Conviene agendar contacto directo hoy y sumar apoyo especializado.',
+              title: 'Sigue en nivel prioritario',
+              body: 'Con estos valores el riesgo se mantiene alto. Conviene agendar un contacto directo hoy y sumar apoyo.',
               boxClass: 'bg-rose-50 border-rose-300 text-rose-950',
               iconClass: 'text-rose-800',
             }
           : projectedMeta.tierNumber >= 2
             ? {
-                title: 'Pasa a intervención temprana',
+                title: 'Baja a seguimiento cercano',
                 body:
                   projectedAttendancePct !== null && projectedAttendancePct < minRequired
-                    ? `Las medidas ayudan, pero la asistencia proyectada (${projectedAttendancePct}%) aún está bajo el ${minRequired}% exigido.`
+                    ? `Las medidas ayudan, aunque la asistencia proyectada (${projectedAttendancePct}%) todavía queda bajo el ${minRequired}% mínimo.`
                     : 'El riesgo baja a un nivel manejable. Conviene confirmar acuerdos con el estudiante esta semana.',
                 boxClass: 'bg-amber-50 border-amber-300 text-amber-950',
                 iconClass: 'text-amber-800',
               }
             : {
-                title: 'El escenario fortalece la continuidad',
-                body: 'La combinación de asistencia y apoyos reduce las señales de alerta. Registra el acuerdo para dar seguimiento.',
+                title: 'El escenario mejora la continuidad',
+                body: 'La asistencia proyectada y los apoyos reducen las alertas. Guarda una observación o agenda seguimiento para dejar registro.',
                 boxClass: 'bg-emerald-50 border-emerald-300 text-emerald-950',
                 iconClass: 'text-emerald-800',
               };
 
   const firstName = String(student?.fullName || student?.nombre || 'el estudiante').trim().split(/\s+/)[0];
-  let suggestedNextStep = `Revisar registros de ${firstName} antes de definir acciones.`;
+  let suggestedNextStep = `Revisa los antecedentes de ${firstName} antes de definir una acción.`;
   if (projectedMeta.tierNumber >= 3 && !interventions.contact) {
-    suggestedNextStep = `Contactar prioritariamente a ${firstName} y agendar entrevista para acordar un plan de apoyo.`;
+    suggestedNextStep = `Conviene contactar pronto a ${firstName} y agendar una entrevista para acordar un plan de apoyo.`;
   } else if (projectedMeta.tierNumber >= 3 && interventions.contact) {
-    suggestedNextStep = `Agendar seguimiento en 24-48 h con ${firstName} y activar tutoría o apoyo PAEDIS/Bienestar.`;
+    suggestedNextStep = `Agenda seguimiento dentro de 24 a 48 h con ${firstName} y activa tutoría o apoyo PAEDIS y Bienestar.`;
   } else if (projectedMeta.tierNumber === 2) {
-    suggestedNextStep = `Acordar meta de asistencia sobre ${minRequired}% con ${firstName} y notificar seguimiento.`;
+    suggestedNextStep = `Acuerda con ${firstName} una meta sobre el ${minRequired}% de asistencia y deja el seguimiento agendado.`;
   } else if (projectedRisk !== null) {
-    suggestedNextStep = `Guardar observación con los acuerdos de ${firstName} y mantener monitoreo preventivo.`;
+    suggestedNextStep = `Registra una observación con los acuerdos de ${firstName} para mantener seguimiento preventivo.`;
   }
 
   return {
@@ -684,19 +709,19 @@ function SatDropoutRiskSimulator({
     {
       key: 'contact',
       title: 'Contacto y entrevista',
-      desc: 'Conversar con el estudiante para conocer barreras y reactivar su participación.',
+      desc: 'Conversar con el estudiante para conocer qué dificultades tiene y acordar próximos pasos.',
       Icon: MessageSquare,
     },
     {
       key: 'tutoring',
       title: 'Tutoría académica',
-      desc: 'Reforzar contenidos y hábitos en las asignaturas con mayor dificultad.',
+      desc: 'Reforzar contenidos y estudio en las asignaturas más complejas.',
       Icon: BookOpen,
     },
     {
       key: 'paedisSupport',
       title: 'Apoyo PAEDIS y Bienestar',
-      desc: 'Acompañamiento psicosocial, orientación o ajustes razonables.',
+      desc: 'Orientación psicosocial o activación de ajustes razonables.',
       Icon: HeartHandshake,
     },
   ];
@@ -721,29 +746,19 @@ function SatDropoutRiskSimulator({
       className="bg-white rounded-2xl border-2 border-[#BFD5EA] shadow-sm overflow-hidden"
     >
       {/* 1. Encabezado superior del simulador */}
-      <div className="p-5 sm:p-6 bg-gradient-to-r from-[#F8FBFF] via-white to-[#F8FBFF] border-b border-slate-300 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 bg-gradient-to-r from-[#F8FBFF] via-white to-[#F8FBFF] border-b border-slate-300">
         <div className="space-y-1.5 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#002B49]">
-              <TrendingUp className="w-4 h-4 text-[#002B49] shrink-0" aria-hidden="true" />
-              <span>Sistema de Alerta Temprana (SAT)</span>
-            </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-800">
-              Basado en modelos de permanencia y 3 niveles
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#002B49]">
+            <TrendingUp className="w-4 h-4 text-[#002B49] shrink-0" aria-hidden="true" />
+            <span>Sistema de Alerta Temprana (SAT)</span>
+          </span>
           <h3 id="sat-simulator-title" className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#001B2E]">
             Planificador de acompañamiento estudiantil
           </h3>
           <p className="text-xs sm:text-sm text-slate-700 max-w-3xl leading-relaxed">
-            Revisa la situación real del estudiante, prueba apoyos en 3 pasos claros y agenda un seguimiento con aviso por correo sin modificar sus notas ni asistencias oficiales.
+            Revisa la situación actual del estudiante, prueba apoyos posibles y agenda seguimiento con aviso por correo. Los cambios aquí no modifican notas ni asistencia oficial.
           </p>
         </div>
-
-        <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-300 bg-sky-50 text-[#002B49] text-xs font-bold shrink-0 self-start">
-          <span className="w-2.5 h-2.5 rounded-full bg-sky-700 shrink-0" aria-hidden="true" />
-          <span>Escenario hipotético · Simulación</span>
-        </span>
       </div>
 
       {/* 2. Selector limpio de estudiante y asignatura */}
@@ -889,13 +904,12 @@ function SatDropoutRiskSimulator({
                 1
               </span>
               <div className="min-w-0">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5 text-[#002B49] shrink-0" aria-hidden="true" />
-                  <span>Datos reales registrados</span>
-                </span>
-                <h4 className="text-base sm:text-lg font-extrabold text-[#001B2E] mt-0.5">
+                <h4 className="text-base sm:text-lg font-extrabold text-[#001B2E]">
                   1. Situación actual
                 </h4>
+                <p className="text-xs text-slate-700 mt-0.5">
+                  Según registros actuales de asistencia y actividad
+                </p>
               </div>
             </div>
 
@@ -947,7 +961,7 @@ function SatDropoutRiskSimulator({
                   {model.basePct !== null ? `${model.basePct}%` : 'Sin datos'}
                 </span>
                 <span className="text-xs text-slate-700 block truncate">
-                  {model.baseTotal > 0 ? `${model.baseAttended} de ${model.baseTotal} clases` : 'Sin clases registradas'}
+                  {model.baseTotal > 0 && model.baseAttended !== null ? `${model.baseAttended} de ${model.baseTotal} clases` : 'Sin clases registradas'}
                 </span>
               </div>
 
@@ -957,7 +971,7 @@ function SatDropoutRiskSimulator({
                   {model.consecutiveAbsences}
                 </span>
                 <span className="text-xs text-slate-700 block truncate">
-                  {model.consecutiveAbsences >= 3 ? 'Racha crítica' : model.consecutiveAbsences === 2 ? 'Alerta temprana' : 'Sin racha crítica'}
+                  {model.consecutiveAbsences >= 3 ? 'Varias seguidas' : model.consecutiveAbsences === 2 ? 'Dos seguidas' : 'Sin faltas seguidas'}
                 </span>
               </div>
 
@@ -972,35 +986,36 @@ function SatDropoutRiskSimulator({
               </div>
 
               <div className="p-3 rounded-xl border border-slate-300 bg-white space-y-0.5 min-w-0">
-                <span className="text-xs font-semibold text-slate-700 block">Desconexión / PAEDIS</span>
+                <span className="text-xs font-semibold text-slate-700 block">Actividad / PAEDIS</span>
                 <span className="text-base sm:text-lg font-extrabold text-[#001B2E] tabular-nums block truncate">
-                  {model.inactivityDays !== null ? `${model.inactivityDays} días` : model.isPaedisBacked ? 'PAEDIS activo' : 'Sin aviso'}
+                  {model.inactivityDays !== null ? `${model.inactivityDays} días` : model.isPaedisBacked ? 'PAEDIS activo' : 'Sin alertas'}
                 </span>
                 <span className="text-xs text-slate-700 block truncate">
-                  {model.isPaedisBacked ? 'Con respaldo PAEDIS' : model.inactivityDays !== null ? 'Sin actividad' : 'Participación normal'}
+                  {model.isPaedisBacked ? 'Con respaldo vigente' : model.inactivityDays !== null ? 'Sin actividad reciente' : 'Al día'}
                 </span>
               </div>
             </div>
 
             {model.baselineDrivers.length > 0 && (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-300 space-y-1.5">
+              <div className="pt-3 border-t border-slate-200 space-y-1.5">
                 <span className="text-xs font-bold text-[#001B2E] block">Por qué está en este nivel</span>
-                <ul className="space-y-1 text-xs text-slate-800 list-disc pl-4">
-                  {model.baselineDrivers.slice(0, 3).map((driver) => (
-                    <li key={driver}>{driver}</li>
-                  ))}
-                </ul>
+                {model.baselineDrivers.length === 1 ? (
+                  <p className="text-xs text-slate-800 leading-relaxed">{model.baselineDrivers[0]}</p>
+                ) : (
+                  <ul className="space-y-1 text-xs text-slate-800 list-disc pl-4">
+                    {model.baselineDrivers.slice(0, 3).map((driver) => (
+                      <li key={driver}>{driver}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
           </div>
 
           <div className="space-y-3">
-            <div className="px-3.5 py-2.5 rounded-xl bg-[#F5F9FF] border border-[#94B3D1] flex items-start gap-2 text-xs text-[#001B2E]">
-              <Shield className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                <strong>Solo consulta:</strong> las pruebas en el simulador no alteran los antecedentes reales del estudiante.
-              </span>
-            </div>
+            <p className="pt-3 border-t border-slate-200 text-xs text-slate-700 leading-relaxed">
+              Esta vista es solo informativa: las pruebas no cambian las notas ni la asistencia real.
+            </p>
 
             <button
               type="button"
@@ -1034,13 +1049,12 @@ function SatDropoutRiskSimulator({
                 2
               </span>
               <div className="min-w-0">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-[#002B49] shrink-0" aria-hidden="true" />
-                  <span>Ensaya acciones reales</span>
-                </span>
-                <h4 className="text-base sm:text-lg font-extrabold text-[#001B2E] mt-0.5">
+                <h4 className="text-base sm:text-lg font-extrabold text-[#001B2E]">
                   2. Simular acompañamiento
                 </h4>
+                <p className="text-xs text-slate-700 mt-0.5">
+                  Prueba asistencias futuras y apoyos disponibles
+                </p>
               </div>
             </div>
 
@@ -1221,13 +1235,12 @@ function SatDropoutRiskSimulator({
                 3
               </span>
               <div className="min-w-0">
-                <span className="text-xs font-bold uppercase tracking-wider text-sky-900 flex items-center gap-1.5">
-                  <TrendingUp className="w-3.5 h-3.5 text-sky-800 shrink-0" aria-hidden="true" />
-                  <span>Escenario hipotético</span>
-                </span>
-                <h4 className="text-base sm:text-lg font-extrabold text-[#001B2E] mt-0.5">
+                <h4 className="text-base sm:text-lg font-extrabold text-[#001B2E]">
                   3. Resultado proyectado y acciones
                 </h4>
+                <p className="text-xs text-slate-700 mt-0.5">
+                  Estimación según los cambios del paso 2
+                </p>
               </div>
             </div>
 
@@ -1239,21 +1252,17 @@ function SatDropoutRiskSimulator({
                   <span className={`w-2 h-2 rounded-full shrink-0 ${model.projectedMeta.dotClass}`} aria-hidden="true" />
                   <span>{model.projectedMeta.badge}</span>
                 </span>
-                {model.deltaPts !== null && (
+                {model.deltaPts !== null && model.deltaPts !== 0 && (
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border ${
                       model.deltaPts < 0
                         ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
-                        : model.deltaPts > 0
-                          ? 'bg-rose-50 text-rose-900 border-rose-300'
-                          : 'bg-slate-100 text-slate-800 border-slate-300'
+                        : 'bg-rose-50 text-rose-900 border-rose-300'
                     }`}
                   >
                     {model.deltaPts < 0
-                      ? `${Math.abs(model.deltaPts)} pts menos de riesgo`
-                      : model.deltaPts > 0
-                        ? `+${model.deltaPts} pts de riesgo`
-                        : 'Sin cambio'}
+                      ? `Baja ${Math.abs(model.deltaPts)} pts`
+                      : `Sube ${model.deltaPts} pts`}
                   </span>
                 )}
               </div>
@@ -1264,7 +1273,7 @@ function SatDropoutRiskSimulator({
                 </span>
                 {model.projectedRisk !== null && (
                   <span className="text-xs sm:text-sm font-bold text-slate-700">
-                    de 100 · indicador orientativo
+                    de 100 (referencia)
                   </span>
                 )}
               </div>
@@ -1303,25 +1312,26 @@ function SatDropoutRiskSimulator({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white border border-slate-300 space-y-1.5">
+            <div className="pt-3 border-t border-slate-200 space-y-1.5">
               <span className="text-xs font-bold text-[#001B2E] block">
                 Por qué sube o baja el riesgo
               </span>
-              <ul className="space-y-1 text-xs text-slate-800 list-disc pl-4">
-                {model.projectedReasons.map((reason) => (
-                  <li key={reason}>{reason}</li>
-                ))}
-              </ul>
+              {model.projectedReasons.length === 1 ? (
+                <p className="text-xs text-slate-800 leading-relaxed">{model.projectedReasons[0]}</p>
+              ) : (
+                <ul className="space-y-1 text-xs text-slate-800 list-disc pl-4">
+                  {model.projectedReasons.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-start gap-2 text-xs text-slate-700 pt-2 border-t border-slate-300">
-              <Info className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                <strong>Apoyo para decidir:</strong> los resultados orientan al equipo, pero cada acción requiere criterio humano.
-              </span>
-            </div>
+            <p className="pt-3 border-t border-slate-200 text-xs text-slate-700 leading-relaxed">
+              Esta proyección es una referencia para el equipo; la decisión siempre queda en manos de quien acompaña al estudiante.
+            </p>
 
             <button
               type="button"
