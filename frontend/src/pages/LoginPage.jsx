@@ -134,14 +134,15 @@ export const LoginPage = ({ initialMode = 'login' }) => {
     : 'Centro de Ayuda y Servicios • Duoc UC - Sede Alameda';
 
   return (
-    <div className="min-h-screen flex flex-col nexo-clean-blue-canvas text-slate-900 w-full max-w-full overflow-x-clip">
+    <div className="min-h-screen flex flex-col nexo-clean-blue-canvas text-[#001B2E] w-full max-w-full overflow-x-clip">
+      <div className="h-1.5 w-full bg-gradient-to-r from-[#001B2E] via-[#002B49] to-[#FFB800]" aria-hidden="true" />
       <AccessibilityBar />
 
       <main
         id="main-content"
         tabIndex="-1"
         aria-label="Acceso y autenticación institucional Nexo360"
-        className="flex-1 flex flex-col items-center justify-center py-8 sm:py-12 px-4 w-full max-w-full animate-fade-in-up focus:outline-none"
+        className="flex-1 flex flex-col items-center justify-center py-8 sm:py-12 px-4 w-full max-w-full animate-fade-in-up motion-reduce:animate-none focus:outline-none"
       >
         {/* Marca institucional oficial (Logo 03: Nexo360 Duoc UC | Ícono N 360 - Responsive tipo SVG) */}
         <header className="mb-7 text-center">
@@ -149,13 +150,13 @@ export const LoginPage = ({ initialMode = 'login' }) => {
             <img
               src={logo03}
               alt="Nexo360 Duoc UC"
-              className="nexo-logo-official w-auto object-contain transition-all duration-200 select-none drop-shadow-xs"
+              className="nexo-logo-official w-auto object-contain transition-all motion-reduce:transition-none duration-200 select-none drop-shadow-xs"
               style={{
                 height: 'clamp(44px, 4vw + 20px, 64px)',
                 aspectRatio: '1024 / 307'
               }}
             />
-            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-2.5">
+            <p className="text-xs sm:text-sm text-slate-700 font-semibold mt-2.5">
               {subtitleText}
             </p>
           </div>
@@ -166,15 +167,15 @@ export const LoginPage = ({ initialMode = 'login' }) => {
           {renderAuthFlow()}
         </div>
 
-        <footer className="mt-8 pt-4 border-t border-slate-300/70 w-full max-w-[460px] text-center">
+        <footer className="mt-8 pt-4 border-t border-slate-300/80 w-full max-w-[460px] text-center">
           <nav aria-label="Enlaces institucionales y legales">
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-700">
               <a
                 href="https://www.duoc.cl/terminos"
                 target="_blank"
                 rel="noopener noreferrer"
                 {...getVoiceProps('Términos de uso de Duoc UC')}
-                className="min-h-[44px] inline-flex items-center hover:underline hover:text-[#002B49] rounded px-2 py-1"
+                className="min-h-[44px] inline-flex items-center hover:underline hover:text-[#002B49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800] rounded px-2 py-1"
               >
                 Términos de uso
               </a>
@@ -183,11 +184,11 @@ export const LoginPage = ({ initialMode = 'login' }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 {...getVoiceProps('Privacidad Duoc UC')}
-                className="min-h-[44px] inline-flex items-center hover:underline hover:text-[#002B49] rounded px-2 py-1"
+                className="min-h-[44px] inline-flex items-center hover:underline hover:text-[#002B49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800] rounded px-2 py-1"
               >
                 Privacidad
               </a>
-              <span className="min-h-[44px] inline-flex items-center text-slate-400 px-1">
+              <span className="min-h-[44px] inline-flex items-center text-slate-700 px-1">
                 © 2026 Duoc UC • Sede Alameda
               </span>
             </div>

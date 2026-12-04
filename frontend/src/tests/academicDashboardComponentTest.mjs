@@ -185,6 +185,21 @@ const COMPONENT_SPECS = [
     ],
   },
   {
+    relPath: '../components/auth/LoginForm.jsx',
+    mustInclude: [
+      '#002B49',
+      '#FFB800',
+      'min-h-[44px]',
+      'motion-reduce:transition-none',
+    ],
+    mustExclude: [
+      'Acceder con Vivo Duoc',
+      'o con credenciales',
+      'Microsoft Entra ID',
+      'MicrosoftLogo',
+    ],
+  },
+  {
     relPath: '../components/admin/modules/SatMonitoring.jsx',
     mustInclude: [
       'extractCourseAttendanceRate',
